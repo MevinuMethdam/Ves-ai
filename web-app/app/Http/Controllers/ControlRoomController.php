@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ActiveBus;
+use App\Models\BusRoute;
+use App\Models\CommuterReport;
+use App\Services\VesAiAgentClient;
+use Illuminate\Http\JsonResponse;
+use Illuminate\View\View;
+
+class ControlRoomController extends Controller
+{
+    public function __construct(private readonly VesAiAgentClient $agents)
+    {
+    }
+
+    public function index(): View
+    {
+        return view('control-room.index', [
+            'summary' => $this->buildSummary(),
+        ]);
+    }
+
+    public function dashboardData(): JsonResponse
+    {
+        return response()->json($this->buildSummary());
+    }
+
+    private function buildSummary(): array
+    {
+        $routes = BusRoute::with(['stops', 'activeBuses', 'reports'])->orderBy('route_number')->get();
+        $allBuses = ActiveBus::with('route')->orderByDesc('last_reported_at')->get();
+        $recentReports = CommuterReport::latest()->limit(15)->get();
+
+        $crowdHeatAlerts = [];
+        $shortageWarnings = [];
+        $routeSummaries = [];
+
+        foreach ($routes as $route) {
+            $buses = $route->activeBuses;
+            $highOrOver = $buses->whereIn('crowd_level', ['high', 'overcrowded']);
+
+            foreach ($highOrOver as $bus) {
+                $crowdHeatAlerts[] = [
+                    'route_number' => $route->route_number,
+                    'bus_code' => $bus->bus_code,
+                    'landmark' => $bus->nearest_landmark,
+                    'direction' => $bus->direction,
+                    'crowd_level' => $bus->crowd_level,
+                    'severity' => $bus->crowd_level === 'overcrowded' ? 'critical' : 'warning',
+                    'reported_ago' => $bus->last_reported_at->diffForHumans(),
+                ];
+            }
+
+            $lowOrMediumCount = $buses->whereIn('crowd_level', ['low', 'medium'])->count();
+            $inboundCount = $buses->filter(fn ($b) => str_contains(strtolower($b->direction), strtolower($route->origin)))->count();
+            $outboundCount = $buses->count() - $inboundCount;
+
+            if ($buses->count() < 3 || $lowOrMediumCount === 0 || $inboundCount === 0 || $outboundCount === 0) {
+                $reason = $lowOrMediumCount === 0
+                    ? 'Zero low/medium capacity buses available — dispatch relief SLTB/NTC unit.'
+                    : ($inboundCount === 0 || $outboundCount === 0
+                        ? "Directional headway gap detected (Inbound: {$inboundCount}, Outbound: {$outboundCount})."
+                        : 'Fewer than 3 active crowd-tracked units on corridor.');
+
+                $shortageWarnings[] = [
+                    'route_number' => $route->route_number,
+                    'route_name' => $route->name,
+                    'active_count' => $buses->count(),
+                    'reason' => $reason,
+                    'recommended_action' => "Deploy standby bus from {$route->origin} / {$route->destination} depot.",
+                ];
+            }
+
+            $routeSummaries[] = [
+                'route_number' => $route->route_number,
+                'name' => $route->name,
+                'origin' => $route->origin,
+                'destination' => $route->destination,
+                'provinces' => $route->provinces ?? 'Sri Lanka',
+                'color_hex' => $route->color_hex,
+                'active_bus_count' => $buses->count(),
+                'overcrowded_count' => $buses->where('crowd_level', 'overcrowded')->count(),
+                'high_crowd_count' => $buses->where('crowd_level', 'high')->count(),
+                'reports_count' => $route->reports->count(),
+                'stops_count' => $route->stops->count(),
+            ];
+        }
+
+        return [
+            'agent_online' => $this->agents->isHealthy(),
+            'kpis' => [
+                'active_buses' => $allBuses->count(),
+                'total_reports' => CommuterReport::count(),
+                'privacy_shielded_scans' => CommuterReport::where('privacy_shield_applied', true)->count(),
+                'crowd_alerts' => count($crowdHeatAlerts),
+                'shortage_warnings' => count($shortageWarnings),
+            ],
+            'route_summaries' => $routeSummaries,
+            'crowd_heat_alerts' => $crowdHeatAlerts,
+            'shortage_warnings' => $shortageWarnings,
+            'active_buses' => $allBuses->map(fn (ActiveBus $b) => [
+                'bus_code' => $b->bus_code,
+                'route_number' => $b->route->route_number,
+                'route_color' => $b->route->color_hex,
+                'direction' => $b->direction,
+                'nearest_landmark' => $b->nearest_landmark,
+                'crowd_level' => $b->crowd_level,
+                'predicted_lat' => $b->predicted_lat,
+                'predicted_lng' => $b->predicted_lng,
+                'confidence' => $b->confidence,
+                'eta_next_stop_minutes' => $b->eta_next_stop_minutes,
+                'last_reported_human' => $b->last_reported_at->diffForHumans(),
+            ])->values()->all(),
+            'recent_reports' => $recentReports->map(fn (CommuterReport $r) => [
+                'id' => $r->id,
+                'route_number' => $r->route_number,
+                'modality' => $r->modality,
+                'raw_input' => $r->raw_input,
+                'nearest_landmark' => $r->nearest_landmark,
+                'detected_destination' => $r->detected_destination,
+                'crowd_level' => $r->crowd_level,
+                'confidence' => $r->confidence,
+                'privacy_shield_applied' => $r->privacy_shield_applied,
+                'privacy_mask_count' => $r->privacy_mask_count,
+                'created_human' => $r->created_at->diffForHumans(),
+            ])->values()->all(),
+        ];
+    }
+}
