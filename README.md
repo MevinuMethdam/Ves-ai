@@ -1,4 +1,4 @@
-# Ves AI (වෙස් AI) — Privacy-First Crowd Transit Intelligence for Sri Lanka
+# Ves ai — Privacy-First Crowd Transit Intelligence for Sri Lanka
 
 > Built for **DevFest Sri Lanka 2026 — AI Kasthiram** (Track: *Government Digitalisation*).
 
