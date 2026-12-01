@@ -63,7 +63,7 @@
     <header class="bg-ves-ivory/95 backdrop-blur-sm text-slate-900 border-b border-slate-200/80 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <a href="{{ url('/commuter') }}" class="flex items-center gap-3 group">
-                <img src="{{ asset('images/Glossy Blue Paper Plane Orbit Logo.png') }}" alt="Ves AI Logo" class="w-10 h-10 object-contain mix-blend-multiply">
+                <img src="{{ asset('images/Glossy Blue Paper Plane Orbit Logo.png') }}" alt="Ves AI Logo" class="w-12 h-12 object-contain mix-blend-multiply">
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="font-display font-bold text-lg tracking-tight text-slate-900">Ves AI</span>
