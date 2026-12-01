@@ -92,6 +92,8 @@ class ControlRoomController extends Controller
             'agent_online' => $this->agents->isHealthy(),
             'kpis' => [
                 'active_buses' => $allBuses->count(),
+                'live_verified_buses' => $allBuses->where('data_source', 'LIVE_CROWD_VERIFIED')->count(),
+                'baseline_buses' => $allBuses->where('data_source', '!=', 'LIVE_CROWD_VERIFIED')->count(),
                 'total_reports' => CommuterReport::count(),
                 'privacy_shielded_scans' => CommuterReport::where('privacy_shield_applied', true)->count(),
                 'crowd_alerts' => count($crowdHeatAlerts),
@@ -107,6 +109,7 @@ class ControlRoomController extends Controller
                 'direction' => $b->direction,
                 'nearest_landmark' => $b->nearest_landmark,
                 'crowd_level' => $b->crowd_level,
+                'data_source' => $b->data_source ?? 'BASELINE_SCHEDULE',
                 'predicted_lat' => $b->predicted_lat,
                 'predicted_lng' => $b->predicted_lng,
                 'confidence' => $b->confidence,

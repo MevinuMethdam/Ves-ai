@@ -12,7 +12,7 @@ from app.main import app, orchestrator
 
 @pytest.fixture(autouse=True)
 def mock_external_osrm_and_photon():
-    """Mock external OSRM and Photon HTTP requests with fast deterministic responses."""
+    """Mock external OSRM, Photon, and Overpass HTTP requests with fast deterministic responses."""
 
     async def _mock_http_get(url: str, params: dict) -> dict:
         if "photon.komoot.io" in url:
@@ -24,12 +24,37 @@ def mock_external_osrm_and_photon():
                     }
                 ]
             }
-        if "/nearest/" in url:
-            coords_part = url.split("/driving/")[1].split("?")[0]
+        if "/nearest/v1/foot/" in url or "/nearest/v1/driving/" in url or "/nearest/" in url:
+            coords_part = url.split("/v1/")[1].split("/")[1].split("?")[0]
             lng_s, lat_s = coords_part.split(",")
             return {
                 "code": "Ok",
-                "waypoints": [{"location": [float(lng_s), float(lat_s)]}],
+                "waypoints": [{"location": [float(lng_s), float(lat_s)], "name": "Katubedda-Kospelena Rd"}],
+            }
+        if "/routed-foot/" in url or "/route/v1/foot/" in url:
+            return {
+                "code": "Ok",
+                "routes": [
+                    {
+                        "distance": 320.0,
+                        "duration": 240.0,
+                        "legs": [
+                            {
+                                "steps": [
+                                    {
+                                        "distance": 320.0,
+                                        "name": "High Level Road",
+                                        "maneuver": {"type": "turn", "modifier": "left"},
+                                    }
+                                ]
+                            }
+                        ],
+                        "geometry": {
+                            "type": "LineString",
+                            "coordinates": [[79.8895, 6.8705], [79.8886, 6.8726]],
+                        },
+                    }
+                ],
             }
         if "/route/" in url:
             coords_part = url.split("/driving/")[1].split("?")[0]
@@ -49,7 +74,54 @@ def mock_external_osrm_and_photon():
             }
         raise asyncio.TimeoutError("Unexpected external URL")
 
-    with patch("app.tools.osrm_client._http_get_json", new=AsyncMock(side_effect=_mock_http_get)):
+    async def _mock_http_post(url: str, data: dict) -> dict:
+        if "overpass" in url:
+            return {
+                "elements": [
+                    {
+                        "type": "node",
+                        "id": 1001,
+                        "lat": 6.8726,
+                        "lon": 79.8886,
+                        "tags": {
+                            "highway": "bus_stop",
+                            "name": "Nugegoda Bo Tree Halt",
+                            "name:si": "නුගේගොඩ",
+                            "route_ref": "138;122",
+                        },
+                    },
+                    {
+                        "type": "way",
+                        "id": 2002,
+                        "center": {"lat": 6.7958, "lon": 79.8881},
+                        "tags": {"highway": "bus_stop", "name": "Katubedda Campus Halt", "route_ref": "100;154"},
+                    },
+                    {
+                        "type": "relation",
+                        "id": 9001,
+                        "tags": {"route": "bus", "ref": "101", "name": "Route 101 Moratuwa - Pettah"},
+                        "members": [
+                            {"type": "node", "ref": 1001, "role": "platform"},
+                            {
+                                "type": "way",
+                                "ref": 5001,
+                                "geometry": [
+                                    {"lat": 6.8700, "lon": 79.8880},
+                                    {"lat": 6.8726, "lon": 79.8886},
+                                ],
+                            },
+                        ],
+                    },
+                ]
+            }
+        raise asyncio.TimeoutError("Unexpected POST URL")
+
+    with (
+        patch("app.tools.osrm_client._http_get_json", new=AsyncMock(side_effect=_mock_http_get)),
+        patch("app.tools.osrm_client._http_post_text", new=AsyncMock(side_effect=_mock_http_post)),
+        patch("app.tools.overpass_client._post_overpass_mirror", new=AsyncMock(side_effect=_mock_http_post)),
+        patch("app.tools.overpass_client._cache_read", return_value=None),
+    ):
         yield
 
 
@@ -158,3 +230,63 @@ async def test_commute_advice_bilingual() -> None:
     assert data["recommended_bus"]["bus_id"] == "WP-NC-8810"
     assert "Nugegoda" in data["advice_en"]
     assert "නුගේගොඩ" in data["advice_si"]
+
+
+@pytest.mark.asyncio
+async def test_direct_plate_crowd_override_and_overpass_walk_endpoints() -> None:
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        rep = await asyncio.wait_for(
+            client.post(
+                "/api/v1/report-bus",
+                json={
+                    "text": "138 passing Maharagama toward Pettah",
+                    "bus_plate": "wp nb 1988",
+                    "crowd_override": "overcrowded",
+                },
+            ),
+            timeout=5.0,
+        )
+        assert rep.status_code == 200
+        rdata = rep.json()
+        assert rdata["data_source"] == "LIVE_CROWD_VERIFIED"
+        assert rdata["extraction"]["bus_plate"] == "WP-NB-1988"
+        assert rdata["extraction"]["crowd_level"] == "overcrowded"
+
+        halts = await asyncio.wait_for(
+            client.get("/api/v1/nearby-halts", params={"lat": 6.8726, "lng": 79.8886, "radius": 2500}),
+            timeout=5.0,
+        )
+        assert halts.status_code == 200
+        hdata = halts.json()
+        assert hdata["source"] == "osm_overpass"
+        assert hdata["halts"][0]["name"] == "Nugegoda Bo Tree Halt"
+        assert any(h["name"] == "Katubedda Campus Halt" for h in hdata["halts"])
+        assert set(hdata["halts"][0]["routes"]) == {"101", "122", "138"}
+        assert hdata["routes"][0]["route_number"] == "101"
+
+        snapped = await asyncio.wait_for(
+            client.get("/api/v1/snap-walk-point", params={"lat": 6.7951, "lng": 79.8885}),
+            timeout=5.0,
+        )
+        assert snapped.status_code == 200
+        assert snapped.json()["name"] == "Katubedda-Kospelena Rd"
+
+        island = await asyncio.wait_for(client.get("/api/v1/island-bus-network"), timeout=5.0)
+        assert island.status_code == 200
+        assert island.json()["route_count"] >= 1
+
+        walk = await asyncio.wait_for(
+            client.get(
+                "/api/v1/walk-route",
+                params={"from_lat": 6.8705, "from_lng": 79.8895, "to_lat": 6.8726, "to_lng": 79.8886},
+            ),
+            timeout=5.0,
+        )
+        assert walk.status_code == 200
+        wdata = walk.json()
+        assert wdata["osrm_source"] == "osrm_foot_live"
+        assert wdata["distance_m"] == 320
+        assert wdata["duration_minutes"] == 4
+        assert "ref" in wdata["steps"][0]
+        assert "High Level Road" in wdata["steps"][0]["instruction"]

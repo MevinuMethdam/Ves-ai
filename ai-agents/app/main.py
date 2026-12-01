@@ -19,7 +19,8 @@ from app.agents.orchestrator import VesAgentOrchestrator
 from app.config import get_settings
 from app.data.sri_lanka_routes import ROUTES_BY_NUMBER, normalize_route_number
 from app.schemas import CommuteAdviceRequest, CommuteAdviceResponse, ReportBusResponse
-from app.tools.osrm_client import compute_walking_route_osrm, fetch_osm_bus_halts, get_route_geometry
+from app.tools.osrm_client import compute_walking_route_osrm, get_route_geometry, snap_walk_point_osrm
+from app.tools.overpass_client import fetch_island_bus_network, fetch_nearby_transit
 
 settings = get_settings()
 
@@ -103,10 +104,34 @@ async def route_geometry(route_number: str) -> dict:
     return await get_route_geometry(normalized)
 
 
+@app.get("/api/v1/nearby-halts")
+async def nearby_halts(lat: float = 6.8726, lng: float = 79.8886, radius: int = 2500) -> dict:
+    """Fetch ALL real Sri Lankan bus halts (node & way) and local routes around coordinates."""
+    return await fetch_nearby_transit(lat=lat, lng=lng, radius=radius)
+
+
+@app.get("/api/v1/snap-walk-point")
+async def snap_walk_point(lat: float, lng: float) -> dict:
+    """Snap a clicked map coordinate onto the nearest walkable road/footpath via OSRM."""
+    return await snap_walk_point_osrm(lat=lat, lng=lng)
+
+
+@app.get("/api/v1/nearby-transit")
+async def nearby_transit(lat: float = 6.8726, lng: float = 79.8886, radius: int = 3000) -> dict:
+    """Fetch ALL real Sri Lankan bus halts and OSM bus route relations around coordinates using multi-mirror Overpass failover."""
+    return await fetch_nearby_transit(lat=lat, lng=lng, radius=radius)
+
+
+@app.get("/api/v1/island-bus-network")
+async def island_bus_network() -> dict:
+    """Fetch and cache island-wide OSM bus route corridors across Sri Lanka."""
+    return await fetch_island_bus_network()
+
+
 @app.get("/api/v1/bus-halts")
 async def bus_halts(lat: float = 6.8726, lng: float = 79.8886, radius: int = 2500) -> dict:
-    """Fetch real Sri Lankan bus halts near coordinates via OpenStreetMap Overpass API."""
-    return await fetch_osm_bus_halts(lat=lat, lng=lng, radius_m=radius)
+    """Fetch real Sri Lankan bus halts near coordinates via multi-mirror Overpass API."""
+    return await fetch_nearby_transit(lat=lat, lng=lng, radius=radius)
 
 
 @app.get("/api/v1/walk-route")

@@ -23,6 +23,8 @@ STOP_DWELL_MINUTES = 0.8
 FALLBACK_BUS_SPEED_KMH = 28.0
 WALKING_SPEED_KMH = 4.8
 OSRM_HARD_TIMEOUT_SECONDS = 5.0
+OSRM_FOOT_BASE = "https://routing.openstreetmap.de/routed-foot"
+OSRM_FOOT_URL = f"{OSRM_FOOT_BASE}/route/v1/foot"
 PHOTON_API_URL = "https://photon.komoot.io/api/"
 OVERPASS_API_URL = "https://overpass-api.de/api/interpreter"
 SRI_LANKA_BBOX = "79.5,5.9,81.9,9.9"
@@ -446,55 +448,106 @@ async def fetch_osm_bus_halts(lat: float, lng: float, radius_m: int = 2500) -> d
     return {"source": "seeded_corridor", "halts": seeded_halts[:20]}
 
 
+async def snap_walk_point_osrm(lat: float, lng: float) -> dict[str, Any]:
+    """Snap any clicked map coordinate onto the nearest walkable road/footpath via OSRM /nearest."""
+    settings = get_settings()
+    candidates = [
+        (f"{OSRM_FOOT_BASE}/nearest/v1/foot/{lng},{lat}", "osrm_foot_nearest"),
+        (f"{settings.osrm_base_url}/nearest/v1/driving/{lng},{lat}", "osrm_driving_nearest"),
+    ]
+    for url, source_label in candidates:
+        try:
+            data = await _osrm_get_json(url, params={"number": 1})
+            waypoints = data.get("waypoints") or []
+            if waypoints and "location" in waypoints[0]:
+                slng, slat = waypoints[0]["location"]
+                road_name = (waypoints[0].get("name") or "").strip() or "Nearest Road Point"
+                return {
+                    "lat": round(float(slat), 6),
+                    "lng": round(float(slng), 6),
+                    "name": road_name,
+                    "source": source_label,
+                }
+        except Exception:
+            continue
+    return {
+        "lat": round(float(lat), 6),
+        "lng": round(float(lng), 6),
+        "name": "Selected Map Location",
+        "source": "raw_fallback",
+    }
+
+
 async def compute_walking_route_osrm(
     from_lat: float,
     from_lng: float,
     to_lat: float,
     to_lng: float,
 ) -> dict[str, Any]:
-    """Compute a live pedestrian walking route and turn-by-turn steps via OSRM foot profile."""
+    """Compute a live pedestrian walking route along real roads using routed-foot (with OSRM street fallback)."""
     settings = get_settings()
-    url = f"{settings.osrm_base_url}/route/v1/foot/{from_lng},{from_lat};{to_lng},{to_lat}"
-    try:
-        data = await _http_get_json(
-            url,
-            params={"overview": "full", "geometries": "geojson", "steps": "true"},
-        )
-        routes = data.get("routes") or []
-        if routes:
-            r0 = routes[0]
-            dist_m = round(float(r0.get("distance", 0.0)))
-            dur_min = max(1, round(float(r0.get("duration", 0.0)) / 60.0))
-            raw_coords = r0.get("geometry", {}).get("coordinates", [])
-            polyline = [[float(lat), float(lng)] for lng, lat in raw_coords]
-            if not polyline:
-                polyline = [[from_lat, from_lng], [to_lat, to_lng]]
+    candidates = [
+        (f"{OSRM_FOOT_URL}/{from_lng},{from_lat};{to_lng},{to_lat}", "osrm_foot_live", False),
+        (f"{settings.osrm_base_url}/route/v1/driving/{from_lng},{from_lat};{to_lng},{to_lat}", "osrm_street_walk_fallback", True),
+    ]
 
-            steps: list[dict[str, Any]] = []
-            for leg in r0.get("legs") or []:
-                for st in leg.get("steps") or []:
-                    maneuver = st.get("maneuver") or {}
-                    m_type = (maneuver.get("type") or "walk").replace("_", " ")
-                    m_mod = maneuver.get("modifier") or ""
-                    road = st.get("name") or "road"
-                    instruction = f"{m_type.capitalize()} {m_mod} onto {road}".replace("  ", " ").strip()
-                    steps.append({
-                        "instruction": instruction,
-                        "distance_m": round(float(st.get("distance", 0.0))),
-                        "name": road,
-                    })
+    for url, source_label, rescale_to_walk in candidates:
+        try:
+            data = await _http_get_json(
+                url,
+                params={"overview": "full", "geometries": "geojson", "steps": "true"},
+            )
+            routes = data.get("routes") or []
+            if routes:
+                r0 = routes[0]
+                dist_m = round(float(r0.get("distance", 0.0)))
+                if rescale_to_walk:
+                    dur_min = max(1, round(((dist_m / 1000.0) / WALKING_SPEED_KMH) * 60.0))
+                else:
+                    dur_min = max(1, round(float(r0.get("duration", 0.0)) / 60.0))
 
-            return {
-                "osrm_source": "osrm_foot_live",
-                "distance_m": dist_m,
-                "duration_minutes": dur_min,
-                "polyline": polyline,
-                "steps": steps[:12],
-            }
-    except Exception:
-        pass
+                raw_coords = r0.get("geometry", {}).get("coordinates", [])
+                polyline = [[float(lat), float(lng)] for lng, lat in raw_coords]
+                if not polyline:
+                    polyline = [[from_lat, from_lng], [to_lat, to_lng]]
 
-    # Haversine pedestrian fallback
+                steps: list[dict[str, Any]] = []
+                for leg in r0.get("legs") or []:
+                    for st in leg.get("steps") or []:
+                        maneuver = st.get("maneuver") or {}
+                        m_type = (maneuver.get("type") or "walk").replace("_", " ")
+                        m_mod = maneuver.get("modifier") or ""
+                        road = (st.get("name") or "").strip() or "footpath"
+                        ref_code = (st.get("ref") or "").strip()
+                        if m_type == "depart":
+                            instruction = f"Head {m_mod or 'forward'} towards {road}".strip()
+                        elif m_type == "arrive":
+                            instruction = f"Arrive at destination on {road}"
+                        else:
+                            instruction = f"Turn {m_mod} onto {road}".replace("  ", " ").strip() if m_mod else f"Continue onto {road}"
+
+                        loc = maneuver.get("location") or []
+                        steps.append({
+                            "type": m_type,
+                            "modifier": m_mod,
+                            "instruction": instruction,
+                            "distance_m": round(float(st.get("distance", 0.0))),
+                            "name": road,
+                            "ref": ref_code,
+                            "location": [float(loc[1]), float(loc[0])] if len(loc) >= 2 else None,
+                        })
+
+                return {
+                    "osrm_source": source_label,
+                    "distance_m": dist_m,
+                    "duration_minutes": dur_min,
+                    "polyline": polyline,
+                    "steps": steps[:16],
+                }
+        except Exception:
+            continue
+
+    # Haversine pedestrian fallback only if both routing servers fail
     dist_km = haversine_km(from_lat, from_lng, to_lat, to_lng) * 1.18
     dist_m = max(10, round(dist_km * 1000))
     dur_min = max(1, round((dist_km / WALKING_SPEED_KMH) * 60.0))
@@ -505,9 +558,12 @@ async def compute_walking_route_osrm(
         "polyline": [[from_lat, from_lng], [to_lat, to_lng]],
         "steps": [
             {
-                "instruction": f"Walk {dist_m} m toward destination bus halt",
+                "type": "depart",
+                "modifier": "straight",
+                "instruction": f"Head towards destination ({dist_m} m)",
                 "distance_m": dist_m,
                 "name": "Local footpath",
+                "location": [from_lat, from_lng],
             }
         ],
     }

@@ -14,37 +14,47 @@
                 <span class="text-xs text-slate-400">NTC / SLTB Operations Command</span>
             </div>
             <h1 class="font-display font-bold text-xl sm:text-2xl mt-1.5">Public Transit Crowd &amp; Headway Control Room</h1>
-            <p class="text-xs sm:text-sm text-slate-400">Real-time crowd heat alerts, bus shortage detection, and privacy-shielded commuter telemetry across Western Province corridors.</p>
+            <p class="text-xs sm:text-sm text-slate-400">Distinguishing live crowd-verified telemetry from baseline schedules across all 9 provinces of Sri Lanka.</p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2">
             <span id="cr-agent-status" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300">
                 {{ $summary['agent_online'] ? '🟢 ADK Multi-Agent Online' : '🟡 Local Telemetry Mode' }}
             </span>
-            <button type="button" id="cr-refresh-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow transition">
-                Sync Live Telemetry
+            <button type="button" id="cr-reset-empty-btn" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow transition">
+                Reset to 100% Live Empty Mode
+            </button>
+            <button type="button" id="cr-restore-baseline-btn" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold text-xs transition">
+                Restore Baseline Fleet
+            </button>
+            <button type="button" id="cr-refresh-btn" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow transition">
+                Sync
             </button>
         </div>
     </div>
 
     <!-- KPI Strip -->
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-3.5">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500">Active Tracked Buses</p>
+            <p class="text-xs font-semibold text-slate-500">Active Fleet</p>
             <p id="kpi-active-buses" class="font-display font-bold text-2xl text-slate-900 mt-1">{{ $summary['kpis']['active_buses'] }}</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500">Commuter Reports</p>
-            <p id="kpi-total-reports" class="font-display font-bold text-2xl text-slate-900 mt-1">{{ $summary['kpis']['total_reports'] }}</p>
+        <div class="bg-white rounded-2xl p-4 border border-emerald-200 bg-emerald-50/50 shadow-sm">
+            <p class="text-xs font-semibold text-emerald-700">🟢 Live Crowd Verified</p>
+            <p id="kpi-live-buses" class="font-display font-bold text-2xl text-emerald-800 mt-1">{{ $summary['kpis']['live_verified_buses'] }}</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-emerald-200 bg-emerald-50/40 shadow-sm">
-            <p class="text-xs font-semibold text-emerald-700">Privacy-Shielded Scans</p>
-            <p id="kpi-shielded-scans" class="font-display font-bold text-2xl text-emerald-800 mt-1">{{ $summary['kpis']['privacy_shielded_scans'] }}</p>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">🕒 Baseline Schedule</p>
+            <p id="kpi-baseline-buses" class="font-display font-bold text-2xl text-slate-700 mt-1">{{ $summary['kpis']['baseline_buses'] }}</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500">Privacy-Shielded Scans</p>
+            <p id="kpi-shielded-scans" class="font-display font-bold text-2xl text-teal-800 mt-1">{{ $summary['kpis']['privacy_shielded_scans'] }}</p>
         </div>
         <div class="bg-white rounded-2xl p-4 border border-orange-200 bg-orange-50/40 shadow-sm">
             <p class="text-xs font-semibold text-orange-700">Crowd Heat Alerts</p>
             <p id="kpi-crowd-alerts" class="font-display font-bold text-2xl text-orange-700 mt-1">{{ $summary['kpis']['crowd_alerts'] }}</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-red-200 bg-red-50/40 shadow-sm col-span-2 lg:col-span-1">
+        <div class="bg-white rounded-2xl p-4 border border-red-200 bg-red-50/40 shadow-sm">
             <p class="text-xs font-semibold text-red-700">Shortage Warnings</p>
             <p id="kpi-shortages" class="font-display font-bold text-2xl text-red-700 mt-1">{{ $summary['kpis']['shortage_warnings'] }}</p>
         </div>
@@ -52,7 +62,6 @@
 
     <!-- Alerts Row: Bus Shortage Warnings + Crowd Heat Alerts -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Bus Shortage Warnings -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
             <div class="flex items-center justify-between">
                 <h2 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
@@ -77,7 +86,6 @@
             </div>
         </div>
 
-        <!-- Crowd Heat Alerts -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
             <div class="flex items-center justify-between">
                 <h2 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
@@ -108,7 +116,7 @@
         </div>
     </div>
 
-    <!-- Fleet Map + Route Summary Matrix -->
+    <!-- Fleet Map + Active Bus Source Breakdown -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
@@ -119,24 +127,30 @@
         </div>
 
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-            <h2 class="font-display font-bold text-base text-slate-900">Corridor Health Matrix</h2>
-            <div id="route-matrix" class="space-y-3 max-h-[360px] overflow-y-auto pr-1">
-                @foreach($summary['route_summaries'] as $r)
-                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                        <div class="flex items-center justify-between">
-                            <span class="font-bold text-sm text-slate-900">Route {{ $r['route_number'] }} • {{ $r['origin'] }} ↔ {{ $r['destination'] }}</span>
-                            <span class="text-xs font-semibold text-slate-600">{{ $r['active_bus_count'] }} Buses</span>
-                        </div>
-                        <p class="text-[11px] text-teal-700 font-semibold">{{ $r['provinces'] ?? 'Sri Lanka' }}</p>
-                        <p class="text-xs text-slate-500 mt-0.5">{{ $r['name'] }}</p>
-                        <div class="flex flex-wrap gap-2 mt-2 text-[11px] font-semibold">
-                            <span class="px-2 py-0.5 rounded bg-red-100 text-red-800">Overcrowded: {{ $r['overcrowded_count'] }}</span>
-                            <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800">High: {{ $r['high_crowd_count'] }}</span>
-                            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700">Reports: {{ $r['reports_count'] }}</span>
-                        </div>
+            <h2 class="font-display font-bold text-base text-slate-900">Active Fleet Telemetry &amp; Data Source</h2>
+            <div id="fleet-source-list" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- Corridor Health Matrix -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <h2 class="font-display font-bold text-base text-slate-900">Corridor Health Matrix</h2>
+        <div id="route-matrix" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            @foreach($summary['route_summaries'] as $r)
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-sm text-slate-900">Route {{ $r['route_number'] }}</span>
+                        <span class="text-xs font-semibold text-slate-600">{{ $r['active_bus_count'] }} Buses</span>
                     </div>
-                @endforeach
-            </div>
+                    <p class="text-[11px] font-semibold text-slate-700 mt-0.5">{{ $r['origin'] }} ↔ {{ $r['destination'] }}</p>
+                    <p class="text-[11px] text-teal-700 font-semibold">{{ $r['provinces'] ?? 'Sri Lanka' }}</p>
+                    <div class="flex flex-wrap gap-1.5 mt-2 text-[10px] font-semibold">
+                        <span class="px-2 py-0.5 rounded bg-red-100 text-red-800">Over: {{ $r['overcrowded_count'] }}</span>
+                        <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800">High: {{ $r['high_crowd_count'] }}</span>
+                        <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700">Reports: {{ $r['reports_count'] }}</span>
+                    </div>
+                </div>
+            @endforeach
         </div>
     </div>
 
@@ -159,25 +173,7 @@
                         <th class="px-4 py-3">Time</th>
                     </tr>
                 </thead>
-                <tbody id="reports-table-body" class="divide-y divide-slate-100">
-                    @foreach($summary['recent_reports'] as $rep)
-                        <tr class="hover:bg-slate-50">
-                            <td class="px-4 py-3 font-bold text-slate-900">{{ $rep['route_number'] }}</td>
-                            <td class="px-4 py-3 capitalize">{{ str_replace('_', ' ', $rep['modality']) }}</td>
-                            <td class="px-4 py-3">{{ $rep['nearest_landmark'] }} &rarr; {{ $rep['detected_destination'] }}</td>
-                            <td class="px-4 py-3 capitalize font-semibold">{{ $rep['crowd_level'] }}</td>
-                            <td class="px-4 py-3">
-                                @if($rep['privacy_shield_applied'])
-                                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">🛡️ {{ $rep['privacy_mask_count'] }} masked</span>
-                                @else
-                                    <span class="text-slate-400">N/A (text/voice)</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3 max-w-xs truncate text-slate-600">{{ $rep['raw_input'] }}</td>
-                            <td class="px-4 py-3 text-slate-400">{{ $rep['created_human'] }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
+                <tbody id="reports-table-body" class="divide-y divide-slate-100"></tbody>
             </table>
         </div>
     </div>
@@ -187,6 +183,7 @@
 @push('scripts')
 <script>
 (() => {
+    const csrf = document.querySelector('meta[name="csrf-token"]').content;
     const crowdColors = {
         low: '#10B981',
         medium: '#F59E0B',
@@ -214,7 +211,8 @@
 
     function renderControlRoom(summary) {
         document.getElementById('kpi-active-buses').textContent = summary.kpis.active_buses;
-        document.getElementById('kpi-total-reports').textContent = summary.kpis.total_reports;
+        document.getElementById('kpi-live-buses').textContent = summary.kpis.live_verified_buses;
+        document.getElementById('kpi-baseline-buses').textContent = summary.kpis.baseline_buses;
         document.getElementById('kpi-shielded-scans').textContent = summary.kpis.privacy_shielded_scans;
         document.getElementById('kpi-crowd-alerts').textContent = summary.kpis.crowd_alerts;
         document.getElementById('kpi-shortages').textContent = summary.kpis.shortage_warnings;
@@ -223,15 +221,41 @@
             : '🟡 Local Telemetry Mode';
 
         busLayer.clearLayers();
+        const fleetList = document.getElementById('fleet-source-list');
+        if (!summary.active_buses || summary.active_buses.length === 0) {
+            fleetList.innerHTML = `<div class="p-4 text-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-600">No buses on map (100% Live Empty Mode). Waiting for live commuter sightings...</div>`;
+        } else {
+            fleetList.innerHTML = summary.active_buses.map(bus => {
+                const isLive = bus.data_source === 'LIVE_CROWD_VERIFIED';
+                const badge = isLive
+                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">🟢 LIVE_CROWD_VERIFIED</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-semibold">🕒 BASELINE_SCHEDULE</span>';
+                return `
+                    <div class="p-3 rounded-xl border ${isLive ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50'} flex items-center justify-between gap-2">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded bg-ves-night text-amber-400 font-bold text-xs">${bus.route_number}</span>
+                                <span class="font-bold text-xs text-slate-900">${bus.bus_code}</span>
+                                ${badge}
+                            </div>
+                            <p class="text-[11px] text-slate-600 mt-1">${bus.nearest_landmark} • ${bus.direction} • ${bus.last_reported_human}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase text-white" style="background:${crowdColors[bus.crowd_level] || '#F59E0B'}">${bus.crowd_level}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
         (summary.active_buses || []).forEach(bus => {
             const c = crowdColors[bus.crowd_level] || '#F59E0B';
+            const isLive = bus.data_source === 'LIVE_CROWD_VERIFIED';
             L.circleMarker([bus.predicted_lat, bus.predicted_lng], {
-                radius: 9,
-                color: '#0B1320',
-                weight: 2,
+                radius: isLive ? 10 : 8,
+                color: isLive ? '#10B981' : '#0B1320',
+                weight: isLive ? 3 : 2,
                 fillColor: c,
                 fillOpacity: 0.95,
-            }).bindPopup(`<b>Route ${bus.route_number}</b> (${bus.bus_code})<br>${bus.nearest_landmark} • ${bus.crowd_level}`).addTo(busLayer);
+            }).bindPopup(`<b>Route ${bus.route_number}</b> (${bus.bus_code})<br>${bus.data_source}<br>${bus.nearest_landmark} • ${bus.crowd_level}`).addTo(busLayer);
         });
 
         const tbody = document.getElementById('reports-table-body');
@@ -257,6 +281,16 @@
             console.warn('Control room sync error', err);
         }
     }
+
+    document.getElementById('cr-reset-empty-btn').addEventListener('click', async () => {
+        await fetch('/api/transit/fleet/reset-empty', { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf } });
+        await refreshSummary();
+    });
+
+    document.getElementById('cr-restore-baseline-btn').addEventListener('click', async () => {
+        await fetch('/api/transit/fleet/restore-baseline', { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf } });
+        await refreshSummary();
+    });
 
     document.getElementById('cr-refresh-btn').addEventListener('click', refreshSummary);
     @foreach($summary['route_summaries'] as $r)

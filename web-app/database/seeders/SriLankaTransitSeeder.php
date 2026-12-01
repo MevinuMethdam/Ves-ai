@@ -212,6 +212,7 @@ class SriLankaTransitSeeder extends Seeder
                     'direction' => $bus['direction'],
                     'nearest_landmark' => $bus['nearest_landmark'],
                     'crowd_level' => $bus['crowd_level'],
+                    'data_source' => 'BASELINE_SCHEDULE',
                     'predicted_lat' => $bus['lat'],
                     'predicted_lng' => $bus['lng'],
                     'confidence' => $bus['conf'],

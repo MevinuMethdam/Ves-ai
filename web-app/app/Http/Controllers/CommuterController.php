@@ -7,6 +7,7 @@ use App\Models\BusRoute;
 use App\Models\BusStop;
 use App\Models\CommuterReport;
 use App\Services\VesAiAgentClient;
+use Database\Seeders\SriLankaTransitSeeder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -49,6 +50,7 @@ class CommuterController extends Controller
                 'direction' => $bus->direction,
                 'nearest_landmark' => $bus->nearest_landmark,
                 'crowd_level' => $bus->crowd_level,
+                'data_source' => $bus->data_source ?? 'BASELINE_SCHEDULE',
                 'predicted_lat' => $bus->predicted_lat,
                 'predicted_lng' => $bus->predicted_lng,
                 'confidence' => $bus->confidence,
@@ -85,11 +87,116 @@ class CommuterController extends Controller
         return response()->json($this->agents->getRouteGeometry($route));
     }
 
+    public function nearbyHalts(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'lat' => ['nullable', 'numeric', 'between:5.5,10.2'],
+            'lng' => ['nullable', 'numeric', 'between:79.2,82.2'],
+            'radius' => ['nullable', 'integer', 'min:400', 'max:8000'],
+        ]);
+
+        return response()->json($this->agents->getNearbyHalts(
+            (float) ($validated['lat'] ?? 6.8726),
+            (float) ($validated['lng'] ?? 79.8886),
+            (int) ($validated['radius'] ?? 2500),
+        ));
+    }
+
+    public function snapWalkPoint(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'lat' => ['required', 'numeric', 'between:5.5,10.2'],
+            'lng' => ['required', 'numeric', 'between:79.2,82.2'],
+        ]);
+
+        return response()->json($this->agents->snapWalkPoint(
+            (float) $validated['lat'],
+            (float) $validated['lng'],
+        ));
+    }
+
+    public function nearbyTransit(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'lat' => ['nullable', 'numeric', 'between:5.5,10.2'],
+            'lng' => ['nullable', 'numeric', 'between:79.2,82.2'],
+            'radius' => ['nullable', 'integer', 'min:400', 'max:8000'],
+        ]);
+
+        return response()->json($this->agents->getNearbyTransit(
+            (float) ($validated['lat'] ?? 6.8726),
+            (float) ($validated['lng'] ?? 79.8886),
+            (int) ($validated['radius'] ?? 3000),
+        ));
+    }
+
+    public function islandBusNetwork(): JsonResponse
+    {
+        return response()->json($this->agents->getIslandBusNetwork());
+    }
+
+    public function busHalts(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'lat' => ['nullable', 'numeric', 'between:5.5,10.2'],
+            'lng' => ['nullable', 'numeric', 'between:79.2,82.2'],
+            'radius' => ['nullable', 'integer', 'min:400', 'max:10000'],
+        ]);
+
+        return response()->json($this->agents->getBusHalts(
+            (float) ($validated['lat'] ?? 6.8726),
+            (float) ($validated['lng'] ?? 79.8886),
+            (int) ($validated['radius'] ?? 2500),
+        ));
+    }
+
+    public function walkRoute(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'from_lat' => ['required', 'numeric'],
+            'from_lng' => ['required', 'numeric'],
+            'to_lat' => ['required', 'numeric'],
+            'to_lng' => ['required', 'numeric'],
+        ]);
+
+        return response()->json($this->agents->getWalkRoute(
+            (float) $validated['from_lat'],
+            (float) $validated['from_lng'],
+            (float) $validated['to_lat'],
+            (float) $validated['to_lng'],
+        ));
+    }
+
+    public function resetEmptyFleet(): JsonResponse
+    {
+        $deleted = ActiveBus::query()->delete();
+
+        return response()->json([
+            'status' => 'ok',
+            'mode' => 'LIVE_EMPTY_MODE',
+            'cleared_buses' => $deleted,
+            'active_buses_count' => ActiveBus::count(),
+        ]);
+    }
+
+    public function restoreBaselineFleet(): JsonResponse
+    {
+        app(SriLankaTransitSeeder::class)->run();
+
+        return response()->json([
+            'status' => 'ok',
+            'mode' => 'BASELINE_RESTORED',
+            'active_buses_count' => ActiveBus::count(),
+        ]);
+    }
+
     public function submitReport(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'text' => ['nullable', 'string', 'max:1000'],
             'route_hint' => ['nullable', 'string', 'max:20'],
+            'bus_plate' => ['nullable', 'string', 'max:32'],
+            'crowd_override' => ['nullable', 'string', 'in:low,medium,high,overcrowded'],
             'modality' => ['nullable', 'string', 'in:text,voice,camera_scan'],
             'privacy_shield_applied' => ['nullable', 'boolean'],
             'privacy_mask_count' => ['nullable', 'integer', 'min:0', 'max:50'],
@@ -100,12 +207,13 @@ class CommuterController extends Controller
 
         if (
             empty($validated['text'])
+            && empty($validated['bus_plate'])
             && ! $request->hasFile('image')
             && empty($validated['image_base64'])
             && ! $request->hasFile('audio')
         ) {
             return response()->json([
-                'message' => 'Please enter a report, record audio, or capture a bus board image.',
+                'message' => 'Please enter a report, bus plate, record audio, or capture a bus board image.',
             ], 422);
         }
 
@@ -115,6 +223,8 @@ class CommuterController extends Controller
             $request->file('image'),
             $request->file('audio'),
             $validated['image_base64'] ?? null,
+            $validated['bus_plate'] ?? null,
+            $validated['crowd_override'] ?? null,
         );
 
         $extraction = $aiResult['extraction'] ?? [];
@@ -128,14 +238,17 @@ class CommuterController extends Controller
             $hasImage ? 'camera_scan' : ($request->hasFile('audio') ? 'voice' : 'text')
         );
 
+        $extractedPlate = $extraction['bus_plate'] ?? ($validated['bus_plate'] ?? null);
+        $crowdLevel = $validated['crowd_override'] ?? ($extraction['crowd_level'] ?? 'medium');
+
         $report = CommuterReport::create([
             'bus_route_id' => $route?->id,
             'route_number' => $routeNumber,
             'modality' => $modality,
-            'raw_input' => $validated['text'] ?: ($modality === 'camera_scan' ? 'Privacy-Shielded Bus Board Scan' : 'Sinhala Voice Report'),
+            'raw_input' => $validated['text'] ?: ($extractedPlate ? "Live sighting for {$extractedPlate}" : ($modality === 'camera_scan' ? 'Privacy-Shielded Bus Board Scan' : 'Sinhala Voice Report')),
             'detected_destination' => $extraction['detected_destination'] ?? 'Pettah',
             'nearest_landmark' => $extraction['nearest_landmark'] ?? 'Maharagama',
-            'crowd_level' => $extraction['crowd_level'] ?? 'medium',
+            'crowd_level' => $crowdLevel,
             'confidence' => (float) ($extraction['confidence'] ?? 0.85),
             'privacy_shield_applied' => (bool) ($validated['privacy_shield_applied'] ?? $hasImage),
             'privacy_mask_count' => (int) ($validated['privacy_mask_count'] ?? 0),
@@ -144,37 +257,57 @@ class CommuterController extends Controller
             'predicted_lng' => $prediction['predicted_lng'] ?? 79.9265,
         ]);
 
+        $updatedBus = null;
         if ($route) {
             $downstream = $prediction['downstream_etas'] ?? [];
             $nextEta = isset($downstream[1]['eta_minutes']) ? (int) $downstream[1]['eta_minutes'] : 5;
             $direction = $prediction['direction'] ?? ('Toward ' . ($extraction['detected_destination'] ?? $route->origin));
             $landmark = $prediction['snapped_landmark'] ?? ($extraction['nearest_landmark'] ?? 'Maharagama');
 
-            $existingBus = ActiveBus::where('bus_route_id', $route->id)
-                ->where('direction', $direction)
-                ->where('nearest_landmark', $landmark)
-                ->first();
+            $existingBus = null;
+            if (! empty($extractedPlate)) {
+                $targetNorm = strtoupper((string) preg_replace('/[^A-Z0-9]/i', '', $extractedPlate));
+                $existingBus = ActiveBus::all()->first(function (ActiveBus $b) use ($targetNorm) {
+                    return strtoupper((string) preg_replace('/[^A-Z0-9]/i', '', $b->bus_code)) === $targetNorm;
+                });
+            }
+            if (! $existingBus && empty($extractedPlate)) {
+                $existingBus = ActiveBus::where('bus_route_id', $route->id)
+                    ->where('direction', $direction)
+                    ->where('nearest_landmark', $landmark)
+                    ->first();
+            }
 
             if ($existingBus) {
                 $existingBus->update([
-                    'crowd_level' => $extraction['crowd_level'] ?? 'medium',
+                    'bus_route_id' => $route->id,
+                    'direction' => $direction,
+                    'nearest_landmark' => $landmark,
+                    'crowd_level' => $crowdLevel,
+                    'data_source' => 'LIVE_CROWD_VERIFIED',
                     'predicted_lat' => $prediction['predicted_lat'] ?? $existingBus->predicted_lat,
                     'predicted_lng' => $prediction['predicted_lng'] ?? $existingBus->predicted_lng,
-                    'confidence' => (float) ($extraction['confidence'] ?? 0.85),
+                    'confidence' => (float) ($extraction['confidence'] ?? 0.88),
                     'eta_next_stop_minutes' => $nextEta,
                     'downstream_etas_json' => $downstream,
                     'last_reported_at' => now(),
                 ]);
+                $updatedBus = $existingBus->fresh();
             } else {
-                ActiveBus::create([
-                    'bus_code' => 'WP-VS-' . random_int(1000, 9999),
+                $busCode = ! empty($extractedPlate)
+                    ? strtoupper(trim((string) preg_replace('/\s+/', '-', $extractedPlate)))
+                    : ('WP-LV-' . random_int(1000, 9999));
+
+                $updatedBus = ActiveBus::create([
+                    'bus_code' => $busCode,
                     'bus_route_id' => $route->id,
                     'direction' => $direction,
                     'nearest_landmark' => $landmark,
-                    'crowd_level' => $extraction['crowd_level'] ?? 'medium',
+                    'crowd_level' => $crowdLevel,
+                    'data_source' => 'LIVE_CROWD_VERIFIED',
                     'predicted_lat' => $prediction['predicted_lat'] ?? 6.8473,
                     'predicted_lng' => $prediction['predicted_lng'] ?? 79.9265,
-                    'confidence' => (float) ($extraction['confidence'] ?? 0.85),
+                    'confidence' => (float) ($extraction['confidence'] ?? 0.88),
                     'eta_next_stop_minutes' => $nextEta,
                     'downstream_etas_json' => $downstream,
                     'last_reported_at' => now(),
@@ -185,6 +318,7 @@ class CommuterController extends Controller
         return response()->json([
             'status' => 'ok',
             'report' => $report,
+            'bus' => $updatedBus,
             'ai_result' => $aiResult,
         ]);
     }

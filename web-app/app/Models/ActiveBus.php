@@ -13,6 +13,7 @@ class ActiveBus extends Model
         'direction',
         'nearest_landmark',
         'crowd_level',
+        'data_source',
         'predicted_lat',
         'predicted_lng',
         'confidence',
