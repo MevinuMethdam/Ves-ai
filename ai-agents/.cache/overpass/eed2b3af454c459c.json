@@ -1,0 +1,1 @@
+{"source": "osm_overpass", "mirror": "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "halts": [{"id": "osm-node-5891872585", "name": "Endana Bogaha Junction", "name_si": "", "lat": 6.528735, "lng": 80.536702, "distance_m": 2316, "routes": [], "source": "osm_overpass"}], "routes": []}

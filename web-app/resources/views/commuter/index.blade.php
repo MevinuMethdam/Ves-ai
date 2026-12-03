@@ -1,13 +1,16 @@
 @extends('layouts.ves')
 
-@section('title', 'Ves AI (වෙස් AI) — Island-Wide Commuter & Spotter')
+@section('title', 'Ves ai — Island-Wide Commuter & Spotter')
 
 @push('styles')
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <style>
     #ves-map-viewport {
-        position: relative;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
         overflow: hidden;
         background: #e2e8f0;
     }
@@ -17,8 +20,14 @@
         left: 0;
     }
     .maplibregl-ctrl-top-left {
-        top: 10px;
-        left: 10px;
+        top: 76px;
+        left: 76px;
+    }
+    @media (max-width: 640px) {
+        .maplibregl-ctrl-top-left {
+            top: 118px;
+            left: 12px;
+        }
     }
     .ves-speech-bubble {
         position: relative;
@@ -40,420 +49,664 @@
     .ves-speech-white::after {
         border-color: #FFFFFF transparent transparent transparent;
     }
+    /* Clean custom scrollbar for floating drawer */
+    .ves-drawer-scroll::-webkit-scrollbar {
+        width: 5px;
+    }
+    .ves-drawer-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+    }
+
+    /* ============================================================
+       LIVELY 3D ORBITING BUBBLE CLUSTER AI VOICE ORB (NO ROCKET, NO DARK BG)
+       ============================================================ */
+    @keyframes vesClusterRotateCW {
+        0%   { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    @keyframes vesClusterRotateCCW {
+        0%   { transform: rotate(360deg); }
+        100% { transform: rotate(0deg); }
+    }
+    @keyframes vesBubbleMorph {
+        0%, 100% { transform: scale(0.76); filter: brightness(0.95); }
+        50%      { transform: scale(1.24); filter: brightness(1.18); }
+    }
+    @keyframes vesCoreBreathe {
+        0%, 100% { transform: scale(0.92); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35), inset -4px -5px 10px rgba(15, 23, 42, 0.45), inset 4px 4px 8px rgba(186, 230, 253, 0.85); }
+        50%      { transform: scale(1.12); box-shadow: 0 10px 26px rgba(14, 165, 233, 0.55), inset -4px -5px 10px rgba(15, 23, 42, 0.4), inset 5px 5px 10px rgba(255, 255, 255, 0.95); }
+    }
+
+    .ves-ai-orb-stage {
+        position: relative;
+        width: 132px;
+        height: 132px;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        cursor: pointer;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ves-ai-orb-stage:hover {
+        transform: scale(1.06);
+    }
+    .ves-ai-orb-stage:active {
+        transform: scale(0.96);
+    }
+    .ves-bubble-ring-outer {
+        position: absolute;
+        inset: 0;
+        animation: vesClusterRotateCW 9.5s linear infinite;
+        pointer-events: none;
+    }
+    .ves-bubble-ring-inner {
+        position: absolute;
+        inset: 14px;
+        animation: vesClusterRotateCCW 6.8s linear infinite;
+        pointer-events: none;
+    }
+    /* Individual glossy 3D blue spheres matching Ves AI logo bubbles */
+    .ves-3d-bubble {
+        position: absolute;
+        border-radius: 9999px;
+        background: radial-gradient(circle at 32% 28%, #7DD3FC 0%, #0EA5E9 35%, #2563EB 72%, #1D4ED8 100%);
+        box-shadow:
+            inset -3px -4px 7px rgba(15, 23, 42, 0.42),
+            inset 3px 3px 6px rgba(224, 242, 254, 0.9),
+            0 4px 10px rgba(37, 99, 235, 0.28);
+        animation: vesBubbleMorph 2.4s ease-in-out infinite;
+    }
+    /* Center core glossy blue sphere with mic icon */
+    .ves-3d-bubble-core {
+        position: relative;
+        z-index: 2;
+        width: 34px;
+        height: 34px;
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #FFFFFF;
+        background: radial-gradient(circle at 30% 26%, #BAE6FD 0%, #0284C7 38%, #1D4ED8 78%, #1E3A8A 100%);
+        animation: vesCoreBreathe 2.2s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    /* Active Voice Listening State: Fast lively spin & energetic pulsing */
+    .ves-ai-orb-stage.is-listening .ves-bubble-ring-outer {
+        animation-duration: 2.4s;
+    }
+    .ves-ai-orb-stage.is-listening .ves-bubble-ring-inner {
+        animation-duration: 1.8s;
+    }
+    .ves-ai-orb-stage.is-listening .ves-3d-bubble,
+    .ves-ai-orb-stage.is-listening .ves-3d-bubble-core {
+        animation-duration: 0.75s;
+    }
 </style>
 @endpush
 
 @section('content')
-<div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-5">
-    <!-- Top Route Filter Dropdown & Crowd Legend Bar -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5">
-            <label for="route-filter-select" class="text-xs font-bold uppercase tracking-wider text-slate-500">Island Corridor:</label>
-            <select id="route-filter-select" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                <option value="all">🇱🇰 All Island Routes (All 9 Provinces)</option>
-                @foreach($routes as $route)
-                    <option value="{{ $route->route_number }}">
-                        Route {{ $route->route_number }} • {{ $route->origin }} ↔ {{ $route->destination }} ({{ $route->provinces }})
-                    </option>
-                @endforeach
-            </select>
-            <div class="hidden xl:flex items-center gap-1.5">
+<!-- Full-Screen Map Container Covering Entire Area Below Top Bar -->
+<div class="relative w-full h-[calc(100vh-4.5rem)] min-h-[620px] overflow-hidden select-none">
+
+    <!-- 1. FULL-BLEED BACKGROUND 3D MAP VIEWPORT -->
+    <div id="ves-map-viewport">
+        <div id="ves-map" class="w-full h-full"></div>
+
+        <!-- Google Maps Style Top Turn-by-Turn Green Navigation Banner -->
+        <div id="gmaps-top-banner" class="hidden pointer-events-auto absolute top-20 left-20 sm:left-[485px] right-40 z-30 space-y-1.5">
+            <div class="bg-[#0F5132] text-white rounded-2xl px-4 py-3 shadow-2xl border border-emerald-400/30 flex items-center gap-3.5">
+                <div id="gmaps-arrow" class="w-11 h-11 rounded-xl bg-[#0B3D26] flex items-center justify-center text-2xl font-extrabold text-white shrink-0 shadow-inner">
+                    ↑
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p id="gmaps-step-distance" class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Walk 120 m</p>
+                    <p id="gmaps-primary-step" class="text-sm sm:text-base font-bold text-white leading-snug truncate">Head towards nearest bus halt</p>
+                </div>
+            </div>
+            <div id="gmaps-then-pill" class="hidden inline-flex items-center gap-1.5 bg-[#0A3622] text-emerald-100 text-xs font-semibold px-3 py-1.5 rounded-xl shadow-lg border border-emerald-500/20">
+                <span class="text-emerald-300 font-bold">Then</span>
+                <span id="gmaps-then-arrow" class="text-sm font-bold text-white">↰</span>
+                <span id="gmaps-then-text" class="truncate max-w-[230px]">Turn left</span>
+            </div>
+        </div>
+
+        <!-- Floating Right-Edge Circular Map Controls (Compass, Voice Mute, 3D/2D) -->
+        <div class="absolute bottom-24 right-3.5 z-20 flex flex-col items-end gap-2">
+            <button type="button" id="nav-compass-btn" title="Reset Map Bearing to North"
+                class="w-10 h-10 rounded-full bg-white/95 hover:bg-white shadow-xl border border-slate-200 flex items-center justify-center transition">
+                <svg id="nav-compass-needle" class="w-5 h-5 transition-transform duration-300" viewBox="0 0 24 24" fill="none">
+                    <polygon points="12,3 15.5,12 12,10.5 8.5,12" fill="#DC2626"/>
+                    <polygon points="12,21 15.5,12 12,13.5 8.5,12" fill="#94A3B8"/>
+                </svg>
+            </button>
+            <button type="button" id="nav-voice-btn" title="Toggle Spoken Turn-by-Turn Guidance"
+                class="w-10 h-10 rounded-full bg-white/95 hover:bg-white text-slate-700 shadow-xl border border-slate-200 flex items-center justify-center text-sm transition">
+                <span id="nav-voice-icon">🔇</span>
+            </button>
+            <button type="button" id="toggle-3d-btn" title="Toggle 3D Perspective View"
+                class="bg-white/95 hover:bg-white text-slate-800 font-extrabold text-xs px-3 py-2 rounded-full shadow-xl border border-slate-200 inline-flex items-center gap-1 transition">
+                <span id="toggle-3d-label">3D Nav</span>
+            </button>
+        </div>
+
+        <!-- Floating White Re-centre Pill (Bottom-Center/Left) -->
+        <button type="button" id="recenter-nav-btn"
+            class="hidden absolute bottom-24 left-20 sm:left-[485px] z-20 bg-white hover:bg-slate-50 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-full shadow-xl border border-slate-200 inline-flex items-center gap-1.5 transition">
+            <span class="text-blue-600 text-sm">⌖</span>
+            <span>Re-centre</span>
+        </button>
+
+        <!-- Google Maps Style Bottom White Navigation Summary Sheet -->
+        <div id="gmaps-bottom-sheet" class="hidden absolute bottom-4 left-20 sm:left-[485px] right-16 z-20 bg-white/95 backdrop-blur-md rounded-2xl px-4 py-3 shadow-2xl border border-slate-200 flex items-center justify-between gap-3">
+            <button type="button" id="stop-walk-btn" title="Stop Navigation"
+                class="w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 font-extrabold text-base flex items-center justify-center shrink-0 transition">
+                ✕
+            </button>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-baseline gap-2">
+                    <span id="walk-eta-mins" class="text-lg sm:text-xl font-extrabold text-[#0F5132]">-- min</span>
+                    <span id="walk-target-name" class="text-xs font-semibold text-slate-600 truncate">Nearest Bus Halt</span>
+                </div>
+                <p id="walk-eta-meta" class="text-xs text-slate-500 font-medium truncate">-- m • Arrival --:--</p>
+            </div>
+            <button type="button" id="nav-report-here-btn"
+                class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm shrink-0 transition">
+                Report Bus Here
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. GOOGLE MAPS STYLE FLOATING TOP BAR (Route Search Pill + Category Pills + Crowd Legend + GPS Icons) -->
+    <div class="pointer-events-none absolute top-3.5 left-3.5 right-3.5 z-30 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Left & Center Floating Search/Filter Bar -->
+        <div class="pointer-events-auto flex flex-wrap items-center gap-2 max-w-full">
+            <!-- Google Maps Style White Rounded Search/Corridor Pill -->
+            <div class="bg-white/95 backdrop-blur-md rounded-full shadow-lg border border-slate-200/90 pl-3.5 pr-2 py-1.5 flex items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400 hidden sm:inline">Corridor</span>
+                <select id="route-filter-select" class="bg-transparent text-xs sm:text-sm font-bold text-slate-900 focus:outline-none cursor-pointer pr-1 max-w-[230px] sm:max-w-[320px] truncate">
+                    <option value="all">🇱🇰 All Island Routes (All 9 Provinces)</option>
+                    @foreach($routes as $route)
+                        <option value="{{ $route->route_number }}">
+                            Route {{ $route->route_number }} • {{ $route->origin }} ↔ {{ $route->destination }} ({{ $route->provinces }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <!-- Google Maps Style Quick Route Pills (Picture Icon Removed) -->
+            <div class="hidden lg:flex items-center gap-1.5">
                 @foreach($routes->take(4) as $route)
                     <button type="button" data-route="{{ $route->route_number }}"
-                        class="route-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-amber-100 transition">
+                        class="route-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white/95 hover:bg-sky-50 text-slate-700 shadow-md border border-slate-200/80 backdrop-blur-md transition cursor-pointer">
                         {{ $route->route_number }}: {{ $route->destination }}
                     </button>
                 @endforeach
             </div>
+
+            <!-- Floating Crowd Legend Pill -->
+            <div class="hidden xl:flex items-center gap-2.5 bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-md border border-slate-200/80 text-[11px] font-semibold text-slate-600">
+                <span class="text-slate-400 font-bold uppercase">Crowd:</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Low</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Med</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span>High</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>Full</span>
+            </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-            <span class="font-semibold text-slate-500">Crowd:</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Low</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500"></span> Medium</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-orange-600"></span> High</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-600"></span> Overcrowded</span>
+        <!-- Top-Right Floating Map Action Buttons (GPS, Demo GPS, Sync) -->
+        <div class="pointer-events-auto flex items-center gap-2 ml-auto">
+            <button type="button" id="gps-walk-btn" title="My GPS & Walk to Nearest Halt" aria-label="My GPS & Walk to Nearest Halt"
+                class="w-10 h-10 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 text-white shadow-xl border border-blue-400/40 flex items-center justify-center transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+                </svg>
+            </button>
+            <button type="button" id="demo-gps-btn" title="Demo GPS (Simulate GPS near Nugegoda)" aria-label="Demo GPS"
+                class="w-10 h-10 rounded-full bg-slate-900/95 hover:bg-slate-800 active:scale-95 text-sky-400 shadow-xl border border-slate-700/80 backdrop-blur-md flex items-center justify-center transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="2" x2="5" y1="12" y2="12"/>
+                    <line x1="19" x2="22" y1="12" y2="12"/>
+                    <line x1="12" x2="12" y1="2" y2="5"/>
+                    <line x1="12" x2="12" y1="19" y2="22"/>
+                    <circle cx="12" cy="12" r="7"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+            </button>
+            <button type="button" id="refresh-map-btn" title="Sync Live Fleet" aria-label="Sync"
+                class="w-10 h-10 rounded-full bg-slate-900/95 hover:bg-slate-800 active:scale-95 text-sky-400 shadow-xl border border-slate-700/80 backdrop-blur-md flex items-center justify-center transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                    <path d="M21 3v5h-5"/>
+                    <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+                    <path d="M8 16H3v5"/>
+                </svg>
+            </button>
         </div>
     </div>
 
-    <!-- Main Mobile-First Grid: WebGL 3D Map + Interactive Tools -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Live MapLibre GL JS 3D Vector Map Column -->
-        <div class="lg:col-span-7 space-y-4">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h1 class="font-display font-bold text-base sm:text-lg flex items-center gap-2">
-                            <span>Island-Wide 3D Vector Transit Map</span>
-                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">MapLibre 3D</span>
-                        </h1>
-                        <p class="text-xs text-slate-400">Real OSM halts (Overpass), 3D buildings &amp; road-snapped OSRM walking nav</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" id="gps-walk-btn"
-                            class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow transition">
-                            📍 My GPS &amp; Walk to Nearest Halt
-                        </button>
-                        <button type="button" id="demo-gps-btn" title="Simulate GPS near Nugegoda if browser GPS is blocked"
-                            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-blue-300 transition">
-                            Demo GPS
-                        </button>
-                        <button type="button" id="refresh-map-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-400 transition">
-                            Sync
-                        </button>
-                    </div>
-                </div>
+    <!-- 3. GOOGLE MAPS STYLE LEFT NAVIGATION RAIL + SLIDE-OUT FLOATING WORKSPACE DRAWER -->
+    <div class="pointer-events-none absolute top-20 bottom-4 left-3.5 z-30 flex items-stretch gap-2.5 max-w-[calc(100vw-1.75rem)]">
+        <!-- Left Vertical Icon Rail -->
+        <div class="pointer-events-auto self-start bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200/90 p-1.5 flex flex-col items-center gap-2 shrink-0">
+            <!-- Ask AI Button -->
+            <button type="button" data-drawer-tab="ask" title="Ask AI Commute Advisor"
+                class="ves-rail-btn w-12 py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"/>
+                </svg>
+                <span>Ask AI</span>
+            </button>
 
-                <!-- Edge-to-Edge WebGL Map Viewport -->
-                <div id="ves-map-viewport" class="h-[440px] sm:h-[540px]">
-                    <div id="ves-map" class="w-full h-full"></div>
+            <!-- Nearest Bus Halt Finder Button (Right After Ask AI) -->
+            <button type="button" data-drawer-tab="nearest" title="Find Nearest Bus Halt for Your Destination"
+                class="ves-rail-btn w-12 py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+                </svg>
+                <span class="leading-tight text-center">Nearest<br>Halt</span>
+            </button>
 
-                    <!-- Google Maps Style Top Turn-by-Turn Green Navigation Banner -->
-                    <div id="gmaps-top-banner" class="hidden pointer-events-auto absolute top-3 left-14 right-3 z-20 space-y-1.5">
-                        <div class="bg-[#0F5132] text-white rounded-2xl px-4 py-3 shadow-2xl border border-emerald-400/30 flex items-center gap-3.5">
-                            <div id="gmaps-arrow" class="w-11 h-11 rounded-xl bg-[#0B3D26] flex items-center justify-center text-2xl font-extrabold text-white shrink-0 shadow-inner">
-                                ↑
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <p id="gmaps-step-distance" class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Walk 120 m</p>
-                                <p id="gmaps-primary-step" class="text-sm sm:text-base font-bold text-white leading-snug truncate">Head towards nearest bus halt</p>
-                            </div>
-                        </div>
-                        <div id="gmaps-then-pill" class="hidden inline-flex items-center gap-1.5 bg-[#0A3622] text-emerald-100 text-xs font-semibold px-3 py-1.5 rounded-xl shadow-lg border border-emerald-500/20">
-                            <span class="text-emerald-300 font-bold">Then</span>
-                            <span id="gmaps-then-arrow" class="text-sm font-bold text-white">↰</span>
-                            <span id="gmaps-then-text" class="truncate max-w-[230px]">Turn left</span>
-                        </div>
-                    </div>
+            <!-- Report Button -->
+            <button type="button" data-drawer-tab="report" title="Voice & Live Bus Report"
+                class="ves-rail-btn w-12 py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
+                </svg>
+                <span>Report</span>
+            </button>
 
-                    <!-- Floating Right-Edge Circular Map Controls (Compass, Voice Mute, 3D/2D) -->
-                    <div class="absolute bottom-24 right-3 z-20 flex flex-col items-end gap-2">
-                        <button type="button" id="nav-compass-btn" title="Reset Map Bearing to North"
-                            class="w-10 h-10 rounded-full bg-white hover:bg-slate-50 shadow-xl border border-slate-200 flex items-center justify-center transition">
-                            <svg id="nav-compass-needle" class="w-5 h-5 transition-transform duration-300" viewBox="0 0 24 24" fill="none">
-                                <polygon points="12,3 15.5,12 12,10.5 8.5,12" fill="#DC2626"/>
-                                <polygon points="12,21 15.5,12 12,13.5 8.5,12" fill="#94A3B8"/>
-                            </svg>
-                        </button>
-                        <button type="button" id="nav-voice-btn" title="Toggle Spoken Turn-by-Turn Guidance"
-                            class="w-10 h-10 rounded-full bg-white hover:bg-slate-50 text-slate-700 shadow-xl border border-slate-200 flex items-center justify-center text-sm transition">
-                            <span id="nav-voice-icon">🔇</span>
-                        </button>
-                        <button type="button" id="toggle-3d-btn" title="Toggle 3D Perspective View"
-                            class="bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-xs px-3 py-2 rounded-full shadow-xl border border-slate-200 inline-flex items-center gap-1 transition">
-                            <span id="toggle-3d-label">3D Nav</span>
-                        </button>
-                    </div>
+            <!-- Scan Button -->
+            <button type="button" data-drawer-tab="scan" title="Scan Bus Board (Privacy Shield)"
+                class="ves-rail-btn w-12 py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/>
+                </svg>
+                <span>Scan</span>
+            </button>
 
-                    <!-- Floating White Re-centre Pill (Bottom-Left) -->
-                    <button type="button" id="recenter-nav-btn"
-                        class="hidden absolute bottom-24 left-3 z-20 bg-white hover:bg-slate-50 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-full shadow-xl border border-slate-200 inline-flex items-center gap-1.5 transition">
-                        <span class="text-blue-600 text-sm">⌖</span>
-                        <span>Re-centre</span>
-                    </button>
-
-                    <!-- Google Maps Style Bottom White Navigation Summary Sheet -->
-                    <div id="gmaps-bottom-sheet" class="hidden absolute bottom-3 left-3 right-3 z-20 bg-white rounded-2xl px-3.5 py-3 shadow-2xl border border-slate-200 flex items-center justify-between gap-3">
-                        <button type="button" id="stop-walk-btn" title="Stop Navigation"
-                            class="w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 font-extrabold text-base flex items-center justify-center shrink-0 transition">
-                            ✕
-                        </button>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-baseline gap-2">
-                                <span id="walk-eta-mins" class="text-lg sm:text-xl font-extrabold text-[#0F5132]">-- min</span>
-                                <span id="walk-target-name" class="text-xs font-semibold text-slate-600 truncate">Nearest Bus Halt</span>
-                            </div>
-                            <p id="walk-eta-meta" class="text-xs text-slate-500 font-medium truncate">-- m • Arrival --:--</p>
-                        </div>
-                        <button type="button" id="nav-report-here-btn"
-                            class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-sm shrink-0 transition">
-                            Report Bus Here
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Live Active Buses Strip + Transparent Data Source Mode Controls -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <h2 class="font-display font-bold text-sm text-slate-800 uppercase tracking-wide">Active Tracked Buses</h2>
-                        <span id="bus-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">{{ $activeBuses->count() }} Active</span>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" id="reset-empty-btn"
-                            class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition">
-                            Reset to 100% Live Empty Mode
-                        </button>
-                        <button type="button" id="restore-baseline-btn"
-                            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-semibold transition">
-                            Restore Baseline Fleet
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🟢 LIVE_CROWD_VERIFIED</span>
-                    <span class="text-slate-400">vs</span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">🕒 BASELINE_SCHEDULE</span>
-                </div>
-
-                <div id="active-buses-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
-            </div>
+            <!-- Fleet Button -->
+            <button type="button" data-drawer-tab="buses" title="Active Tracked Buses"
+                class="ves-rail-btn w-12 py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>
+                </svg>
+                <span>Fleet</span>
+            </button>
         </div>
 
-        <!-- Right Column: Voice Report / Ask + Ves Privacy Shield Camera Scanner -->
-        <div class="lg:col-span-5 space-y-5">
-            <!-- Card 1: Voice Report / Ask Commute Advisor -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <h2 class="font-display font-bold text-base text-slate-900">Voice Report &amp; Ask AI</h2>
-                        <p class="text-xs text-slate-500 font-sinhala">සිංහල / Singlish / Tamil ඕනෑම නගරයක් හෝ බස් අංකයක් වාර්තා කරන්න</p>
-                    </div>
-                    <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
-                        <button type="button" id="tab-report-btn" class="px-3 py-1.5 rounded-lg bg-ves-night text-white transition">Report Bus</button>
-                        <button type="button" id="tab-ask-btn" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Ask Advice</button>
-                    </div>
+        <!-- Floating Slide-Out Panel Card (Fixed Height & Width Across All Tabs) -->
+        <div id="ves-floating-drawer" class="pointer-events-auto w-[340px] sm:w-[395px] shrink-0 h-full bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden select-text">
+            <!-- Drawer Top Header with Collapse Button -->
+            <div class="px-4 py-2.5 bg-slate-50/90 border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="ves-drawer-heading" class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Ask AI • Commute Advisor</span>
                 </div>
+                <button type="button" id="ves-drawer-close-btn" title="Minimize Panel to View Full Map"
+                    class="w-7 h-7 rounded-lg hover:bg-slate-200/80 text-slate-500 hover:text-slate-900 flex items-center justify-center text-sm font-bold transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
 
-                <!-- Voice Recorder + Speech-to-Text Bar -->
-                <div class="flex flex-wrap items-center gap-2 bg-amber-50 border border-amber-200/80 rounded-xl p-3">
-                    <button type="button" id="voice-record-btn"
-                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-sm transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
-                        </svg>
-                        <span id="voice-btn-label">Tap to Speak (සිංහල / EN)</span>
-                    </button>
-                    <select id="speech-lang" class="text-xs rounded-lg border border-amber-300 bg-white px-2.5 py-2 font-medium text-slate-700">
-                        <option value="si-LK">සිංහල (si-LK)</option>
-                        <option value="en-LK">English (en-LK)</option>
-                        <option value="ta-LK">தமிழ் (ta-LK)</option>
-                    </select>
-                    <span id="voice-status" class="text-[11px] text-amber-800 font-medium">Ready</span>
-                </div>
+            <!-- Scrollable Drawer Body -->
+            <div class="flex-1 min-h-0 p-4 overflow-y-auto ves-drawer-scroll space-y-4">
 
-                <!-- Panel A: Report Bus Sighting -->
-                <form id="report-bus-form" class="space-y-3">
+                <!-- DRAWER TAB 1: Ask AI & Voice Report (Dedicated Views Without Toggle Switch) -->
+                <div id="drawer-pane-voice" class="space-y-3.5">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sighting Report (Any Sri Lankan City, Junction, or Halt)</label>
-                        <textarea id="report-text" rows="2"
-                            placeholder="e.g. 138 bus ekak dan Maharagama pass kara Pettah paththata"
-                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                        <h2 id="voice-pane-title" class="font-display font-bold text-sm text-slate-900">Ask AI Commute Advisor</h2>
+                        <p id="voice-pane-subtitle" class="text-[11px] text-slate-500 font-sinhala">සිංහල / Singlish / Tamil වලින් AI උපදෙස් ලබාගන්න</p>
                     </div>
 
-                    <!-- Direct Bus Sighting Details (Optional) -->
-                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Direct Bus Sighting Details (Optional)</span>
-                            <span class="text-[10px] font-semibold text-emerald-700">Marks LIVE_CROWD_VERIFIED</span>
+                    <!-- LIVELY 3D ORBITING BUBBLE CLUSTER AI VOICE ORB (NO DARK BG, NO ROCKET) -->
+                    <div class="py-2 flex flex-col items-center justify-center gap-2">
+                        <!-- Interactive 3D Rotating & Pulsing Bubble Cluster (Click triggers Voice Assistant) -->
+                        <button type="button" id="ves-ai-voice-orb" title="Tap Ves AI 3D Bubble Orb to Speak" aria-label="Tap Ves AI 3D Bubble Orb to Speak"
+                            class="ves-ai-orb-stage focus:outline-none">
+                            <!-- Outer Orbiting 3D Spheres Ring -->
+                            <div class="ves-bubble-ring-outer">
+                                <span class="ves-3d-bubble" style="width:20px; height:20px; top:3px; left:54px; animation-delay:0s;"></span>
+                                <span class="ves-3d-bubble" style="width:14px; height:14px; top:14px; right:20px; animation-delay:0.35s;"></span>
+                                <span class="ves-3d-bubble" style="width:26px; height:26px; top:38px; right:3px; animation-delay:0.7s;"></span>
+                                <span class="ves-3d-bubble" style="width:15px; height:15px; bottom:24px; right:12px; animation-delay:1.05s;"></span>
+                                <span class="ves-3d-bubble" style="width:22px; height:22px; bottom:6px; right:40px; animation-delay:1.4s;"></span>
+                                <span class="ves-3d-bubble" style="width:13px; height:13px; bottom:10px; left:42px; animation-delay:1.75s;"></span>
+                                <span class="ves-3d-bubble" style="width:18px; height:18px; top:52px; left:5px; animation-delay:2.1s;"></span>
+                                <span class="ves-3d-bubble" style="width:24px; height:24px; top:12px; left:22px; animation-delay:0.5s;"></span>
+                            </div>
+
+                            <!-- Inner Counter-Orbiting 3D Spheres Ring -->
+                            <div class="ves-bubble-ring-inner">
+                                <span class="ves-3d-bubble" style="width:10px; height:10px; top:10px; right:22px; animation-delay:0.25s;"></span>
+                                <span class="ves-3d-bubble" style="width:11px; height:11px; bottom:16px; right:16px; animation-delay:0.85s;"></span>
+                                <span class="ves-3d-bubble" style="width:10px; height:10px; top:22px; left:14px; animation-delay:1.45s;"></span>
+                                <span class="ves-3d-bubble" style="width:9px; height:9px; bottom:14px; left:24px; animation-delay:1.95s;"></span>
+                            </div>
+
+                            <!-- Center Lively Breathing 3D Blue Sphere with Mic Icon -->
+                            <span class="ves-3d-bubble-core">
+                                <svg class="w-4 h-4 drop-shadow-sm" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
+                                </svg>
+                            </span>
+                        </button>
+
+                        <!-- Language Selector & Live Status Pill Below Orb -->
+                        <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+                            <select id="speech-lang" class="text-[11px] rounded-full border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700 focus:outline-none">
+                                <option value="si-LK">සිංහල (si-LK)</option>
+                                <option value="en-LK">English (en-LK)</option>
+                                <option value="ta-LK">தமிழ் (ta-LK)</option>
+                            </select>
+                        </div>
+                        <span id="voice-status" class="text-[11px] text-slate-500 font-medium tracking-wide">Ves AI Voice Ready • Tap Orb to Talk</span>
+                    </div>
+
+                    <!-- Panel A: Report Bus Sighting (Shown ONLY when Report button is clicked) -->
+                    <form id="report-bus-form" class="space-y-3 hidden">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Sighting Report (City, Junction, or Halt)</label>
+                            <textarea id="report-text" rows="2"
+                                placeholder="e.g. 138 bus ekak dan Maharagama pass kara Pettah paththata"
+                                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
                         </div>
 
-                        <div>
-                            <label for="report-bus-plate" class="block text-[11px] font-semibold text-slate-600 mb-1">Bus Registration Plate (updates exact bus or adds new)</label>
-                            <input id="report-bus-plate" list="active-bus-plates" type="text"
-                                placeholder="e.g. WP NB-1988, SP ND-7402, WP ND-4512"
-                                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-amber-500">
-                            <datalist id="active-bus-plates">
-                                @foreach($activeBuses as $bus)
-                                    <option value="{{ $bus->bus_code }}">Route {{ $bus->route->route_number }} • {{ $bus->nearest_landmark }}</option>
-                                @endforeach
-                            </datalist>
-                        </div>
+                        <!-- Direct Bus Sighting Details (Optional) -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Direct Sighting (Optional)</span>
+                                <span class="text-[10px] font-semibold text-emerald-700">LIVE_CROWD_VERIFIED</span>
+                            </div>
 
-                        <div>
-                            <span class="block text-[11px] font-semibold text-slate-600 mb-1">Quick Crowd Status</span>
-                            <div class="flex flex-wrap gap-1.5" id="crowd-pill-group">
-                                <button type="button" data-crowd="" class="crowd-pill px-2.5 py-1 rounded-full text-[11px] font-bold bg-ves-night text-white transition">Auto</button>
-                                <button type="button" data-crowd="low" class="crowd-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">Low (Seats)</button>
-                                <button type="button" data-crowd="medium" class="crowd-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 transition">Medium</button>
-                                <button type="button" data-crowd="high" class="crowd-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-orange-100 text-orange-800 hover:bg-orange-200 transition">High</button>
-                                <button type="button" data-crowd="overcrowded" class="crowd-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-red-100 text-red-800 hover:bg-red-200 transition">Overcrowded</button>
+                            <div>
+                                <label for="report-bus-plate" class="block text-[11px] font-semibold text-slate-600 mb-1">Bus Registration Plate</label>
+                                <input id="report-bus-plate" list="active-bus-plates" type="text"
+                                    placeholder="e.g. WP NB-1988, SP ND-7402"
+                                    class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <datalist id="active-bus-plates">
+                                    @foreach($activeBuses as $bus)
+                                        <option value="{{ $bus->bus_code }}">Route {{ $bus->route->route_number }} • {{ $bus->nearest_landmark }}</option>
+                                    @endforeach
+                                </datalist>
+                            </div>
+
+                            <div>
+                                <span class="block text-[11px] font-semibold text-slate-600 mb-1">Quick Crowd Status</span>
+                                <div class="flex flex-wrap gap-1" id="crowd-pill-group">
+                                    <button type="button" data-crowd="" class="crowd-pill px-2 py-0.5 rounded-full text-[11px] font-bold bg-ves-night text-white transition">Auto</button>
+                                    <button type="button" data-crowd="low" class="crowd-pill px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">Low</button>
+                                    <button type="button" data-crowd="medium" class="crowd-pill px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 transition">Med</button>
+                                    <button type="button" data-crowd="high" class="crowd-pill px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-100 text-orange-800 hover:bg-orange-200 transition">High</button>
+                                    <button type="button" data-crowd="overcrowded" class="crowd-pill px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-800 hover:bg-red-200 transition">Full</button>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Quick Island-Wide Singlish / Sinhala Demo Chips -->
-                    <div class="flex flex-wrap gap-1.5">
-                        <button type="button" class="preset-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium"
-                            data-route="138" data-plate="WP-NC-8810" data-crowd="low"
-                            data-text="138 bus ekak dan Delkanda pass kara Pettah paththata, senaga na seat thiyenawa">
-                            138 Delkanda • WP-NC-8810
-                        </button>
-                        <button type="button" class="preset-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium"
-                            data-route="01" data-plate="CP-NC-9021" data-crowd="high"
-                            data-text="01 Kandy bus ekak Mawanella pass kara Kandy paththata, godak senaga">
-                            01 Mawanella → Kandy
-                        </button>
-                        <button type="button" class="preset-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium"
-                            data-route="87" data-plate="NP-NA-8701" data-crowd="low"
-                            data-text="87 Jaffna bus passed Vavuniya toward Jaffna, low crowd">
-                            87 Vavuniya → Jaffna
-                        </button>
-                    </div>
+                        <!-- Quick Island-Wide Singlish / Sinhala Demo Chips -->
+                        <div class="flex flex-wrap gap-1">
+                            <button type="button" class="preset-chip text-[10px] px-2 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium"
+                                data-route="138" data-plate="WP-NC-8810" data-crowd="low"
+                                data-text="138 bus ekak dan Delkanda pass kara Pettah paththata, senaga na seat thiyenawa">
+                                138 Delkanda
+                            </button>
+                            <button type="button" class="preset-chip text-[10px] px-2 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium"
+                                data-route="01" data-plate="CP-NC-9021" data-crowd="high"
+                                data-text="01 Kandy bus ekak Mawanella pass kara Kandy paththata, godak senaga">
+                                01 Mawanella
+                            </button>
+                            <button type="button" class="preset-chip text-[10px] px-2 py-1 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium"
+                                data-route="87" data-plate="NP-NA-8701" data-crowd="low"
+                                data-text="87 Jaffna bus passed Vavuniya toward Jaffna, low crowd">
+                                87 Vavuniya
+                            </button>
+                        </div>
 
-                    <div class="flex items-center gap-2">
-                        <select id="report-route-hint" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">
-                            @foreach($routes as $route)
-                                <option value="{{ $route->route_number }}">Route {{ $route->route_number }}</option>
-                            @endforeach
-                        </select>
-                        <button type="submit" id="submit-report-btn"
-                            class="flex-1 py-2.5 px-4 rounded-xl bg-ves-night hover:bg-slate-800 text-amber-400 font-bold text-sm shadow transition">
-                            Send Live Sighting →
-                        </button>
-                    </div>
-                </form>
-
-                <!-- Panel B: Ask Commute Advisor -->
-                <form id="ask-advice-form" class="space-y-3 hidden">
-                    <div class="grid grid-cols-3 gap-2">
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Route</label>
-                            <select id="advice-route" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold">
+                        <div class="flex items-center gap-2">
+                            <select id="report-route-hint" class="rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-700">
                                 @foreach($routes as $route)
                                     <option value="{{ $route->route_number }}">Route {{ $route->route_number }}</option>
                                 @endforeach
                             </select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Waiting At</label>
-                            <select id="advice-origin" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
-                                @foreach($uniqueStops as $stop)
-                                    <option value="{{ $stop->name }}" {{ $stop->name === 'Nugegoda' ? 'selected' : '' }}>{{ $stop->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Going To</label>
-                            <select id="advice-dest" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs">
-                                @foreach($uniqueStops as $stop)
-                                    <option value="{{ $stop->name }}" {{ $stop->name === 'Pettah' ? 'selected' : '' }}>{{ $stop->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    <input type="text" id="advice-query" placeholder="Optional: Is there a less crowded bus coming soon?"
-                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
-                    <button type="submit" id="submit-advice-btn"
-                        class="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow transition">
-                        Ask Commute Advisor (Sinhala + English)
-                    </button>
-                </form>
-
-                <!-- Full Gemini AI Extraction & Confidence Result Card -->
-                <div id="ai-response-card" class="hidden rounded-xl border border-teal-200 bg-teal-50/70 p-3.5 space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-teal-900" id="ai-response-title">Ves AI Result</span>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span id="ai-engine-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-white"></span>
-                            <span id="ai-confidence-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"></span>
-                            <button type="button" id="speak-advice-btn" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-teal-600 text-white hover:bg-teal-700">
-                                🔊 Speak
+                            <button type="submit" id="submit-report-btn"
+                                class="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition">
+                                Send Live Sighting →
                             </button>
                         </div>
-                    </div>
+                    </form>
 
-                    <!-- Structured Fields Grid -->
-                    <div id="ai-structured-grid" class="hidden grid grid-cols-2 gap-2 text-[11px]">
-                        <div class="rounded-lg bg-white border border-teal-100 px-2.5 py-1.5">
-                            <span class="text-slate-400 block">Route &amp; Plate</span>
-                            <strong id="ai-field-route" class="text-slate-900 text-xs"></strong>
+                    <!-- Panel B: Ask Commute Advisor (Shown ONLY when Ask AI button is clicked) -->
+                    <form id="ask-advice-form" class="space-y-2.5">
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-600 mb-1">Route</label>
+                                <select id="advice-route" class="w-full rounded-xl border border-slate-300 px-2 py-1.5 text-xs font-semibold">
+                                    @foreach($routes as $route)
+                                        <option value="{{ $route->route_number }}">{{ $route->route_number }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-600 mb-1">From</label>
+                                <select id="advice-origin" class="w-full rounded-xl border border-slate-300 px-2 py-1.5 text-xs">
+                                    @foreach($uniqueStops as $stop)
+                                        <option value="{{ $stop->name }}" {{ $stop->name === 'Nugegoda' ? 'selected' : '' }}>{{ $stop->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-600 mb-1">To</label>
+                                <select id="advice-dest" class="w-full rounded-xl border border-slate-300 px-2 py-1.5 text-xs">
+                                    @foreach($uniqueStops as $stop)
+                                        <option value="{{ $stop->name }}" {{ $stop->name === 'Pettah' ? 'selected' : '' }}>{{ $stop->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
-                        <div class="rounded-lg bg-white border border-teal-100 px-2.5 py-1.5">
-                            <span class="text-slate-400 block">Snapped Landmark</span>
-                            <strong id="ai-field-landmark" class="text-slate-900 text-xs"></strong>
-                        </div>
-                        <div class="rounded-lg bg-white border border-teal-100 px-2.5 py-1.5">
-                            <span class="text-slate-400 block">Direction</span>
-                            <strong id="ai-field-direction" class="text-slate-900 text-xs"></strong>
-                        </div>
-                        <div class="rounded-lg bg-white border border-teal-100 px-2.5 py-1.5">
-                            <span class="text-slate-400 block">Crowd Level</span>
-                            <strong id="ai-field-crowd" class="text-slate-900 text-xs uppercase"></strong>
-                        </div>
-                    </div>
+                        <input type="text" id="advice-query" placeholder="Optional: Less crowded bus coming soon?"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <button type="submit" id="submit-advice-btn"
+                            class="w-full py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow transition">
+                            Ask Commute Advisor (Sinhala + English)
+                        </button>
+                    </form>
 
-                    <p id="ai-response-si" class="font-sinhala text-sm text-slate-900 font-medium"></p>
-                    <p id="ai-response-en" class="text-xs text-slate-700"></p>
-                    <div id="ai-response-meta" class="text-[11px] text-slate-500 flex flex-wrap gap-1.5 pt-0.5"></div>
+                    <!-- Full Gemini AI Extraction & Confidence Result Card -->
+                    <div id="ai-response-card" class="hidden rounded-xl border border-teal-200 bg-teal-50/80 p-3 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-900" id="ai-response-title">Ves AI Result</span>
+                            <div class="flex flex-wrap items-center gap-1">
+                                <span id="ai-engine-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-800 text-white"></span>
+                                <span id="ai-confidence-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"></span>
+                                <button type="button" id="speak-advice-btn" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-teal-600 text-white hover:bg-teal-700">
+                                    🔊 Speak
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="ai-structured-grid" class="hidden grid grid-cols-2 gap-1.5 text-[10px]">
+                            <div class="rounded-lg bg-white border border-teal-100 px-2 py-1">
+                                <span class="text-slate-400 block">Route &amp; Plate</span>
+                                <strong id="ai-field-route" class="text-slate-900 text-[11px]"></strong>
+                            </div>
+                            <div class="rounded-lg bg-white border border-teal-100 px-2 py-1">
+                                <span class="text-slate-400 block">Landmark</span>
+                                <strong id="ai-field-landmark" class="text-slate-900 text-[11px]"></strong>
+                            </div>
+                            <div class="rounded-lg bg-white border border-teal-100 px-2 py-1">
+                                <span class="text-slate-400 block">Direction</span>
+                                <strong id="ai-field-direction" class="text-slate-900 text-[11px]"></strong>
+                            </div>
+                            <div class="rounded-lg bg-white border border-teal-100 px-2 py-1">
+                                <span class="text-slate-400 block">Crowd</span>
+                                <strong id="ai-field-crowd" class="text-slate-900 text-[11px] uppercase"></strong>
+                            </div>
+                        </div>
+
+                        <p id="ai-response-si" class="font-sinhala text-xs text-slate-900 font-medium"></p>
+                        <p id="ai-response-en" class="text-[11px] text-slate-700"></p>
+                        <div id="ai-response-meta" class="text-[10px] text-slate-500 flex flex-wrap gap-1 pt-0.5"></div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Card 2: Scan Bus Board + Ves Privacy Shield -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5">
-                <div class="flex items-start justify-between gap-2">
+                <!-- DRAWER TAB: Nearest Bus Halt Finder (Origin GPS -> Destination Matching Halt) -->
+                <div id="drawer-pane-nearest" class="hidden space-y-3">
+                    <div>
+                        <h2 class="font-display font-bold text-sm text-slate-900">Nearest Bus Halt for Destination</h2>
+                        <p class="text-[11px] text-slate-500 font-sinhala">ඔබ සිටින තැන සිට ගමනාන්තයට යා හැකි ළඟම බස් නැවතුම සොයන්න</p>
+                    </div>
+
+                    <form id="nearest-halt-form" class="space-y-2.5">
+                        <!-- Step 1: Current Location -->
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">1. Your Current Location</span>
+                                <button type="button" id="nearest-use-gps-btn"
+                                    class="px-2 py-0.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold transition cursor-pointer">
+                                    📍 Use My Live GPS
+                                </button>
+                            </div>
+                            <p id="nearest-origin-label" class="text-xs font-semibold text-slate-800 truncate">
+                                Tap "Use My Live GPS" or uses current map center
+                            </p>
+                        </div>
+
+                        <!-- Step 2: Destination Input / Stop Selector -->
+                        <div class="space-y-1.5">
+                            <label for="nearest-dest-input" class="block text-[11px] font-semibold text-slate-700">
+                                2. Where do you want to go? (Destination)
+                            </label>
+                            <input id="nearest-dest-input" list="nearest-dest-stops" type="text" required
+                                placeholder="e.g. Pettah, Kandy, Maharagama, Galle, Jaffna..."
+                                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <datalist id="nearest-dest-stops">
+                                @foreach($uniqueStops as $stop)
+                                    <option value="{{ $stop->name }}"></option>
+                                @endforeach
+                            </datalist>
+
+                            <!-- Quick Destination Chips -->
+                            <div class="flex flex-wrap gap-1 pt-0.5">
+                                <button type="button" class="nearest-dest-chip text-[10px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium" data-dest="Pettah">Pettah</button>
+                                <button type="button" class="nearest-dest-chip text-[10px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium" data-dest="Maharagama">Maharagama</button>
+                                <button type="button" class="nearest-dest-chip text-[10px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium" data-dest="Kandy">Kandy</button>
+                                <button type="button" class="nearest-dest-chip text-[10px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium" data-dest="Matara">Matara</button>
+                                <button type="button" class="nearest-dest-chip text-[10px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-sky-100 text-slate-700 font-medium" data-dest="Jaffna">Jaffna</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="find-nearest-halt-btn"
+                            class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition cursor-pointer">
+                            🔍 Find Nearest Halt to Destination
+                        </button>
+                    </form>
+
+                    <!-- Matched Nearest Bus Halt Result Card -->
+                    <div id="nearest-halt-results" class="hidden space-y-2"></div>
+                </div>
+
+                <!-- DRAWER TAB 2: Scan Bus Board + Ves Privacy Shield -->
+                <div id="drawer-pane-scan" class="hidden space-y-3">
                     <div>
                         <div class="flex items-center gap-2">
-                            <h2 class="font-display font-bold text-base text-slate-900">Scan Bus Board</h2>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            <h2 class="font-display font-bold text-sm text-slate-900">Scan Bus Board</h2>
+                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                                 VES PRIVACY SHIELD
                             </span>
                         </div>
-                        <p class="text-xs text-slate-500 mt-0.5">
+                        <p class="text-[11px] text-slate-500 mt-0.5">
                             Faces &amp; license plates are auto-blurred locally on HTML5 Canvas <strong>before</strong> upload to Gemini 2.5 Flash.
                         </p>
                     </div>
-                </div>
 
-                <!-- 3 Scanner Actions: File Upload, Live Webcam, Demo Bus Scan -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <label for="bus-camera-input" class="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-sm transition">
-                        <span>📁 Upload Photo</span>
-                        <input id="bus-camera-input" type="file" accept="image/*" class="hidden">
-                    </label>
-                    <button type="button" id="open-webcam-btn"
-                        class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition">
-                        📷 Live Webcam
-                    </button>
-                    <button type="button" id="demo-bus-board-btn"
-                        class="px-3 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
-                        🚌 Demo Bus Scan
-                    </button>
-                </div>
-
-                <!-- Live Webcam Preview Panel -->
-                <div id="webcam-panel" class="hidden space-y-2 rounded-xl border border-slate-300 bg-slate-950 p-2.5">
-                    <video id="webcam-video" autoplay playsinline muted class="w-full rounded-lg max-h-56 object-cover bg-black"></video>
-                    <div class="flex items-center justify-between gap-2">
-                        <button type="button" id="capture-webcam-btn" class="flex-1 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs">
-                            Capture &amp; Apply Privacy Shield
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <label for="bus-camera-input" class="cursor-pointer inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] shadow-sm transition text-center">
+                            <span>📁 Photo</span>
+                            <input id="bus-camera-input" type="file" accept="image/*" class="hidden">
+                        </label>
+                        <button type="button" id="open-webcam-btn"
+                            class="px-2 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] shadow-sm transition">
+                            📷 Webcam
                         </button>
-                        <button type="button" id="close-webcam-btn" class="px-3 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">
-                            Close
+                        <button type="button" id="demo-bus-board-btn"
+                            class="px-2 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 transition">
+                            🚌 Demo
                         </button>
                     </div>
-                </div>
-                <p id="scanner-status" class="text-[11px] text-slate-500 hidden"></p>
 
-                <!-- Before / After Privacy Shield Preview -->
-                <div id="privacy-canvas-wrap" class="hidden space-y-2.5">
-                    <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-emerald-900">🛡️ Privacy Shield Active: Faces &amp; Plate Masked</span>
-                        <span id="privacy-shield-stats" class="text-[11px] font-semibold text-emerald-700">0 regions masked locally</span>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-start">
-                        <div class="rounded-lg border border-slate-200 bg-slate-50 p-1.5">
-                            <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Before (Local Only)</p>
-                            <img id="privacy-before-preview" alt="Raw local preview" class="w-full h-auto rounded border border-slate-200 block">
-                        </div>
-                        <div class="sm:col-span-2 rounded-lg border border-emerald-300 bg-slate-950 p-1.5">
-                            <p class="text-[10px] font-bold text-emerald-400 uppercase mb-1">After (Masked &rarr; Sent to Gemini)</p>
-                            <canvas id="privacy-shield-canvas" class="w-full h-auto rounded block"></canvas>
+                    <div id="webcam-panel" class="hidden space-y-2 rounded-xl border border-slate-300 bg-slate-950 p-2">
+                        <video id="webcam-video" autoplay playsinline muted class="w-full rounded-lg max-h-48 object-cover bg-black"></video>
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" id="capture-webcam-btn" class="flex-1 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">
+                                Capture &amp; Shield
+                            </button>
+                            <button type="button" id="close-webcam-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">
+                                Close
+                            </button>
                         </div>
                     </div>
+                    <p id="scanner-status" class="text-[11px] text-slate-500 hidden"></p>
 
-                    <div class="flex items-center justify-between gap-2">
-                        <input type="text" id="scan-caption-text" placeholder="Optional note (e.g. near Maharagama)"
-                            class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs">
-                        <button type="button" id="upload-shielded-btn"
-                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">
-                            Analyze Shielded Scan
-                        </button>
+                    <div id="privacy-canvas-wrap" class="hidden space-y-2">
+                        <div class="rounded-xl bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 flex items-center justify-between gap-1">
+                            <span class="text-[11px] font-bold text-emerald-900">🛡️ Shield Active</span>
+                            <span id="privacy-shield-stats" class="text-[10px] font-semibold text-emerald-700">0 regions masked</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-1.5 items-start">
+                            <div class="rounded-lg border border-slate-200 bg-slate-50 p-1">
+                                <p class="text-[9px] font-bold text-slate-500 uppercase mb-1">Before</p>
+                                <img id="privacy-before-preview" alt="Raw local preview" class="w-full h-auto rounded border border-slate-200 block">
+                            </div>
+                            <div class="col-span-2 rounded-lg border border-emerald-300 bg-slate-950 p-1">
+                                <p class="text-[9px] font-bold text-emerald-400 uppercase mb-1">After (Masked)</p>
+                                <canvas id="privacy-shield-canvas" class="w-full h-auto rounded block"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5">
+                            <input type="text" id="scan-caption-text" placeholder="Optional note (e.g. near Maharagama)"
+                                class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs">
+                            <button type="button" id="upload-shielded-btn"
+                                class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">
+                                Analyze Shielded Scan
+                            </button>
+                        </div>
                     </div>
                 </div>
+
+                <!-- DRAWER TAB 3: Live Active Buses Strip -->
+                <div id="drawer-pane-buses" class="hidden space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="font-display font-bold text-xs text-slate-800 uppercase tracking-wide">Active Tracked Buses</h2>
+                        <span id="bus-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-100 text-blue-800">{{ $activeBuses->count() }} Active</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" id="reset-empty-btn"
+                            class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold transition">
+                            Reset to 100% Live Empty
+                        </button>
+                        <button type="button" id="restore-baseline-btn"
+                            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[10px] font-semibold transition">
+                            Restore Baseline Fleet
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🟢 LIVE_CROWD_VERIFIED</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">🕒 BASELINE</span>
+                    </div>
+
+                    <div id="active-buses-list" class="grid grid-cols-1 gap-2"></div>
+                </div>
+
             </div>
         </div>
     </div>
@@ -470,6 +723,78 @@
         high: '#EA580C',
         overcrowded: '#DC2626',
     };
+
+    // Floating Left Rail & Slide-Out Drawer Controller
+    const drawerEl = document.getElementById('ves-floating-drawer');
+    const drawerHeading = document.getElementById('ves-drawer-heading');
+    const voicePaneTitle = document.getElementById('voice-pane-title');
+    const voicePaneSubtitle = document.getElementById('voice-pane-subtitle');
+    const reportForm = document.getElementById('report-bus-form');
+    const askForm = document.getElementById('ask-advice-form');
+    let activeTab = 'ask';
+
+    const drawerPanes = {
+        voice: document.getElementById('drawer-pane-voice'),
+        nearest: document.getElementById('drawer-pane-nearest'),
+        scan: document.getElementById('drawer-pane-scan'),
+        buses: document.getElementById('drawer-pane-buses'),
+    };
+
+    function openFloatingDrawer(tabKey) {
+        drawerEl.classList.remove('hidden');
+
+        if (tabKey === 'ask' || tabKey === 'report') {
+            Object.entries(drawerPanes).forEach(([k, el]) => {
+                el.classList.toggle('hidden', k !== 'voice');
+            });
+
+            if (tabKey === 'ask') {
+                activeTab = 'ask';
+                drawerHeading.textContent = 'Ask AI • Commute Advisor';
+                voicePaneTitle.textContent = 'Ask AI Commute Advisor';
+                voicePaneSubtitle.textContent = 'සිංහල / Singlish / Tamil වලින් AI උපදෙස් ලබාගන්න';
+                askForm.classList.remove('hidden');
+                reportForm.classList.add('hidden');
+            } else {
+                activeTab = 'report';
+                drawerHeading.textContent = 'Voice & Live Bus Report';
+                voicePaneTitle.textContent = 'Voice & Live Bus Report';
+                voicePaneSubtitle.textContent = 'සිංහල / Singlish / Tamil වාර්තා කරන්න';
+                reportForm.classList.remove('hidden');
+                askForm.classList.add('hidden');
+            }
+        } else {
+            Object.entries(drawerPanes).forEach(([k, el]) => {
+                el.classList.toggle('hidden', k !== tabKey);
+            });
+            if (tabKey === 'nearest') {
+                drawerHeading.textContent = 'Nearest Halt • Destination Finder';
+                refreshNearestOriginLabel();
+            } else if (tabKey === 'scan') {
+                drawerHeading.textContent = 'Scan Bus Board • Privacy Shield';
+            } else {
+                drawerHeading.textContent = 'Active Tracked Buses';
+            }
+        }
+
+        document.querySelectorAll('.ves-rail-btn').forEach(btn => {
+            const active = btn.dataset.drawerTab === tabKey;
+            btn.className = active
+                ? 'ves-rail-btn w-12 py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold bg-blue-600 text-white shadow-sm transition cursor-pointer'
+                : 'ves-rail-btn w-12 py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer';
+        });
+    }
+
+    document.querySelectorAll('.ves-rail-btn').forEach(btn => {
+        btn.addEventListener('click', () => openFloatingDrawer(btn.dataset.drawerTab));
+    });
+
+    document.getElementById('ves-drawer-close-btn').addEventListener('click', () => {
+        drawerEl.classList.add('hidden');
+        document.querySelectorAll('.ves-rail-btn').forEach(btn => {
+            btn.className = 'ves-rail-btn w-12 py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer';
+        });
+    });
 
     // 1. Initialize Edge-to-Edge MapLibre GL JS 3D Vector Map
     const PRIMARY_STYLE = 'https://tiles.openfreemap.org/styles/bright';
@@ -524,6 +849,17 @@
     let lastWalkPolyline = null;
     let lastWalkFetchAt = 0;
 
+    function refreshNearestOriginLabel() {
+        const lbl = document.getElementById('nearest-origin-label');
+        if (!lbl) return;
+        if (userLat !== null && userLng !== null) {
+            lbl.textContent = `📍 Live GPS Locked (${userLat.toFixed(4)}, ${userLng.toFixed(4)})`;
+        } else {
+            const c = map.getCenter();
+            lbl.textContent = `🗺️ Map Center (${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}) — or tap Use My Live GPS`;
+        }
+    }
+
     function haversineKm(lat1, lng1, lat2, lng2) {
         const R = 6371.0;
         const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -546,7 +882,6 @@
         if (!Array.isArray(coord) || coord.length < 2) return [79.8612, 6.9271];
         let c0 = Number(coord[0]);
         let c1 = Number(coord[1]);
-        // Auto-swap [lat, lng] -> [lng, lat] when first element is Sri Lankan latitude (< 20)
         if (c0 < 20 && c1 > 60) {
             [c0, c1] = [c1, c0];
         }
@@ -619,7 +954,7 @@
                 type: 'line',
                 source: 'ves-corridor-routes',
                 layout: { 'line-cap': 'round', 'line-join': 'round' },
-                paint: { 'line-color': ['coalesce', ['get', 'color'], '#D97706'], 'line-width': 4.5, 'line-opacity': 0.8 },
+                paint: { 'line-color': ['coalesce', ['get', 'color'], '#2563EB'], 'line-width': 4.5, 'line-opacity': 0.8 },
             });
         }
 
@@ -728,7 +1063,7 @@
                 duration: 850,
             });
         } else {
-            btn.className = 'bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-xs px-3 py-2 rounded-full shadow-xl border border-slate-200 inline-flex items-center gap-1 transition';
+            btn.className = 'bg-white/95 hover:bg-white text-slate-800 font-extrabold text-xs px-3 py-2 rounded-full shadow-xl border border-slate-200 inline-flex items-center gap-1 transition';
             lbl.textContent = '3D Nav';
             map.easeTo({
                 pitch: 0,
@@ -813,7 +1148,7 @@
                     return { ...s, lat, lng };
                 }),
                 avgSpeedKmh: Number(data.avg_speed_kmh || 32),
-                colorHex: data.color_hex || '#D97706',
+                colorHex: data.color_hex || '#2563EB',
             };
             renderCorridorGeoJson();
 
@@ -867,7 +1202,7 @@
             loadedHalts.forEach(halt => {
                 const routesArr = halt.routes || [];
                 const routeBadges = routesArr.length
-                    ? `<div style="margin-top:4px; display:flex; flex-wrap:wrap; gap:3px;">${routesArr.slice(0, 8).map(rn => `<span style="background:#0F172A; color:#FBBF24; padding:1px 5px; border-radius:4px; font-size:10px; font-weight:700;">${rn}</span>`).join('')}</div>`
+                    ? `<div style="margin-top:4px; display:flex; flex-wrap:wrap; gap:3px;">${routesArr.slice(0, 8).map(rn => `<span style="background:#0F172A; color:#38BDF8; padding:1px 5px; border-radius:4px; font-size:10px; font-weight:700;">${rn}</span>`).join('')}</div>`
                     : `<div style="font-size:10px; color:#64748b; margin-top:2px;">Sri Lanka OSM Bus Halt</div>`;
 
                 const safeName = String(halt.name || 'Bus Halt').replace(/'/g, "\\'");
@@ -889,7 +1224,7 @@
                                 🚶 Walk Here
                             </button>
                             <button type="button" onclick="window.__vesReportAtHalt('${safeName}', '${firstRoute}')"
-                                style="background:#F59E0B; color:#0F172A; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">
+                                style="background:#2563EB; color:#FFFFFF; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">
                                 📝 Report Bus Here
                             </button>
                         </div>
@@ -919,6 +1254,7 @@
 
     let moveEndTimer = null;
     map.on('moveend', () => {
+        refreshNearestOriginLabel();
         if (map.getZoom() < 12) return;
         clearTimeout(moveEndTimer);
         moveEndTimer = setTimeout(() => {
@@ -930,6 +1266,10 @@
     // Click ANY point on map -> snap to nearest road/footpath and launch 3D walking nav
     map.on('click', async (e) => {
         if (e.originalEvent?.target?.closest?.('.maplibregl-marker, .maplibregl-popup, button')) {
+            return;
+        }
+        if (userLat === null && map.getZoom() < 12) {
+            map.flyTo({ center: [e.lngLat.lng, e.lngLat.lat], zoom: 14.5, duration: 750 });
             return;
         }
         try {
@@ -948,7 +1288,7 @@
     });
 
     window.__vesReportAtHalt = (haltName, routeNum) => {
-        tabReport.click();
+        openFloatingDrawer('report');
         const routePrefix = routeNum ? `${routeNum} ` : '138 ';
         document.getElementById('report-text').value = `${routePrefix}bus ekak dan ${haltName} halt eka pass kara`;
         if (routeNum) {
@@ -957,7 +1297,6 @@
                 sel.value = routeNum;
             }
         }
-        document.getElementById('report-bus-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
         document.getElementById('report-text').focus();
     };
 
@@ -1118,7 +1457,7 @@
                 const bounds = new maplibregl.LngLatBounds([userLng, userLat], [toLng, toLat]);
                 poly.forEach(p => bounds.extend([p[1], p[0]]));
                 map.fitBounds(bounds, {
-                    padding: { top: 120, bottom: 130, left: 60, right: 65 },
+                    padding: { top: 130, bottom: 130, left: 80, right: 70 },
                     maxZoom: 18,
                     pitch: 62,
                     bearing: stepBearing,
@@ -1194,6 +1533,7 @@
     async function setUserGpsPosition(lat, lng, accuracy = 25, autoNearest = true, heading = null) {
         userLat = lat;
         userLng = lng;
+        refreshNearestOriginLabel();
         if (typeof heading === 'number' && !Number.isNaN(heading)) {
             userHeadingDeg = heading;
         }
@@ -1258,12 +1598,210 @@
         setUserGpsPosition(6.8705, 79.8895, 22, true, 15);
     });
 
+    // Nearest Bus Halt Finder (Current GPS -> Destination Matching Halt)
+    document.querySelectorAll('.nearest-dest-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            document.getElementById('nearest-dest-input').value = chip.dataset.dest;
+        });
+    });
+
+    document.getElementById('nearest-use-gps-btn').addEventListener('click', () => {
+        const lbl = document.getElementById('nearest-origin-label');
+        lbl.textContent = 'Locating your GPS coordinates...';
+        if (!navigator.geolocation) {
+            setUserGpsPosition(6.7951, 79.9009, 30, false);
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                setUserGpsPosition(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, false, pos.coords.heading);
+                map.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 15.5, duration: 700 });
+            },
+            () => {
+                setUserGpsPosition(6.7951, 79.9009, 30, false);
+            },
+            { enableHighAccuracy: true, maximumAge: 4000, timeout: 7000 }
+        );
+    });
+
+    async function geocodeDestinationPoint(destQuery) {
+        const qLower = destQuery.trim().toLowerCase();
+        // 1. Check seeded route stops first
+        for (const [routeNum, meta] of Object.entries(routeMeta)) {
+            for (const s of meta.stops || []) {
+                if (s.name.toLowerCase().includes(qLower) || qLower.includes(s.name.toLowerCase())) {
+                    return { name: s.name, lat: s.lat, lng: s.lng, matchedRoute: routeNum };
+                }
+            }
+        }
+        // 2. Fallback to Sri Lanka Photon OSM Geocoder
+        try {
+            const resp = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(destQuery + ', Sri Lanka')}&limit=1`);
+            const data = await resp.json();
+            const feat = data.features?.[0];
+            if (feat?.geometry?.coordinates) {
+                const [lng, lat] = feat.geometry.coordinates;
+                if (isInsideSriLanka(lng, lat)) {
+                    return { name: feat.properties?.name || destQuery, lat, lng, matchedRoute: null };
+                }
+            }
+        } catch (_) {}
+        return null;
+    }
+
+    document.getElementById('nearest-halt-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const destQuery = document.getElementById('nearest-dest-input').value.trim();
+        if (!destQuery) return;
+
+        const btn = document.getElementById('find-nearest-halt-btn');
+        const resultsWrap = document.getElementById('nearest-halt-results');
+        btn.disabled = true;
+        btn.textContent = 'Finding nearest halt to destination...';
+
+        try {
+            if (userLat === null || userLng === null) {
+                const c = map.getCenter();
+                await setUserGpsPosition(c.lat, c.lng, 35, false);
+            }
+
+            // 1. Find all routes serving the requested destination
+            const destLower = destQuery.toLowerCase();
+            const matchingRoutes = new Set();
+            Object.entries(routeMeta).forEach(([routeNum, meta]) => {
+                const hasStop = (meta.stops || []).some(s =>
+                    s.name.toLowerCase().includes(destLower) || destLower.includes(s.name.toLowerCase())
+                );
+                if (hasStop) matchingRoutes.add(routeNum);
+            });
+
+            const destGeo = await geocodeDestinationPoint(destQuery);
+            if (destGeo?.matchedRoute) {
+                matchingRoutes.add(destGeo.matchedRoute);
+            }
+
+            // 2. Gather nearby OSM halts + seeded route stops around user's current position
+            const nearbyOsmHalts = await loadNearbyTransit(userLat, userLng, 3000);
+            const candidateHalts = nearbyOsmHalts.map(h => {
+                const distM = h.distance_m !== undefined
+                    ? Math.round(h.distance_m)
+                    : Math.round(haversineKm(userLat, userLng, h.lat, h.lng) * 1000);
+                const routes = Array.isArray(h.routes) ? h.routes : [];
+                const servesDest = routes.some(r => matchingRoutes.has(String(r)));
+                return {
+                    name: h.name,
+                    name_si: h.name_si || '',
+                    lat: h.lat,
+                    lng: h.lng,
+                    distM,
+                    routes,
+                    servesDest,
+                    source: h.source || 'OSM Overpass',
+                };
+            });
+
+            // Also include seeded route stops for matching routes
+            matchingRoutes.forEach(rNum => {
+                const meta = routeMeta[rNum];
+                (meta?.stops || []).forEach(s => {
+                    const distM = Math.round(haversineKm(userLat, userLng, s.lat, s.lng) * 1000);
+                    const existing = candidateHalts.find(c => haversineKm(c.lat, c.lng, s.lat, s.lng) < 0.08);
+                    if (existing) {
+                        if (!existing.routes.includes(rNum)) existing.routes.push(rNum);
+                        existing.servesDest = true;
+                    } else {
+                        candidateHalts.push({
+                            name: s.name,
+                            name_si: s.name_si || '',
+                            lat: s.lat,
+                            lng: s.lng,
+                            distM,
+                            routes: [rNum],
+                            servesDest: true,
+                            source: `Route ${rNum} Corridor`,
+                        });
+                    }
+                });
+            });
+
+            candidateHalts.sort((a, b) => a.distM - b.distM);
+
+            // Best direct halt serving destination, else overall nearest halt
+            const bestDirect = candidateHalts.find(h => h.servesDest);
+            const bestNearest = candidateHalts[0];
+            const primaryHalt = bestDirect || bestNearest;
+
+            if (!primaryHalt) {
+                resultsWrap.innerHTML = `
+                    <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                        No bus halts found within 3 km. Tap <b>Use My Live GPS</b> or zoom into a town on the map.
+                    </div>
+                `;
+                resultsWrap.classList.remove('hidden');
+                return;
+            }
+
+            const routeListStr = primaryHalt.routes.length
+                ? primaryHalt.routes.map(r => `<span class="px-1.5 py-0.5 rounded bg-slate-900 text-sky-400 font-bold text-[10px]">${r}</span>`).join(' ')
+                : `<span class="text-[10px] text-slate-500">Local Transit Halt</span>`;
+
+            const safeHaltName = String(primaryHalt.name).replace(/'/g, "\\'");
+            const bestRouteCode = primaryHalt.routes[0] || '';
+            const walkMins = Math.max(1, Math.round((primaryHalt.distM / 1000 / 4.8) * 60));
+
+            const secondaryCards = candidateHalts
+                .filter(h => h !== primaryHalt)
+                .slice(0, 3)
+                .map(h => {
+                    const sName = String(h.name).replace(/'/g, "\\'");
+                    const sRoute = h.routes[0] || '';
+                    return `
+                        <div class="rounded-xl border border-slate-200 bg-white p-2.5 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-800 truncate">🚌 ${h.name}</p>
+                                <p class="text-[10px] text-slate-500">${h.distM} m away ${h.routes.length ? `• Routes: ${h.routes.slice(0, 4).join(', ')}` : ''}</p>
+                            </div>
+                            <button type="button" onclick="window.__vesWalkTo(${h.lat}, ${h.lng}, '${sName}', '${sRoute}')"
+                                class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-600 text-slate-800 hover:text-white font-bold text-[10px] shrink-0 transition cursor-pointer">
+                                🚶 Walk
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+            resultsWrap.innerHTML = `
+                <div class="rounded-xl border-2 border-emerald-500/70 bg-emerald-50/70 p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-600 text-white">
+                            ${bestDirect ? '✅ Best Direct Halt to ' + destQuery : '📍 Nearest Boarding Halt'}
+                        </span>
+                        <span class="text-[11px] font-extrabold text-emerald-900">${primaryHalt.distM} m (~${walkMins} min)</span>
+                    </div>
+                    <div>
+                        <p class="text-sm font-extrabold text-slate-900">🚌 ${primaryHalt.name}</p>
+                        ${primaryHalt.name_si ? `<p class="text-xs font-sinhala text-slate-700">${primaryHalt.name_si}</p>` : ''}
+                        <div class="flex flex-wrap items-center gap-1 mt-1.5">${routeListStr}</div>
+                    </div>
+                    <button type="button" onclick="window.__vesWalkTo(${primaryHalt.lat}, ${primaryHalt.lng}, '${safeHaltName}', '${bestRouteCode}')"
+                        class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow transition cursor-pointer">
+                        🚶 Walk to This Halt (3D Nav)
+                    </button>
+                </div>
+                ${secondaryCards ? `<div class="space-y-1.5 pt-1"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Other Nearby Halts</p>${secondaryCards}</div>` : ''}
+            `;
+            resultsWrap.classList.remove('hidden');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '🔍 Find Nearest Halt to Destination';
+        }
+    });
+
     document.getElementById('recenter-nav-btn').addEventListener('click', () => {
         if (lastWalkPolyline && lastWalkPolyline.length > 1) {
             const bounds = new maplibregl.LngLatBounds([userLng, userLat], [activeWalkTarget.lng, activeWalkTarget.lat]);
             lastWalkPolyline.forEach(p => bounds.extend([p[1], p[0]]));
             map.fitBounds(bounds, {
-                padding: { top: 120, bottom: 130, left: 60, right: 65 },
+                padding: { top: 130, bottom: 130, left: 80, right: 70 },
                 maxZoom: 18,
                 pitch: is3DMode ? 62 : 0,
                 bearing: is3DMode ? navBearingDeg : 0,
@@ -1316,7 +1854,6 @@
         const isLive = bus.data_source === 'LIVE_CROWD_VERIFIED';
         const border = isLive ? '#10B981' : '#0B1320';
         const el = document.createElement('div');
-        // Keep root marker element free of position:relative so MapLibre's .maplibregl-marker position:absolute works cleanly
         el.style.cssText = 'width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer;';
         el.innerHTML = `
             <div style="position:relative; width:40px; height:40px; display:flex; align-items:center; justify-content:center;">
@@ -1437,9 +1974,9 @@
 
         if (filtered.length === 0) {
             document.getElementById('active-buses-list').innerHTML = `
-                <div class="col-span-2 p-5 text-center rounded-xl border border-dashed border-slate-300 bg-slate-50">
-                    <p class="text-sm font-bold text-slate-700">100% Live Empty Mode Active</p>
-                    <p class="text-xs text-slate-500 mt-1">Submit a voice, text, plate, or camera report to populate live crowd-verified buses.</p>
+                <div class="p-4 text-center rounded-xl border border-dashed border-slate-300 bg-slate-50">
+                    <p class="text-xs font-bold text-slate-700">100% Live Empty Mode Active</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Submit a voice, text, plate, or camera report to populate live crowd-verified buses.</p>
                 </div>
             `;
             return;
@@ -1451,17 +1988,17 @@
                 ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold">🟢 LIVE</span>'
                 : '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[9px] font-semibold">🕒 BASELINE</span>';
             return `
-                <div class="p-3 rounded-xl border ${isLive ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200 bg-slate-50/70'} flex items-center justify-between gap-2">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="px-2 py-0.5 rounded-md bg-ves-night text-amber-400 font-bold text-xs">${bus.route_number}</span>
+                <div class="p-2.5 rounded-xl border ${isLive ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200 bg-slate-50/70'} flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1">
+                            <span class="px-1.5 py-0.5 rounded-md bg-blue-600 text-white font-bold text-[11px]">${bus.route_number}</span>
                             <span class="font-semibold text-xs text-slate-800">${bus.bus_code}</span>
                             ${dsBadge}
                         </div>
-                        <p class="text-xs text-slate-600 mt-1">Near <strong class="text-slate-900">${bus.nearest_landmark}</strong> • ${bus.direction}</p>
-                        <p class="text-[11px] text-teal-700 font-medium">Next halt (${bus.nextStopName || 'ahead'}): ~${bus.eta_next_stop_minutes} min${bus.nextDistKm ? ` • ${bus.nextDistKm.toFixed(1)} km` : ''}</p>
+                        <p class="text-[11px] text-slate-600 mt-1 truncate">Near <strong class="text-slate-900">${bus.nearest_landmark}</strong> • ${bus.direction}</p>
+                        <p class="text-[10px] text-teal-700 font-medium truncate">Next (${bus.nextStopName || 'ahead'}): ~${bus.eta_next_stop_minutes}m${bus.nextDistKm ? ` • ${bus.nextDistKm.toFixed(1)}km` : ''}</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border capitalize ${badgeStyles[bus.crowd_level] || badgeStyles.medium}">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border capitalize shrink-0 ${badgeStyles[bus.crowd_level] || badgeStyles.medium}">
                         ${bus.crowd_level}
                     </span>
                 </div>
@@ -1551,7 +2088,7 @@
             if (pill) {
                 pill.innerHTML = data.agent_online
                     ? '<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>ADK Online</span>'
-                    : '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>ADK Fallback</span>';
+                    : '<span class="w-2 h-2 rounded-full bg-sky-400"></span><span>ADK Fallback</span>';
             }
         } catch (err) {
             console.warn('Telemetry refresh failed', err);
@@ -1574,8 +2111,8 @@
         document.querySelectorAll('.route-pill').forEach(b => {
             const active = b.dataset.route === routeVal;
             b.className = active
-                ? 'route-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-ves-night text-white transition'
-                : 'route-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-amber-100 transition';
+                ? 'route-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white shadow-md border border-blue-500 transition cursor-pointer'
+                : 'route-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white/95 hover:bg-sky-50 text-slate-700 shadow-md border border-slate-200/80 backdrop-blur-md transition cursor-pointer';
         });
         if (styleReady && map.getLayer('ves-island-routes-line')) {
             map.setLayoutProperty('ves-island-routes-line', 'visibility', routeVal === 'all' ? 'visible' : 'none');
@@ -1605,29 +2142,6 @@
         btn.addEventListener('click', () => selectCrowdPill(btn.dataset.crowd));
     });
 
-    // Tab switching: Report vs Ask Advice
-    const tabReport = document.getElementById('tab-report-btn');
-    const tabAsk = document.getElementById('tab-ask-btn');
-    const reportForm = document.getElementById('report-bus-form');
-    const askForm = document.getElementById('ask-advice-form');
-    let activeTab = 'report';
-
-    tabReport.addEventListener('click', () => {
-        activeTab = 'report';
-        tabReport.className = 'px-3 py-1.5 rounded-lg bg-ves-night text-white transition';
-        tabAsk.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
-        reportForm.classList.remove('hidden');
-        askForm.classList.add('hidden');
-    });
-
-    tabAsk.addEventListener('click', () => {
-        activeTab = 'ask';
-        tabAsk.className = 'px-3 py-1.5 rounded-lg bg-teal-600 text-white transition';
-        tabReport.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
-        askForm.classList.remove('hidden');
-        reportForm.classList.add('hidden');
-    });
-
     document.querySelectorAll('.preset-chip').forEach(chip => {
         chip.addEventListener('click', () => {
             document.getElementById('report-text').value = chip.dataset.text;
@@ -1637,15 +2151,14 @@
         });
     });
 
-    // Speech Recognition
-    const voiceBtn = document.getElementById('voice-record-btn');
-    const voiceLabel = document.getElementById('voice-btn-label');
+    // Speech Recognition + 3D AI Bubble Orb Binding
+    const voiceOrb = document.getElementById('ves-ai-voice-orb');
     const voiceStatus = document.getElementById('voice-status');
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let listening = false;
 
-    voiceBtn.addEventListener('click', () => {
+    function toggleVoiceRecognition() {
         if (!SpeechRec) {
             voiceStatus.textContent = 'Speech API unavailable — type or tap preset.';
             return;
@@ -1661,9 +2174,8 @@
 
         recognition.onstart = () => {
             listening = true;
-            voiceLabel.textContent = 'Listening... Tap to Stop';
-            voiceStatus.textContent = 'Recording voice...';
-            voiceBtn.classList.add('bg-red-500', 'text-white');
+            voiceOrb.classList.add('is-listening');
+            voiceStatus.textContent = 'Listening... Speak Sinhala / English';
         };
         recognition.onresult = (event) => {
             const transcript = Array.from(event.results).map(r => r[0].transcript).join(' ');
@@ -1674,14 +2186,17 @@
             }
             voiceStatus.textContent = 'Captured transcript';
         };
-        recognition.onerror = () => { voiceStatus.textContent = 'Mic unavailable'; };
+        recognition.onerror = () => {
+            voiceStatus.textContent = 'Mic unavailable — type or tap preset';
+        };
         recognition.onend = () => {
             listening = false;
-            voiceLabel.textContent = 'Tap to Speak (සිංහල / EN)';
-            voiceBtn.classList.remove('bg-red-500', 'text-white');
+            voiceOrb.classList.remove('is-listening');
         };
         recognition.start();
-    });
+    }
+
+    voiceOrb.addEventListener('click', toggleVoiceRecognition);
 
     function showAiCard({ title, aiEngine, usedLiveGemini, confidence, fields, si, en, meta }) {
         const card = document.getElementById('ai-response-card');
@@ -1692,8 +2207,8 @@
         const engineLabel = aiEngine || (usedLiveGemini ? 'Gemini 2.5 Flash Live' : 'Local Fallback');
         engineBadge.textContent = usedLiveGemini ? `✨ ${engineLabel}` : `⚡ ${engineLabel}`;
         engineBadge.className = usedLiveGemini
-            ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white'
-            : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950';
+            ? 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-600 text-white'
+            : 'px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-600 text-white';
 
         const confBadge = document.getElementById('ai-confidence-badge');
         if (confidence !== undefined && confidence !== null) {
@@ -1717,7 +2232,7 @@
         document.getElementById('ai-response-si').textContent = si || '';
         document.getElementById('ai-response-en').textContent = en || '';
         document.getElementById('ai-response-meta').innerHTML = (meta || [])
-            .map(m => `<span class="px-2 py-0.5 rounded bg-white border border-teal-200">${m}</span>`).join('');
+            .map(m => `<span class="px-1.5 py-0.5 rounded bg-white border border-teal-200">${m}</span>`).join('');
 
         const speakBtn = document.getElementById('speak-advice-btn');
         if (si) {
@@ -1746,7 +2261,7 @@
 
         const btn = document.getElementById('submit-report-btn');
         btn.disabled = true;
-        btn.textContent = 'Running Google ADK + Photon/OSRM...';
+        btn.textContent = 'Running ADK + OSRM...';
         try {
             const resp = await fetch('/api/transit/report', {
                 method: 'POST',
@@ -1796,7 +2311,7 @@
         e.preventDefault();
         const btn = document.getElementById('submit-advice-btn');
         btn.disabled = true;
-        btn.textContent = 'Evaluating Buses via OSRM + ADK...';
+        btn.textContent = 'Evaluating via OSRM + ADK...';
         try {
             const resp = await fetch('/api/transit/advice', {
                 method: 'POST',
@@ -1945,7 +2460,7 @@
 
     document.getElementById('open-webcam-btn').addEventListener('click', async () => {
         if (!navigator.mediaDevices?.getUserMedia) {
-            setScannerStatus('Live webcam unavailable — use Upload Photo or Demo Bus Scan.');
+            setScannerStatus('Live webcam unavailable — use Photo or Demo.');
             return;
         }
         try {
@@ -1954,7 +2469,7 @@
             webcamPanel.classList.remove('hidden');
             scannerStatus.classList.add('hidden');
         } catch (err) {
-            setScannerStatus('Camera permission denied or no camera detected — use Upload Photo or Demo Bus Scan.');
+            setScannerStatus('Camera permission denied or no camera detected — use Photo or Demo.');
         }
     });
 
@@ -1981,7 +2496,7 @@
         o.fillRect(110, 36, 420, 314);
         o.fillStyle = '#111827';
         o.fillRect(145, 52, 350, 74);
-        o.fillStyle = '#facc15';
+        o.fillStyle = '#38bdf8';
         o.font = 'bold 30px Inter, sans-serif';
         o.fillText('138  PETTAH - HOMAGAMA', 158, 99);
 
@@ -1991,7 +2506,7 @@
         o.beginPath(); o.arc(230, 195, 22, 0, Math.PI * 2); o.fill();
         o.beginPath(); o.arc(385, 196, 20, 0, Math.PI * 2); o.fill();
 
-        o.fillStyle = '#facc15';
+        o.fillStyle = '#38bdf8';
         o.fillRect(240, 316, 160, 36);
         o.fillStyle = '#0f172a';
         o.font = 'bold 20px monospace';
@@ -2026,6 +2541,7 @@
             const ext = ai.extraction || {};
             const pred = ai.prediction || {};
 
+            openFloatingDrawer('report');
             showAiCard({
                 title: `Privacy-Shielded Scan • Route ${ext.route_number || '138'}`,
                 aiEngine: ai.ai_engine,
@@ -2054,6 +2570,7 @@
 
     // Boot routes, island network, real OSM halts, telemetry & smooth animation once MapLibre loads
     map.on('load', () => {
+        map.resize();
         ensureVectorLayers();
         Promise.all([
             @foreach($routes as $route)

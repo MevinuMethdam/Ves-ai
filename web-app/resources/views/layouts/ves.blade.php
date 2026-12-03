@@ -74,7 +74,7 @@
 
             <nav class="flex items-center gap-2">
                 <a href="{{ route('commuter.index') }}"
-                   class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition {{ request()->routeIs('commuter.*') ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-950' }}">
+                   class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition {{ request()->routeIs('commuter.*') ? 'bg-blue-600 text-white shadow' : 'text-slate-700 hover:bg-slate-200/70 hover:text-slate-950' }}">
                     Commuter &amp; Spotter
                 </a>
                 <a href="{{ route('control-room.index') }}"
@@ -82,7 +82,7 @@
                     NTC / SLTB Control Room
                 </a>
                 <span id="header-agent-pill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
-                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
                     <span>ADK Agents</span>
                 </span>
             </nav>
@@ -93,10 +93,10 @@
         @yield('content')
     </main>
 
-    <footer class="bg-ves-night text-slate-400 text-xs py-4 border-t border-slate-800 mt-8">
+    <footer class="bg-ves-night text-slate-400 text-xs py-4 border-t border-slate-800 mt-0">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div>
-                <span class="text-amber-400 font-semibold">Ves AI</span> — Built for DevFest Sri Lanka 2026 (AI Kasthiram • Government Digitalisation)
+                <span class="text-sky-400 font-semibold">Ves AI</span> — Built for DevFest Sri Lanka 2026 (AI Kasthiram • Government Digitalisation)
             </div>
             <div class="flex items-center gap-3">
                 <span>Google ADK + Gemini 2.5 Flash</span>
