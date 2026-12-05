@@ -1,0 +1,1 @@
+{"source": "osm_overpass", "mirror": "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "halts": [{"id": "osm-node-6708412337", "name": "Thalagala Bus Stop", "name_si": "", "lat": 6.797727, "lng": 80.041999, "distance_m": 2147, "routes": [], "source": "osm_overpass"}], "routes": []}
