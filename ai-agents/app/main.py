@@ -18,9 +18,28 @@ if os.getenv("GEMINI_API_KEY") and not os.getenv("GOOGLE_API_KEY"):
 from app.agents.orchestrator import VesAgentOrchestrator
 from app.config import get_settings
 from app.data.sri_lanka_routes import ROUTES_BY_NUMBER, normalize_route_number
-from app.schemas import CommuteAdviceRequest, CommuteAdviceResponse, ReportBusResponse
+from app.schemas import (
+    CommuteAdviceRequest,
+    CommuteAdviceResponse,
+    DispatchSimulateRequest,
+    LeftBehindReportRequest,
+    LeftBehindReportResponse,
+    QueueDebtRequest,
+    ReportBusResponse,
+)
+from app.tools.flow_balance_db import list_left_behind_events
+from app.tools.flow_balance_engine import (
+    compute_capacity_exchange,
+    compute_crowd_predictions,
+    compute_queue_debt,
+    compute_trust_metrics,
+    generate_dispatch_recommendations,
+    record_left_behind_report,
+    simulate_dispatch_impact,
+)
 from app.tools.osrm_client import compute_walking_route_osrm, get_route_geometry, snap_walk_point_osrm
 from app.tools.overpass_client import fetch_island_bus_network, fetch_nearby_transit
+from app.tools.unified_db import list_unified_routes, query_nearby_unified_stops
 
 settings = get_settings()
 
@@ -74,24 +93,24 @@ async def health() -> dict:
 
 @app.get("/api/v1/routes")
 async def list_routes() -> dict:
-    """List island-wide Sri Lankan bus routes and stops."""
+    """List unified Sri Lankan bus routes (NTC 433+ routes with fares & seeded geometry metadata)."""
+    unified = list_unified_routes(limit=500)
+    enriched = []
+    for ur in unified:
+        seed = ROUTES_BY_NUMBER.get(ur["route_number"])
+        enriched.append({
+            **ur,
+            "provinces": seed.provinces if seed else "Sri Lanka",
+            "color_hex": seed.color_hex if seed else "#0284C7",
+            "avg_speed_kmh": seed.avg_speed_kmh if seed else 32.0,
+            "stops": (
+                [{"name": s.name, "name_si": s.name_si, "lat": s.lat, "lng": s.lng} for s in seed.stops]
+                if seed else []
+            ),
+        })
     return {
-        "routes": [
-            {
-                "route_number": r.route_number,
-                "name": r.name,
-                "origin": r.origin,
-                "destination": r.destination,
-                "provinces": r.provinces,
-                "color_hex": r.color_hex,
-                "avg_speed_kmh": r.avg_speed_kmh,
-                "stops": [
-                    {"name": s.name, "name_si": s.name_si, "lat": s.lat, "lng": s.lng}
-                    for s in r.stops
-                ],
-            }
-            for r in ROUTES_BY_NUMBER.values()
-        ]
+        "count": len(enriched),
+        "routes": enriched,
     }
 
 
@@ -106,7 +125,14 @@ async def route_geometry(route_number: str) -> dict:
 
 @app.get("/api/v1/nearby-halts")
 async def nearby_halts(lat: float = 6.8726, lng: float = 79.8886, radius: int = 2500) -> dict:
-    """Fetch ALL real Sri Lankan bus halts (node & way) and local routes around coordinates."""
+    """Query unified Sri Lanka stop DB (<15ms) first, merging/falling back to multi-mirror Overpass if needed."""
+    unified_halts = query_nearby_unified_stops(lat=lat, lng=lng, radius_m=radius, limit=50)
+    if unified_halts:
+        return {
+            "source": "unified_sri_lanka_db",
+            "halts": unified_halts,
+            "routes": [],
+        }
     return await fetch_nearby_transit(lat=lat, lng=lng, radius=radius)
 
 
@@ -118,7 +144,14 @@ async def snap_walk_point(lat: float, lng: float) -> dict:
 
 @app.get("/api/v1/nearby-transit")
 async def nearby_transit(lat: float = 6.8726, lng: float = 79.8886, radius: int = 3000) -> dict:
-    """Fetch ALL real Sri Lankan bus halts and OSM bus route relations around coordinates using multi-mirror Overpass failover."""
+    """Fetch unified Sri Lankan bus halts (<15ms) and Overpass route relations around coordinates."""
+    unified_halts = query_nearby_unified_stops(lat=lat, lng=lng, radius_m=radius, limit=50)
+    if unified_halts:
+        return {
+            "source": "unified_sri_lanka_db",
+            "halts": unified_halts,
+            "routes": [],
+        }
     return await fetch_nearby_transit(lat=lat, lng=lng, radius=radius)
 
 
@@ -130,7 +163,14 @@ async def island_bus_network() -> dict:
 
 @app.get("/api/v1/bus-halts")
 async def bus_halts(lat: float = 6.8726, lng: float = 79.8886, radius: int = 2500) -> dict:
-    """Fetch real Sri Lankan bus halts near coordinates via multi-mirror Overpass API."""
+    """Fetch unified Sri Lankan bus halts near coordinates (<15ms)."""
+    unified_halts = query_nearby_unified_stops(lat=lat, lng=lng, radius_m=radius, limit=50)
+    if unified_halts:
+        return {
+            "source": "unified_sri_lanka_db",
+            "halts": unified_halts,
+            "routes": [],
+        }
     return await fetch_nearby_transit(lat=lat, lng=lng, radius=radius)
 
 
@@ -221,3 +261,112 @@ async def report_bus(request: Request) -> ReportBusResponse:
 async def commute_advice(payload: CommuteAdviceRequest) -> CommuteAdviceResponse:
     """Evaluate active crowd-reported buses and return Sinhala & English commute advice."""
     return await orchestrator.generate_commute_advice(payload)
+
+
+@app.post("/api/v1/left-behind-report", response_model=LeftBehindReportResponse)
+async def left_behind_report(payload: LeftBehindReportRequest) -> LeftBehindReportResponse:
+    """Record a left-behind commuter event (one-tap or Sinhala/Tamil/English voice) with 10m dedup."""
+    if not payload.text and not payload.event_hint and not payload.stop_hint:
+        raise HTTPException(
+            status_code=422,
+            detail="Provide report text/transcript or stop/event selection.",
+        )
+    res = record_left_behind_report(
+        text=payload.text,
+        route_hint=payload.route_hint,
+        stop_hint=payload.stop_hint,
+        direction_hint=payload.direction_hint,
+        event_hint=payload.event_hint,
+        left_behind_range_hint=payload.left_behind_range_hint,
+        language_hint=payload.language_hint,
+        reporter_source=payload.reporter_source,
+    )
+    return LeftBehindReportResponse(**res)
+
+
+@app.get("/api/v1/left-behind-reports")
+async def get_left_behind_reports(route: Optional[str] = None, stop: Optional[str] = None, limit: int = 40) -> dict:
+    """Fetch recent unserved passenger demand events."""
+    return {
+        "status": "ok",
+        "reports": list_left_behind_events(route=route, stop=stop, limit=limit),
+    }
+
+
+@app.post("/api/v1/queue-debt")
+async def queue_debt(payload: QueueDebtRequest) -> dict:
+    """Compute exact Queue Debt backlog Q_{t+1} = max(0, Q_t + A_t - B_t) and next-bus capacity."""
+    return compute_queue_debt(
+        q_t=payload.Q_t,
+        a_t=payload.A_t,
+        b_t=payload.B_t,
+        headway_minutes=payload.headway_minutes,
+        seated_capacity=payload.seated_capacity,
+        standing_capacity=payload.standing_capacity,
+        stop=payload.stop,
+        route=payload.route,
+    )
+
+
+@app.post("/api/v1/capacity-exchange")
+@app.get("/api/v1/capacity-exchange")
+async def capacity_exchange(request: Request) -> dict:
+    """Compare segment-level passenger demand vs available bus capacity across Sri Lankan corridors."""
+    active_buses = None
+    if request.method == "POST":
+        try:
+            body = await request.json()
+            if isinstance(body, dict):
+                active_buses = body.get("active_buses")
+        except Exception:
+            active_buses = None
+    return compute_capacity_exchange(active_buses=active_buses)
+
+
+@app.post("/api/v1/dispatch-recommendations")
+@app.get("/api/v1/dispatch-recommendations")
+async def dispatch_recommendations(request: Request) -> dict:
+    """Detect Bus Bunching and Critical Capacity Gaps across SLTB & Private fleets (human approval required)."""
+    active_buses = None
+    if request.method == "POST":
+        try:
+            body = await request.json()
+            if isinstance(body, dict):
+                active_buses = body.get("active_buses")
+        except Exception:
+            active_buses = None
+    return generate_dispatch_recommendations(active_buses=active_buses)
+
+
+@app.post("/api/v1/dispatch-simulate")
+async def dispatch_simulate(payload: DispatchSimulateRequest) -> dict:
+    """Run Before vs. Simulated After KPI comparison across all 6 core Flow Balance metrics."""
+    return simulate_dispatch_impact(
+        route_number=payload.route_number,
+        reserve_buses=payload.reserve_buses,
+        headway_hold_minutes=payload.headway_hold_minutes,
+        base_left_behind=payload.base_left_behind,
+        base_wait_minutes=payload.base_wait_minutes,
+    )
+
+
+@app.get("/api/v1/crowd-predictions")
+async def crowd_predictions(
+    route_number: str = "138",
+    weather: str = "clear",
+    special_event: str = "none",
+    day_of_week: str = "Monday",
+) -> dict:
+    """Statistical hourly ridership curves, rain/event multipliers & proactive crowding risk alerts."""
+    return compute_crowd_predictions(
+        route_number=route_number,
+        weather=weather,
+        special_event=special_event,
+        day_of_week=day_of_week,
+    )
+
+
+@app.get("/api/v1/trust-summary")
+async def trust_summary(route: Optional[str] = None, stop: Optional[str] = None) -> dict:
+    """Compute 10-minute duplicate grouping and Live Crowd Intelligence confidence card."""
+    return compute_trust_metrics(route=route, stop=stop)

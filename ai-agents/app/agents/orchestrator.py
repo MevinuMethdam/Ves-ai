@@ -17,6 +17,7 @@ from app.agents.commute_advisor import (
     build_commute_advisor_agent,
     evaluate_active_buses,
     fallback_generate_advice,
+    find_best_stops_and_fares,
 )
 from app.agents.multimodal_extractor import (
     build_multimodal_extractor_agent,
@@ -32,6 +33,8 @@ from app.schemas import (
     OsrmPredictionResult,
     ReportBusResponse,
 )
+from app.tools.flow_balance_db import summarize_unserved_by_stop
+from app.tools.flow_balance_engine import compute_queue_debt, get_occupancy_tier
 from app.tools.osrm_client import predict_bus_position_and_etas
 
 APP_NAME = "ves_ai_transit"
@@ -206,6 +209,11 @@ class VesAgentOrchestrator:
             destination_stop=req.destination_stop,
             active_buses=req.active_buses,
         )
+        unified_context = find_best_stops_and_fares(
+            origin_stop=req.origin_stop,
+            destination_stop=req.destination_stop,
+            route_number=req.route_number,
+        )
 
         draft: Optional[CommuteAdviceDraft] = None
         used_live_gemini = False
@@ -217,6 +225,7 @@ class VesAgentOrchestrator:
                 "origin_stop": req.origin_stop,
                 "destination_stop": req.destination_stop,
                 "commuter_query": req.query_text or "",
+                "unified_stop_and_fares": unified_context,
                 "evaluated_buses": [b.model_dump() for b in evaluated],
             }
             prompt = (
@@ -251,6 +260,7 @@ class VesAgentOrchestrator:
                 origin_stop=req.origin_stop,
                 destination_stop=req.destination_stop,
                 evaluated_buses=evaluated,
+                unified_context=unified_context,
             )
 
         recommended = None
@@ -259,6 +269,21 @@ class VesAgentOrchestrator:
                 (b for b in evaluated if b.bus_id == draft.recommended_bus_id),
                 evaluated[0],
             )
+
+        selected_fare = unified_context.get("selected_route_fare")
+        fare_lkr = None
+        if selected_fare:
+            fare_lkr = {
+                "route_number": selected_fare["route_number"],
+                "normal_fare_lkr": selected_fare.get("normal_fare_lkr"),
+                "semi_luxury_fare_lkr": selected_fare.get("semi_luxury_fare_lkr"),
+                "luxury_fare_lkr": selected_fare.get("luxury_fare_lkr"),
+            }
+
+        occ_tier = get_occupancy_tier(recommended.crowd_level) if recommended else None
+        stop_unserved = summarize_unserved_by_stop().get((req.route_number, req.origin_stop), {})
+        q_current = int(stop_unserved.get("estimated_left_behind", 0))
+        stop_qd = compute_queue_debt(q_t=q_current, a_t=6, b_t=0, route=req.route_number, stop=req.origin_stop)
 
         return CommuteAdviceResponse(
             status="ok",
@@ -272,4 +297,10 @@ class VesAgentOrchestrator:
             advice_si=draft.advice_si,
             recommended_bus=recommended,
             evaluated_buses=evaluated,
+            nearest_stop=unified_context.get("nearest_stop"),
+            matching_routes=unified_context.get("matching_routes") or [],
+            fare_lkr=fare_lkr,
+            capacity_verified_alternatives=unified_context.get("capacity_verified_alternatives") or [],
+            occupancy_tier=occ_tier,
+            stop_queue_debt=stop_qd,
         )

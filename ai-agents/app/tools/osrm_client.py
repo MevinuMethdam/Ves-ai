@@ -16,6 +16,7 @@ from app.data.sri_lanka_routes import (
     resolve_stop_by_coords,
 )
 from app.schemas import OsrmPredictionResult, StopEta
+from app.tools.unified_db import find_unified_stop_by_name, get_unified_route
 
 # Colombo/Island bus speed calibration relative to OSRM free-flow car time
 BUS_CONGESTION_FACTOR = 1.35
@@ -205,9 +206,11 @@ async def predict_bus_position_and_etas(
     nearest_landmark: str,
     detected_destination: str = "",
 ) -> OsrmPredictionResult:
-    """Snap a reported Sri Lankan landmark (seeded OR Photon-geocoded) to OSRM roads & compute ETAs."""
+    """Snap a reported Sri Lankan landmark (unified DB, seeded stop, OR Photon-geocoded) to OSRM roads & compute ETAs."""
     route = get_route(route_number)
     matched_stop = find_stop_in_route(route, nearest_landmark)
+    unified_stop = find_unified_stop_by_name(nearest_landmark, route_number=route.route_number)
+    unified_route = get_unified_route(route.route_number)
 
     geocode_source = "seeded_stop"
     landmark_label = matched_stop.name if matched_stop else nearest_landmark
@@ -215,6 +218,12 @@ async def predict_bus_position_and_etas(
     if matched_stop is not None:
         anchor_lat, anchor_lng = matched_stop.lat, matched_stop.lng
         current_idx = route.stops.index(matched_stop)
+    elif unified_stop is not None:
+        anchor_lat, anchor_lng = unified_stop["latitude"], unified_stop["longitude"]
+        landmark_label = unified_stop["name_en"]
+        nearest_seeded = resolve_stop_by_coords(route, anchor_lat, anchor_lng)
+        current_idx = route.stops.index(nearest_seeded)
+        geocode_source = "unified_sri_lanka_db"
     else:
         # Dynamic island-wide Photon geocoding for any unlisted Sri Lankan town, junction, or halt
         photon_hit = await geocode_place_photon(nearest_landmark)
@@ -312,6 +321,15 @@ async def predict_bus_position_and_etas(
         else "At route terminus."
     )
 
+    fare_info = None
+    if unified_route:
+        fare_info = {
+            "normal_fare_lkr": unified_route.get("normal_fare_lkr"),
+            "semi_luxury_fare_lkr": unified_route.get("semi_luxury_fare_lkr"),
+            "luxury_fare_lkr": unified_route.get("luxury_fare_lkr"),
+            "operator_type": unified_route.get("operator_type"),
+        }
+
     return OsrmPredictionResult(
         route_number=route.route_number,
         direction=direction,
@@ -321,6 +339,9 @@ async def predict_bus_position_and_etas(
         speed_kmh=corridor_speed,
         osrm_source=source_used,
         geocode_source=geocode_source,
+        matched_stop_id=unified_stop["stop_id"] if unified_stop else None,
+        serving_routes=unified_stop["routes"] if unified_stop else [route.route_number],
+        fare_info=fare_info,
         downstream_etas=downstream_etas,
         summary=f"Route {route.route_number} snapped to {landmark_label} ({direction}). {next_stop_str}",
     )
