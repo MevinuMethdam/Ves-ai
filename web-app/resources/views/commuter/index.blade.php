@@ -1132,39 +1132,84 @@
         return currentIdx > polyLen / 2 ? -1 : 1;
     }
 
+    function applyRouteGeometryData(routeNumber, data, renderNow = true) {
+        if (!data) return;
+        const rawPoly = (data.polyline && data.polyline.length > 1)
+            ? data.polyline
+            : (data.stops || []).map(s => [s.lat, s.lng]);
+        const polyline = rawPoly.map(p => toLatLng(p));
+
+        routeMeta[routeNumber] = {
+            polyline,
+            stops: (data.stops || []).map(s => {
+                const [lng, lat] = toLngLat([s.lat, s.lng]);
+                return { ...s, lat, lng };
+            }),
+            avgSpeedKmh: Number(data.avg_speed_kmh || 32),
+            colorHex: data.color_hex || '#2563EB',
+        };
+
+        Object.values(busState).forEach(b => {
+            if (b.route_number === routeNumber && polyline.length > 1) {
+                b.polyIdx = closestPolylineIndex(polyline, b.lat, b.lng);
+                b.lat = polyline[b.polyIdx][0];
+                b.lng = polyline[b.polyIdx][1];
+                b.dirStep = inferDirectionStep(routeNumber, b.direction, b.polyIdx, polyline.length);
+                if (busMarkers[b.bus_code]) {
+                    busMarkers[b.bus_code].setLngLat(toLngLat([b.lat, b.lng]));
+                }
+            }
+        });
+
+        if (renderNow) renderCorridorGeoJson();
+    }
+
+    function applyIslandBusNetworkData(data) {
+        if (!styleReady || !data) return;
+        const features = [];
+        (data.routes || []).forEach(r => {
+            (r.polylines || []).forEach(seg => {
+                if (seg.length >= 2) {
+                    features.push({
+                        type: 'Feature',
+                        properties: { route_number: r.route_number, color: r.color_hex || '#0284C7' },
+                        geometry: { type: 'LineString', coordinates: toLngLatList(seg) },
+                    });
+                }
+            });
+        });
+        map.getSource('ves-island-routes')?.setData({ type: 'FeatureCollection', features });
+    }
+
     async function loadRouteGeometry(routeNumber) {
         try {
             const resp = await fetch(`/api/transit/routes/${routeNumber}/geometry`);
             const data = await resp.json();
-            const rawPoly = (data.polyline && data.polyline.length > 1)
-                ? data.polyline
-                : (data.stops || []).map(s => [s.lat, s.lng]);
-            const polyline = rawPoly.map(p => toLatLng(p));
-
-            routeMeta[routeNumber] = {
-                polyline,
-                stops: (data.stops || []).map(s => {
-                    const [lng, lat] = toLngLat([s.lat, s.lng]);
-                    return { ...s, lat, lng };
-                }),
-                avgSpeedKmh: Number(data.avg_speed_kmh || 32),
-                colorHex: data.color_hex || '#2563EB',
-            };
-            renderCorridorGeoJson();
-
-            Object.values(busState).forEach(b => {
-                if (b.route_number === routeNumber && polyline.length > 1) {
-                    b.polyIdx = closestPolylineIndex(polyline, b.lat, b.lng);
-                    b.lat = polyline[b.polyIdx][0];
-                    b.lng = polyline[b.polyIdx][1];
-                    b.dirStep = inferDirectionStep(routeNumber, b.direction, b.polyIdx, polyline.length);
-                    if (busMarkers[b.bus_code]) {
-                        busMarkers[b.bus_code].setLngLat(toLngLat([b.lat, b.lng]));
-                    }
-                }
-            });
+            applyRouteGeometryData(routeNumber, data, true);
         } catch (err) {
             console.warn('Route geometry load error', routeNumber, err);
+        }
+    }
+
+    async function loadAllRouteGeometries() {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
+        try {
+            const resp = await fetch('/api/transit/all-geometries', { signal: controller.signal });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const data = await resp.json();
+            const routesMap = data.routes || {};
+            Object.entries(routesMap).forEach(([routeNumber, routeData]) => {
+                applyRouteGeometryData(routeNumber, routeData, false);
+            });
+            renderCorridorGeoJson();
+            if (data.island_network) {
+                applyIslandBusNetworkData(data.island_network);
+            }
+        } catch (err) {
+            console.warn('All-geometries batch load failed', err);
+        } finally {
+            clearTimeout(timeoutId);
         }
     }
 
@@ -1172,20 +1217,7 @@
         try {
             const resp = await fetch('/api/transit/island-bus-network');
             const data = await resp.json();
-            if (!styleReady) return;
-            const features = [];
-            (data.routes || []).forEach(r => {
-                (r.polylines || []).forEach(seg => {
-                    if (seg.length >= 2) {
-                        features.push({
-                            type: 'Feature',
-                            properties: { route_number: r.route_number, color: r.color_hex || '#0284C7' },
-                            geometry: { type: 'LineString', coordinates: toLngLatList(seg) },
-                        });
-                    }
-                });
-            });
-            map.getSource('ves-island-routes')?.setData({ type: 'FeatureCollection', features });
+            applyIslandBusNetworkData(data);
         } catch (_) {}
     }
 
@@ -2568,20 +2600,20 @@
         }
     });
 
-    // Boot routes, island network, real OSM halts, telemetry & smooth animation once MapLibre loads
-    map.on('load', () => {
+    // Boot routes sequentially (all-geometries -> telemetry +500ms -> nearby-halts +1000ms) to avoid flooding PHP dev server
+    map.on('load', async () => {
         map.resize();
         ensureVectorLayers();
-        Promise.all([
-            @foreach($routes as $route)
-                loadRouteGeometry('{{ $route->route_number }}'),
-            @endforeach
-            loadIslandBusNetwork(),
-            loadNearbyTransit(6.8726, 79.8886, 2500),
-        ]).then(() => {
-            refreshTelemetry();
-            requestAnimationFrame(stepBusMovement);
-        });
+        await loadAllRouteGeometries();
+        requestAnimationFrame(stepBusMovement);
+
+        setTimeout(() => {
+            refreshTelemetry().finally(() => {
+                setTimeout(() => {
+                    loadNearbyTransit(6.8726, 79.8886, 2500);
+                }, 500);
+            });
+        }, 500);
     });
     setInterval(refreshTelemetry, 12000);
 })();

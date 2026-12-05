@@ -4,7 +4,13 @@ namespace App\Services;
 
 use App\Models\BusRoute;
 use App\Models\BusStop;
+use App\Models\UnifiedBusRoute;
+use App\Models\UnifiedBusStop;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -21,68 +27,134 @@ class VesAiAgentClient
 
     public function isHealthy(): bool
     {
-        try {
-            $resp = Http::timeout(2)->get("{$this->baseUrl}/health");
-            return $resp->successful() && ($resp->json('status') === 'healthy');
-        } catch (Throwable) {
-            return false;
-        }
+        return Cache::remember('ves.agent_healthy', 15, function () {
+            try {
+                $resp = Http::timeout(2)->get("{$this->baseUrl}/health");
+                return $resp->successful() && ($resp->json('status') === 'healthy');
+            } catch (Throwable) {
+                return false;
+            }
+        });
     }
 
     public function getRouteGeometry(BusRoute $route): array
     {
-        try {
-            $resp = Http::timeout(6)->get("{$this->baseUrl}/api/v1/routes/{$route->route_number}/geometry");
-            if ($resp->successful()) {
-                $data = $resp->json();
-                if (! empty($data['polyline'])) {
-                    $route->update(['polyline_json' => $data['polyline']]);
+        return Cache::remember("ves.route_geometry.{$route->route_number}", 3600, function () use ($route) {
+            try {
+                $resp = Http::timeout(3)->get("{$this->baseUrl}/api/v1/routes/{$route->route_number}/geometry");
+                if ($resp->successful()) {
+                    $data = $resp->json();
+                    if (! empty($data['polyline'])) {
+                        $route->update(['polyline_json' => $data['polyline']]);
+                    }
+                    return $data;
                 }
-                return $data;
+            } catch (Throwable) {
+                // Fall through to cached or stop-based polyline
             }
-        } catch (Throwable) {
-            // Fall through to cached or stop-based polyline
-        }
 
-        $stops = $route->stops()->get();
-        $polyline = $route->polyline_json ?: $stops->map(fn ($s) => [(float) $s->lat, (float) $s->lng])->values()->all();
+            return $this->buildFallbackRouteGeometry($route);
+        });
+    }
 
-        return [
-            'route_number' => $route->route_number,
-            'name' => $route->name,
-            'origin' => $route->origin,
-            'destination' => $route->destination,
-            'provinces' => $route->provinces,
-            'color_hex' => $route->color_hex,
-            'avg_speed_kmh' => (float) ($route->avg_speed_kmh ?? 30.0),
-            'estimated_full_trip_minutes' => $route->estimated_trip_minutes,
-            'osrm_source' => $route->polyline_json ? 'cached_osrm' : 'stop_fallback',
-            'stops' => $stops->map(fn ($s) => [
-                'name' => $s->name,
-                'name_si' => $s->name_si,
-                'lat' => (float) $s->lat,
-                'lng' => (float) $s->lng,
-            ])->values()->all(),
-            'polyline' => $polyline,
-        ];
+    public function getAllRouteGeometries(): array
+    {
+        return Cache::remember('ves.all_geometries', 3600, function () {
+            $routes = BusRoute::with('stops')->orderBy('route_number')->get();
+            $corridors = [];
+            $uncachedRoutes = collect();
+
+            foreach ($routes as $route) {
+                $cached = Cache::get("ves.route_geometry.{$route->route_number}");
+                if (is_array($cached)) {
+                    $corridors[$route->route_number] = $cached;
+                } else {
+                    $uncachedRoutes->push($route);
+                }
+            }
+
+            $cachedIsland = Cache::get('ves.island_bus_network');
+
+            if ($uncachedRoutes->isNotEmpty() || ! is_array($cachedIsland)) {
+                $poolResponses = [];
+                try {
+                    $poolResponses = Http::pool(function (Pool $pool) use ($uncachedRoutes, $cachedIsland) {
+                        $requests = [];
+                        foreach ($uncachedRoutes as $route) {
+                            $key = "route:{$route->route_number}";
+                            $requests[] = $pool->as($key)
+                                ->timeout(3)
+                                ->get("{$this->baseUrl}/api/v1/routes/{$route->route_number}/geometry");
+                        }
+                        if (! is_array($cachedIsland)) {
+                            $requests[] = $pool->as('island')
+                                ->timeout(3)
+                                ->get("{$this->baseUrl}/api/v1/island-bus-network");
+                        }
+                        return $requests;
+                    });
+                } catch (Throwable) {
+                    $poolResponses = [];
+                }
+
+                foreach ($uncachedRoutes as $route) {
+                    $resp = $poolResponses["route:{$route->route_number}"] ?? null;
+                    $data = null;
+                    if ($resp instanceof Response && $resp->successful()) {
+                        $data = $resp->json();
+                        if (! empty($data['polyline'])) {
+                            $route->update(['polyline_json' => $data['polyline']]);
+                        }
+                    }
+                    if (! is_array($data)) {
+                        $data = $this->buildFallbackRouteGeometry($route);
+                    }
+                    Cache::put("ves.route_geometry.{$route->route_number}", $data, 3600);
+                    $corridors[$route->route_number] = $data;
+                }
+
+                if (! is_array($cachedIsland)) {
+                    $islandResp = $poolResponses['island'] ?? null;
+                    $islandData = ($islandResp instanceof Response && $islandResp->successful())
+                        ? $islandResp->json()
+                        : null;
+                    if (! is_array($islandData)) {
+                        $islandData = $this->buildFallbackIslandBusNetwork($routes);
+                    }
+                    Cache::put('ves.island_bus_network', $islandData, 3600);
+                    $cachedIsland = $islandData;
+                }
+            }
+
+            return [
+                'status' => 'ok',
+                'count' => count($corridors),
+                'routes' => $corridors,
+                'island_network' => $cachedIsland,
+            ];
+        });
     }
 
     public function getNearbyHalts(float $lat, float $lng, int $radius = 2500): array
     {
-        try {
-            $resp = Http::timeout(14)->get("{$this->baseUrl}/api/v1/nearby-halts", [
-                'lat' => $lat,
-                'lng' => $lng,
-                'radius' => $radius,
-            ]);
-            if ($resp->successful()) {
-                return $resp->json();
-            }
-        } catch (Throwable) {
-            // Fall through to nearby transit / seeded fallback
-        }
+        $cacheKey = sprintf('ves.nearby_halts.%.3f.%.3f.%d', $lat, $lng, $radius);
 
-        return $this->getNearbyTransit($lat, $lng, $radius);
+        return Cache::remember($cacheKey, 3600, function () use ($lat, $lng, $radius) {
+            try {
+                $resp = Http::timeout(3)->get("{$this->baseUrl}/api/v1/nearby-halts", [
+                    'lat' => $lat,
+                    'lng' => $lng,
+                    'radius' => $radius,
+                ]);
+                if ($resp->successful()) {
+                    return $resp->json();
+                }
+            } catch (Throwable) {
+                // Fall through to nearby transit / seeded fallback
+            }
+
+            return $this->getNearbyTransit($lat, $lng, $radius);
+        });
     }
 
     public function snapWalkPoint(float $lat, float $lng): array
@@ -130,53 +202,129 @@ class VesAiAgentClient
 
     public function getNearbyTransit(float $lat, float $lng, int $radius = 3000): array
     {
-        try {
-            $resp = Http::timeout(14)->get("{$this->baseUrl}/api/v1/nearby-transit", [
-                'lat' => $lat,
-                'lng' => $lng,
-                'radius' => $radius,
-            ]);
-            if ($resp->successful()) {
-                return $resp->json();
+        $cacheKey = sprintf('ves.nearby_transit.%.3f.%.3f.%d', $lat, $lng, $radius);
+
+        return Cache::remember($cacheKey, 3600, function () use ($lat, $lng, $radius) {
+            try {
+                $resp = Http::timeout(3)->get("{$this->baseUrl}/api/v1/nearby-transit", [
+                    'lat' => $lat,
+                    'lng' => $lng,
+                    'radius' => $radius,
+                ]);
+                if ($resp->successful()) {
+                    return $resp->json();
+                }
+            } catch (Throwable) {
+                // Fall through to local unified_bus_stops table first, then seeded bus_stops
             }
-        } catch (Throwable) {
-            // Fall through to local seeded bus stops sorted by proximity
-        }
 
-        $halts = BusStop::all()->unique('name')->map(function (BusStop $stop) use ($lat, $lng) {
-            $distM = (int) round($this->haversineKm($lat, $lng, (float) $stop->lat, (float) $stop->lng) * 1000);
+            $unifiedStops = UnifiedBusStop::all();
+            if ($unifiedStops->isNotEmpty()) {
+                $halts = $unifiedStops->map(function (UnifiedBusStop $stop) use ($lat, $lng) {
+                    $distM = (int) round($this->haversineKm($lat, $lng, $stop->latitude, $stop->longitude) * 1000);
+                    return [
+                        'id' => $stop->stop_id,
+                        'stop_id' => $stop->stop_id,
+                        'external_id' => $stop->external_id,
+                        'name' => $stop->name_en,
+                        'name_en' => $stop->name_en,
+                        'name_si' => $stop->name_si ?? '',
+                        'name_ta' => $stop->name_ta ?? '',
+                        'lat' => $stop->latitude,
+                        'lng' => $stop->longitude,
+                        'district' => $stop->district,
+                        'province' => $stop->province,
+                        'stop_type' => $stop->stop_type,
+                        'distance_m' => $distM,
+                        'routes' => $stop->routes_array,
+                        'route_numbers' => $stop->route_numbers ?? '',
+                        'direction' => $stop->direction,
+                        'operator' => $stop->operator,
+                        'shelter_available' => $stop->shelter_available,
+                        'bench_available' => $stop->bench_available,
+                        'wheelchair_accessible' => $stop->wheelchair_accessible,
+                        'source' => $stop->source,
+                        'confidence' => $stop->confidence,
+                    ];
+                })->filter(fn ($h) => $h['distance_m'] <= max($radius, 5000))->sortBy('distance_m')->take(35)->values()->all();
+
+                if (! empty($halts)) {
+                    return [
+                        'source' => 'unified_sri_lanka_db',
+                        'halts' => $halts,
+                        'routes' => [],
+                    ];
+                }
+            }
+
+            $halts = BusStop::all()->unique('name')->map(function (BusStop $stop) use ($lat, $lng) {
+                $distM = (int) round($this->haversineKm($lat, $lng, (float) $stop->lat, (float) $stop->lng) * 1000);
+                return [
+                    'id' => 'seed-' . $stop->id,
+                    'name' => $stop->name,
+                    'name_si' => $stop->name_si,
+                    'lat' => (float) $stop->lat,
+                    'lng' => (float) $stop->lng,
+                    'distance_m' => $distM,
+                    'routes' => [],
+                    'source' => 'seeded_corridor',
+                ];
+            })->sortBy('distance_m')->take(25)->values()->all();
+
             return [
-                'id' => 'seed-' . $stop->id,
-                'name' => $stop->name,
-                'name_si' => $stop->name_si,
-                'lat' => (float) $stop->lat,
-                'lng' => (float) $stop->lng,
-                'distance_m' => $distM,
-                'routes' => [],
                 'source' => 'seeded_corridor',
+                'halts' => $halts,
+                'routes' => [],
             ];
-        })->sortBy('distance_m')->take(25)->values()->all();
-
-        return [
-            'source' => 'seeded_corridor',
-            'halts' => $halts,
-            'routes' => [],
-        ];
+        });
     }
 
     public function getIslandBusNetwork(): array
     {
-        try {
-            $resp = Http::timeout(14)->get("{$this->baseUrl}/api/v1/island-bus-network");
-            if ($resp->successful()) {
-                return $resp->json();
+        return Cache::remember('ves.island_bus_network', 3600, function () {
+            try {
+                $resp = Http::timeout(3)->get("{$this->baseUrl}/api/v1/island-bus-network");
+                if ($resp->successful()) {
+                    return $resp->json();
+                }
+            } catch (Throwable) {
+                // Fall through to local seeded corridors
             }
-        } catch (Throwable) {
-            // Fall through to local seeded corridors
-        }
 
-        $routes = BusRoute::with('stops')->get()->map(function (BusRoute $r) {
-            $polyline = $r->polyline_json ?: $r->stops->map(fn ($s) => [(float) $s->lat, (float) $s->lng])->values()->all();
+            return $this->buildFallbackIslandBusNetwork(BusRoute::with('stops')->get());
+        });
+    }
+
+    private function buildFallbackRouteGeometry(BusRoute $route): array
+    {
+        $stops = $route->relationLoaded('stops') ? $route->stops : $route->stops()->get();
+        $polyline = $route->polyline_json ?: $stops->map(fn ($s) => [(float) $s->lat, (float) $s->lng])->values()->all();
+
+        return [
+            'route_number' => $route->route_number,
+            'name' => $route->name,
+            'origin' => $route->origin,
+            'destination' => $route->destination,
+            'provinces' => $route->provinces,
+            'color_hex' => $route->color_hex,
+            'avg_speed_kmh' => (float) ($route->avg_speed_kmh ?? 30.0),
+            'estimated_full_trip_minutes' => $route->estimated_trip_minutes,
+            'osrm_source' => $route->polyline_json ? 'cached_osrm' : 'stop_fallback',
+            'stops' => $stops->map(fn ($s) => [
+                'name' => $s->name,
+                'name_si' => $s->name_si,
+                'lat' => (float) $s->lat,
+                'lng' => (float) $s->lng,
+            ])->values()->all(),
+            'polyline' => $polyline,
+        ];
+    }
+
+    private function buildFallbackIslandBusNetwork(Collection $routes): array
+    {
+        $items = $routes->map(function (BusRoute $r) {
+            $stops = $r->relationLoaded('stops') ? $r->stops : $r->stops()->get();
+            $polyline = $r->polyline_json ?: $stops->map(fn ($s) => [(float) $s->lat, (float) $s->lng])->values()->all();
             return [
                 'id' => 'seed-' . $r->route_number,
                 'route_number' => $r->route_number,
@@ -191,8 +339,8 @@ class VesAiAgentClient
 
         return [
             'source' => 'seeded_corridor',
-            'route_count' => count($routes),
-            'routes' => $routes,
+            'route_count' => count($items),
+            'routes' => $items,
         ];
     }
 

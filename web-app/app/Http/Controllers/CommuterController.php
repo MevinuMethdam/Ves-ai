@@ -87,6 +87,11 @@ class CommuterController extends Controller
         return response()->json($this->agents->getRouteGeometry($route));
     }
 
+    public function allGeometries(): JsonResponse
+    {
+        return response()->json($this->agents->getAllRouteGeometries());
+    }
+
     public function nearbyHalts(Request $request): JsonResponse
     {
         $validated = $request->validate([

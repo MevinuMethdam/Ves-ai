@@ -1,0 +1,1 @@
+{"source": "osm_overpass", "mirror": "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "halts": [{"id": "osm-node-12564905923", "name": "Bus Halt", "name_si": "", "lat": 7.60892, "lng": 80.369376, "distance_m": 1905, "routes": [], "source": "osm_overpass"}], "routes": []}

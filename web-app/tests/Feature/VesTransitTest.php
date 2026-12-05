@@ -21,11 +21,10 @@ class VesTransitTest extends TestCase
     {
         $commuter = $this->get('/commuter');
         $commuter->assertStatus(200)
-            ->assertSee('Ves AI')
-            ->assertSee('All Island Routes')
-            ->assertSee('Direct Bus Sighting Details (Optional)')
-            ->assertSee('Reset to 100% Live Empty Mode')
-            ->assertSee('My GPS &amp; Walk to Nearest Halt', false)
+            ->assertSee('Ves')
+            ->assertSee('report-bus-plate')
+            ->assertSee('reset-empty-btn')
+            ->assertSee('gps-walk-btn')
             ->assertSee('gmaps-top-banner')
             ->assertSee('gmaps-bottom-sheet')
             ->assertSee('recenter-nav-btn')
@@ -33,7 +32,9 @@ class VesTransitTest extends TestCase
             ->assertSee('ves-3d-buildings')
             ->assertSee('ves-walk-core')
             ->assertSee('toggle-3d-btn')
-            ->assertSee('Privacy Shield Active: Faces &amp; Plate Masked', false);
+            ->assertSee('privacy-shield-canvas')
+            ->assertSee('/api/transit/all-geometries')
+            ->assertSee('AbortController');
 
         $controlRoom = $this->get('/control-room');
         $controlRoom->assertStatus(200)
@@ -135,5 +136,74 @@ class VesTransitTest extends TestCase
         $walk = $this->getJson('/api/transit/walk-route?from_lat=6.8705&from_lng=79.8895&to_lat=6.8726&to_lng=79.8886');
         $walk->assertStatus(200)
             ->assertJsonStructure(['osrm_source', 'distance_m', 'duration_minutes', 'polyline', 'steps']);
+    }
+
+    public function test_ves_sync_transit_data_populates_unified_tables_and_serves_nearby_halts(): void
+    {
+        $this->artisan('ves:sync-transit-data')
+            ->assertExitCode(0);
+
+        $this->assertDatabaseCount('unified_bus_routes', 440);
+        $this->assertGreaterThan(100, \App\Models\UnifiedBusStop::count());
+
+        Http::fake([
+            '127.0.0.1:8001/*' => Http::response([], 503),
+        ]);
+
+        $halts = $this->getJson('/api/transit/nearby-halts?lat=6.7972&lng=79.8886&radius=2500');
+        $halts->assertStatus(200)
+            ->assertJsonPath('source', 'unified_sri_lanka_db');
+        $this->assertGreaterThan(0, count($halts->json('halts')));
+        $this->assertArrayHasKey('stop_id', $halts->json('halts.0'));
+    }
+
+    public function test_all_geometries_batched_endpoint_and_local_cache_hits(): void
+    {
+        Http::fake([
+            '127.0.0.1:8001/api/v1/routes/*/geometry' => Http::response([
+                'route_number' => '138',
+                'name' => 'Pettah - Homagama',
+                'color_hex' => '#2563EB',
+                'avg_speed_kmh' => 30.0,
+                'osrm_source' => 'osrm_mock',
+                'stops' => [
+                    ['name' => 'Pettah', 'name_si' => 'පිටකොටුව', 'lat' => 6.9355, 'lng' => 79.85],
+                    ['name' => 'Homagama', 'name_si' => 'හෝමාගම', 'lat' => 6.844, 'lng' => 80.0024],
+                ],
+                'polyline' => [[6.9355, 79.85], [6.844, 80.0024]],
+            ], 200),
+            '127.0.0.1:8001/api/v1/island-bus-network' => Http::response([
+                'source' => 'overpass_mock',
+                'route_count' => 1,
+                'routes' => [[
+                    'id' => 'osm-138',
+                    'route_number' => '138',
+                    'polylines' => [[[6.9355, 79.85], [6.844, 80.0024]]],
+                ]],
+            ], 200),
+            '127.0.0.1:8001/*' => Http::response([], 503),
+        ]);
+
+        $batch1 = $this->getJson('/api/transit/all-geometries');
+        $batch1->assertStatus(200)
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('count', 8)
+            ->assertJsonStructure(['status', 'count', 'routes' => ['138' => ['polyline', 'stops']], 'island_network' => ['routes']]);
+
+        // Initial uncached batch triggers 8 route calls + 1 island network call = 9 HTTP calls
+        Http::assertSentCount(9);
+
+        // Repeat batched, single-route, and island network calls -> 100% cache hit (still 9 total sent)
+        $batch2 = $this->getJson('/api/transit/all-geometries');
+        $batch2->assertStatus(200)->assertJsonPath('count', 8);
+        $this->getJson('/api/transit/routes/138/geometry')->assertStatus(200);
+        $this->getJson('/api/transit/island-bus-network')->assertStatus(200);
+        Http::assertSentCount(9);
+
+        // Nearby transit cache test: first call hits FastAPI once, second hits cache
+        $this->getJson('/api/transit/nearby-transit?lat=6.8726&lng=79.8886&radius=3000')->assertStatus(200);
+        Http::assertSentCount(10);
+        $this->getJson('/api/transit/nearby-transit?lat=6.8726&lng=79.8886&radius=3000')->assertStatus(200);
+        Http::assertSentCount(10);
     }
 }

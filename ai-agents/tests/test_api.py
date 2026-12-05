@@ -144,7 +144,12 @@ async def test_health_and_island_wide_routes() -> None:
 
         routes_resp = await asyncio.wait_for(client.get("/api/v1/routes"), timeout=5.0)
         assert routes_resp.status_code == 200
-        assert len(routes_resp.json()["routes"]) == 8
+        routes_list = routes_resp.json()["routes"]
+        assert len(routes_list) >= 433
+        route_nums = {r["route_number"] for r in routes_list}
+        assert {"138", "122", "01", "02", "15", "87", "48", "99"}.issubset(route_nums)
+        r138 = next(r for r in routes_list if r["route_number"] == "138")
+        assert r138["normal_fare_lkr"] > 0
 
 
 @pytest.mark.asyncio
@@ -230,6 +235,9 @@ async def test_commute_advice_bilingual() -> None:
     assert data["recommended_bus"]["bus_id"] == "WP-NC-8810"
     assert "Nugegoda" in data["advice_en"]
     assert "නුගේගොඩ" in data["advice_si"]
+    assert data["nearest_stop"]["stop_id"].startswith("BS")
+    assert data["fare_lkr"]["normal_fare_lkr"] > 0
+    assert len(data["matching_routes"]) >= 1
 
 
 @pytest.mark.asyncio
@@ -253,17 +261,32 @@ async def test_direct_plate_crowd_override_and_overpass_walk_endpoints() -> None
         assert rdata["extraction"]["bus_plate"] == "WP-NB-1988"
         assert rdata["extraction"]["crowd_level"] == "overcrowded"
 
+        # 1. Unified Sri Lanka DB (<15ms) serves Nugegoda halts with rich metadata & LKR fares
         halts = await asyncio.wait_for(
             client.get("/api/v1/nearby-halts", params={"lat": 6.8726, "lng": 79.8886, "radius": 2500}),
             timeout=5.0,
         )
         assert halts.status_code == 200
         hdata = halts.json()
-        assert hdata["source"] == "osm_overpass"
-        assert hdata["halts"][0]["name"] == "Nugegoda Bo Tree Halt"
-        assert any(h["name"] == "Katubedda Campus Halt" for h in hdata["halts"])
-        assert set(hdata["halts"][0]["routes"]) == {"101", "122", "138"}
-        assert hdata["routes"][0]["route_number"] == "101"
+        assert hdata["source"] == "unified_sri_lanka_db"
+        assert len(hdata["halts"]) >= 2
+        assert hdata["halts"][0]["stop_id"].startswith("BS")
+        assert "138" in hdata["halts"][0]["routes"]
+        assert hdata["halts"][0]["normal_fare_lkr"] is not None
+
+        # 2. Overpass fallback activates cleanly if unified DB has 0 hits in a remote area
+        with patch("app.main.query_nearby_unified_stops", return_value=[]):
+            osm_halts = await asyncio.wait_for(
+                client.get("/api/v1/nearby-halts", params={"lat": 6.8726, "lng": 79.8886, "radius": 2500}),
+                timeout=5.0,
+            )
+            assert osm_halts.status_code == 200
+            odata = osm_halts.json()
+            assert odata["source"] == "osm_overpass"
+            assert odata["halts"][0]["name"] == "Nugegoda Bo Tree Halt"
+            assert any(h["name"] == "Katubedda Campus Halt" for h in odata["halts"])
+            assert set(odata["halts"][0]["routes"]) == {"101", "122", "138"}
+            assert odata["routes"][0]["route_number"] == "101"
 
         snapped = await asyncio.wait_for(
             client.get("/api/v1/snap-walk-point", params={"lat": 6.7951, "lng": 79.8885}),
