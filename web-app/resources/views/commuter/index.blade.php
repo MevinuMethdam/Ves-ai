@@ -256,6 +256,44 @@
                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span>High</span>
                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>Full</span>
             </div>
+
+            <!-- Non-intrusive Flow Balance Map Overlays Pill -->
+            <div class="relative">
+                <button type="button" id="flow-layers-toggle-btn"
+                    class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900/95 hover:bg-slate-800 text-sky-300 shadow-md border border-slate-700/80 backdrop-blur-md transition cursor-pointer inline-flex items-center gap-1.5">
+                    <span>🌊 Flow Layers</span>
+                </button>
+                <div id="flow-layers-popover" class="hidden absolute left-0 mt-2 w-64 rounded-2xl bg-white/95 backdrop-blur-md shadow-2xl border border-slate-200 p-3 z-50 space-y-2 text-xs">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+                        <span class="font-extrabold text-slate-800 text-[11px] uppercase tracking-wider">Flow Balance Overlays</span>
+                        <button type="button" id="flow-layers-close-btn" class="text-slate-400 hover:text-slate-700 font-bold text-xs cursor-pointer">✕</button>
+                    </div>
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                        <input type="checkbox" class="fb-overlay-toggle accent-amber-600" value="passenger_queue_heatmap">
+                        <span>Passenger Queue Heatmap</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                        <input type="checkbox" class="fb-overlay-toggle accent-emerald-600" value="bus_occupancy">
+                        <span>Bus Occupancy Tiers</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                        <input type="checkbox" class="fb-overlay-toggle accent-rose-600" value="left_behind_zones">
+                        <span>Left-Behind Zones</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                        <input type="checkbox" class="fb-overlay-toggle accent-red-600" value="capacity_deficit_zones">
+                        <span>Capacity Deficit Zones</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                        <input type="checkbox" class="fb-overlay-toggle accent-purple-600" value="bus_bunching_zones">
+                        <span>Bus Bunching Zones</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                        <input type="checkbox" class="fb-overlay-toggle accent-sky-600" value="predicted_demand_zones">
+                        <span>Predicted Demand Zones</span>
+                    </label>
+                </div>
+            </div>
         </div>
 
         <!-- Top-Right Floating Map Action Buttons (GPS, Demo GPS, Sync) -->
@@ -338,6 +376,15 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>
                 </svg>
                 <span>Fleet</span>
+            </button>
+
+            <!-- Flow Balance Left-Behind & Queue Debt Tab -->
+            <button type="button" data-drawer-tab="leftbehind" title="Left-Behind Report, Queue Debt & Stop Countdown"
+                class="ves-rail-btn w-12 py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
+                </svg>
+                <span class="leading-tight text-center">Left-<br>Behind</span>
             </button>
         </div>
 
@@ -704,7 +751,165 @@
                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">🕒 BASELINE</span>
                     </div>
 
+                    <!-- 4-Tier Live Occupancy Indicator Legend (Flow Balance LK) -->
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/90 p-2.5 space-y-1.5 text-[10px]">
+                        <div class="flex items-center justify-between">
+                            <span class="font-extrabold uppercase tracking-wider text-slate-600">4-Tier Live Occupancy</span>
+                            <span class="text-slate-400">OSRM Last-Seen Est.</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1">
+                            <span class="inline-flex items-center gap-1 text-emerald-800 font-semibold"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Space available</span>
+                            <span class="inline-flex items-center gap-1 text-amber-800 font-semibold"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Nearing full capacity</span>
+                            <span class="inline-flex items-center gap-1 text-orange-800 font-semibold"><span class="w-2 h-2 rounded-full bg-orange-600"></span>Standing only</span>
+                            <span class="inline-flex items-center gap-1 text-red-800 font-semibold"><span class="w-2 h-2 rounded-full bg-red-600"></span>Full (100% seating)</span>
+                        </div>
+                    </div>
+
                     <div id="active-buses-list" class="grid grid-cols-1 gap-2"></div>
+                </div>
+
+                <!-- DRAWER TAB 4: Flow Balance LK — Left-Behind Report, Stop Queue, Countdown & Trust -->
+                <div id="drawer-pane-leftbehind" class="hidden space-y-3.5">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="font-display font-bold text-sm text-slate-900">Ves AI — Left-Behind Report</h2>
+                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-800 border border-rose-200">FLOW BALANCE LK</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 font-sinhala">බස් එක පිරිලා හෝ නැවැත්තුවේ නැතිනම් එක click එකකින් වාර්තා කරන්න</p>
+                    </div>
+
+                    <form id="left-behind-form" class="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/90 p-3">
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Route</label>
+                                <select id="lb-route" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold">
+                                    @foreach($routes as $route)
+                                        <option value="{{ $route->route_number }}" {{ $route->route_number === '138' ? 'selected' : '' }}>{{ $route->route_number }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Bus Stop</label>
+                                <input id="lb-stop" list="nearest-dest-stops" type="text" value="Pannipitiya"
+                                    class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Direction</label>
+                                <input id="lb-direction" type="text" value="Colombo"
+                                    class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="block text-[10px] font-semibold text-slate-600 mb-1">Left-Behind People</span>
+                                <div class="flex gap-1" id="lb-range-group">
+                                    <button type="button" data-range="1-3" class="lb-range-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 cursor-pointer">1-3</button>
+                                    <button type="button" data-range="4-10" class="lb-range-pill px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900 text-white cursor-pointer">4-10</button>
+                                    <button type="button" data-range="10+" class="lb-range-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 cursor-pointer">10+</button>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-semibold text-slate-600 mb-1">Language</span>
+                                <select id="lb-lang" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold">
+                                    <option value="si">si (සිංහල)</option>
+                                    <option value="ta">ta (தமிழ்)</option>
+                                    <option value="en">en (English)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <textarea id="lb-text" rows="2" placeholder="Optional voice/text (e.g. මහරගමට යන 138 බස් එකක් දැන් ගියා. ඒක පිරිලා. අපි 8 දෙනෙක් තාම මෙතන ඉන්නවා)"
+                                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs"></textarea>
+                            <div class="flex flex-wrap gap-1 mt-1">
+                                <button type="button" id="lb-demo-si-btn" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold cursor-pointer">
+                                    🇱🇰 Sinhala Voice Demo (138 Pannipitiya, 8 left behind)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="lb-btn-full"
+                                class="py-2.5 px-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm transition cursor-pointer">
+                                👥 Bus was full
+                            </button>
+                            <button type="button" id="lb-btn-skipped"
+                                class="py-2.5 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition cursor-pointer">
+                                🚌 Bus skipped stop
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Structured Extraction + Stop Queue Debt Estimate -->
+                    <div id="lb-result-card" class="hidden rounded-xl border border-rose-200 bg-rose-50/70 p-3 space-y-2 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-rose-900 text-[11px]">Unserved Demand Logged</span>
+                            <span id="lb-res-verif" class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-amber-100 text-amber-900">pending</span>
+                        </div>
+                        <pre id="lb-res-json" class="text-[10px] font-mono bg-slate-900 text-emerald-300 rounded-lg p-2 overflow-x-auto"></pre>
+                    </div>
+
+                    <!-- Stop Queue & Next-Bus Free Capacity Card -->
+                    <div id="commuter-queue-debt-card" class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 space-y-1.5 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-indigo-950 text-[11px]">Stop Queue Debt &amp; Next Bus Capacity</span>
+                            <span id="cqd-severity" class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-indigo-600 text-white">LIVE</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-center pt-1">
+                            <div class="bg-white rounded-lg p-1.5 border border-indigo-100">
+                                <span class="text-[9px] text-slate-400 block">Waiting (Q_t)</span>
+                                <strong id="cqd-qt" class="text-sm text-slate-900">8</strong>
+                            </div>
+                            <div class="bg-white rounded-lg p-1.5 border border-indigo-100">
+                                <span class="text-[9px] text-slate-400 block">Projected Q_{t+1}</span>
+                                <strong id="cqd-qnext" class="text-sm text-rose-600">14</strong>
+                            </div>
+                            <div class="bg-white rounded-lg p-1.5 border border-indigo-100">
+                                <span class="text-[9px] text-slate-400 block">Next Bus Free</span>
+                                <strong id="cqd-free" class="text-sm text-emerald-700">~16 seats</strong>
+                            </div>
+                        </div>
+                        <p id="cqd-rec" class="text-[10px] text-indigo-900 font-medium"></p>
+                    </div>
+
+                    <!-- Onboard Stop Countdown Tracker -->
+                    <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-2 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-emerald-950 text-[11px]">Onboard Stop Countdown Tracker</span>
+                            <span id="countdown-eta-badge" class="text-[11px] font-extrabold text-emerald-800">Get off in -- stops</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <select id="cd-board-stop" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px]">
+                                @foreach($uniqueStops as $stop)
+                                    <option value="{{ $stop->name }}" {{ $stop->name === 'Pannipitiya' ? 'selected' : '' }}>Board: {{ $stop->name }}</option>
+                                @endforeach
+                            </select>
+                            <select id="cd-dest-stop" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px]">
+                                @foreach($uniqueStops as $stop)
+                                    <option value="{{ $stop->name }}" {{ $stop->name === 'Pettah' ? 'selected' : '' }}>Drop: {{ $stop->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-emerald-200 overflow-hidden">
+                            <div id="cd-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 35%"></div>
+                        </div>
+                        <p id="cd-arrival-meta" class="text-[10px] text-slate-600 font-medium">Arrive at --:-- • Selecting stops tracks live corridor distance</p>
+                    </div>
+
+                    <!-- Live Crowd Intelligence Trust & Deduplication Card -->
+                    <div id="commuter-trust-card" class="rounded-xl border border-slate-800 bg-slate-950 text-slate-100 p-3 space-y-1.5 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs">Live Crowd Intelligence Trust</span>
+                            <span id="trust-conf-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">Medium confidence</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-[10px] pt-1">
+                            <div class="rounded bg-slate-900 p-1.5"><span class="text-slate-400 block">Total / Indep.</span><strong id="trust-counts">0 / 0</strong></div>
+                            <div class="rounded bg-slate-900 p-1.5"><span class="text-slate-400 block">Grouped Dups</span><strong id="trust-dups">0</strong></div>
+                            <div class="rounded bg-slate-900 p-1.5"><span class="text-slate-400 block">Newest Age</span><strong id="trust-age">0 min</strong></div>
+                        </div>
+                        <p class="text-[10px] text-slate-400">10-min dedup window active • Non-GPS buses show Last-Seen Location + Confidence (OSRM Est.).</p>
+                    </div>
                 </div>
 
             </div>
@@ -738,6 +943,7 @@
         nearest: document.getElementById('drawer-pane-nearest'),
         scan: document.getElementById('drawer-pane-scan'),
         buses: document.getElementById('drawer-pane-buses'),
+        leftbehind: document.getElementById('drawer-pane-leftbehind'),
     };
 
     function openFloatingDrawer(tabKey) {
@@ -772,6 +978,10 @@
                 refreshNearestOriginLabel();
             } else if (tabKey === 'scan') {
                 drawerHeading.textContent = 'Scan Bus Board • Privacy Shield';
+            } else if (tabKey === 'leftbehind') {
+                drawerHeading.textContent = 'Flow Balance LK • Left-Behind & Queue';
+                refreshCommuterFlowBalanceCard();
+                updateStopCountdownTracker();
             } else {
                 drawerHeading.textContent = 'Active Tracked Buses';
             }
@@ -1027,6 +1237,53 @@
                     'circle-stroke-width': 1.5,
                     'circle-stroke-opacity': 0.5,
                 },
+            });
+        }
+
+        // 5. Additive Flow Balance LK Overlay Sources (non-destructive, toggled off by default)
+        if (!map.getSource('ves-fb-zones')) {
+            map.addSource('ves-fb-zones', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+            map.addLayer({
+                id: 'ves-fb-heatmap',
+                type: 'circle',
+                source: 'ves-fb-zones',
+                filter: ['==', ['get', 'layer'], 'passenger_queue_heatmap'],
+                paint: { 'circle-radius': 24, 'circle-color': '#F59E0B', 'circle-opacity': 0.35, 'circle-blur': 0.7 },
+            });
+            map.addLayer({
+                id: 'ves-fb-occupancy',
+                type: 'circle',
+                source: 'ves-fb-zones',
+                filter: ['==', ['get', 'layer'], 'bus_occupancy'],
+                paint: { 'circle-radius': 16, 'circle-color': ['coalesce', ['get', 'color'], '#10B981'], 'circle-opacity': 0.32, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5 },
+            });
+            map.addLayer({
+                id: 'ves-fb-leftbehind',
+                type: 'circle',
+                source: 'ves-fb-zones',
+                filter: ['==', ['get', 'layer'], 'left_behind_zones'],
+                paint: { 'circle-radius': 20, 'circle-color': '#E11D48', 'circle-opacity': 0.42, 'circle-stroke-color': '#881337', 'circle-stroke-width': 2 },
+            });
+            map.addLayer({
+                id: 'ves-fb-deficit',
+                type: 'circle',
+                source: 'ves-fb-zones',
+                filter: ['==', ['get', 'layer'], 'capacity_deficit_zones'],
+                paint: { 'circle-radius': 18, 'circle-color': '#DC2626', 'circle-opacity': 0.36, 'circle-stroke-color': '#FEF2F2', 'circle-stroke-width': 1.5 },
+            });
+            map.addLayer({
+                id: 'ves-fb-bunching',
+                type: 'circle',
+                source: 'ves-fb-zones',
+                filter: ['==', ['get', 'layer'], 'bus_bunching_zones'],
+                paint: { 'circle-radius': 19, 'circle-color': '#9333EA', 'circle-opacity': 0.38, 'circle-stroke-color': '#FAF5FF', 'circle-stroke-width': 2 },
+            });
+            map.addLayer({
+                id: 'ves-fb-predicted',
+                type: 'circle',
+                source: 'ves-fb-zones',
+                filter: ['==', ['get', 'layer'], 'predicted_demand_zones'],
+                paint: { 'circle-radius': 22, 'circle-color': '#0284C7', 'circle-opacity': 0.30, 'circle-stroke-color': '#38BDF8', 'circle-stroke-width': 1.5 },
             });
         }
 
@@ -1907,13 +2164,21 @@
 
     function buildBusPopup(bus) {
         const distInfo = bus.nextDistKm !== undefined ? ` • ${bus.nextDistKm.toFixed(1)} km` : '';
+        const tierLabel = bus.occupancy_tier?.label || ({
+            low: 'Space available',
+            medium: 'Nearing full capacity',
+            high: 'Standing only',
+            overcrowded: 'Full capacity reached — 100% seating benchmark',
+        }[bus.crowd_level] || 'Nearing full capacity');
+        const confPct = Math.round(Number(bus.confidence ?? 0.85) * 100);
         return `
-            <div style="min-width:195px">
+            <div style="min-width:210px">
                 <div style="margin-bottom:4px;">${sourceBadgeHtml(bus.data_source)}</div>
                 <div style="font-weight:700; font-size:13px;">Route ${bus.route_number} • ${bus.bus_code}</div>
                 <div style="font-size:12px; color:#334155;">Near <b>${bus.nearest_landmark}</b> (${bus.direction})</div>
-                <div style="font-size:11px; margin-top:4px;">Crowd: <b style="text-transform:uppercase; color:${crowdColors[bus.crowd_level]}">${bus.crowd_level}</b></div>
+                <div style="font-size:11px; margin-top:4px;">Occupancy: <b style="color:${crowdColors[bus.crowd_level]}">${tierLabel}</b></div>
                 <div style="font-size:11px; color:#0f766e; font-weight:600;">Next halt ${bus.nextStopName || 'ahead'}: ~${bus.eta_next_stop_minutes} min${distInfo}</div>
+                <div style="font-size:10px; color:#475569; margin-top:2px;">📍 Last-Seen Location + Confidence (${confPct}%) • OSRM Est.</div>
                 <div style="font-size:10px; color:#64748b;">Reported ${bus.last_reported_human}</div>
             </div>
         `;
@@ -2373,6 +2638,8 @@
                     `Boarding: ${data.origin_stop}`,
                     `Destination: ${data.destination_stop}`,
                     data.recommended_bus ? `Best Bus: ${data.recommended_bus.bus_id}` : 'No buses nearby',
+                    ...(data.occupancy_tier?.label ? [`Occupancy: ${data.occupancy_tier.label}`] : []),
+                    ...((data.capacity_verified_alternatives || []).filter(a => !a.is_primary && a.has_spare_capacity).slice(0, 1).map(a => `Verified Alt: Route ${a.route_number}`)),
                 ],
             });
         } finally {
@@ -2598,6 +2865,192 @@
             btn.disabled = false;
             btn.textContent = 'Analyze Shielded Scan';
         }
+    });
+
+    // Flow Balance LK — Left-Behind Report, Stop Queue Debt, Countdown Tracker, Overlays & Trust Card
+    let selectedLbRange = '4-10';
+    let cachedCapacityExchange = null;
+
+    document.querySelectorAll('.lb-range-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+            selectedLbRange = btn.dataset.range;
+            document.querySelectorAll('.lb-range-pill').forEach(b => {
+                const act = b.dataset.range === selectedLbRange;
+                b.className = act
+                    ? 'lb-range-pill px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900 text-white cursor-pointer'
+                    : 'lb-range-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 cursor-pointer';
+            });
+        });
+    });
+
+    document.getElementById('lb-demo-si-btn')?.addEventListener('click', () => {
+        document.getElementById('lb-route').value = '138';
+        document.getElementById('lb-stop').value = 'Pannipitiya';
+        document.getElementById('lb-direction').value = 'Colombo';
+        document.getElementById('lb-lang').value = 'si';
+        document.getElementById('lb-text').value = 'මහරගමට යන 138 බස් එකක් දැන් ගියා. ඒක පිරිලා. අපි 8 දෙනෙක් තාම මෙතන ඉන්නවා';
+    });
+
+    function renderCommuterTrustAndQueue(queueDebt, trust, freeSeats = null) {
+        if (queueDebt) {
+            document.getElementById('cqd-qt').textContent = queueDebt.Q_t ?? 0;
+            document.getElementById('cqd-qnext').textContent = queueDebt.Q_t_next ?? 0;
+            document.getElementById('cqd-severity').textContent = (queueDebt.backlog_severity || 'LIVE').toUpperCase();
+            document.getElementById('cqd-rec').textContent = queueDebt.recommended_vehicle_type || '';
+            if (freeSeats !== null) {
+                document.getElementById('cqd-free').textContent = `~${freeSeats} seats`;
+            }
+        }
+        if (trust) {
+            document.getElementById('trust-conf-badge').textContent = `${trust.confidence_tier || 'Medium'} confidence${trust.operator_crew_verified ? ' • Crew Verified' : ''}`;
+            document.getElementById('trust-counts').textContent = `${trust.total_reports ?? 0} / ${trust.independent_reports ?? 0}`;
+            document.getElementById('trust-dups').textContent = trust.grouped_duplicates ?? 0;
+            document.getElementById('trust-age').textContent = `${trust.age_newest_minutes ?? 0} min`;
+        }
+    }
+
+    async function refreshCommuterFlowBalanceCard() {
+        try {
+            const route = document.getElementById('lb-route')?.value || '138';
+            const stop = document.getElementById('lb-stop')?.value || 'Pannipitiya';
+            const [trustResp, exResp] = await Promise.all([
+                fetch(`/api/transit/trust-summary?route=${encodeURIComponent(route)}&stop=${encodeURIComponent(stop)}`),
+                fetch('/api/transit/capacity-exchange'),
+            ]);
+            const trust = await trustResp.json();
+            const ex = await exResp.json();
+            cachedCapacityExchange = ex;
+            const seg = (ex.segments || []).find(s => s.route === route && s.from_stop.toLowerCase() === stop.toLowerCase()) || ex.segments?.[0];
+            const estWait = seg?.live_left_behind ?? 8;
+            const qResp = await fetch('/api/transit/queue-debt', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+                body: JSON.stringify({ Q_t: estWait, A_t: 6, B_t: 0, route, stop }),
+            });
+            const qd = await qResp.json();
+            renderCommuterTrustAndQueue(qd, trust, seg?.next_bus_free_estimate ?? 16);
+        } catch (_) {}
+    }
+
+    async function submitLeftBehindEvent(eventType) {
+        const route = document.getElementById('lb-route').value;
+        const stop = document.getElementById('lb-stop').value.trim();
+        const direction = document.getElementById('lb-direction').value.trim();
+        const language = document.getElementById('lb-lang').value;
+        const text = document.getElementById('lb-text').value.trim();
+
+        try {
+            const resp = await fetch('/api/transit/left-behind', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+                body: JSON.stringify({
+                    text: text || null,
+                    route,
+                    stop,
+                    direction,
+                    event: eventType,
+                    left_behind_range: selectedLbRange,
+                    language,
+                    reporter_source: text ? `voice_${language}` : 'commuter_tap',
+                }),
+            });
+            const data = await resp.json();
+            const card = document.getElementById('lb-result-card');
+            card.classList.remove('hidden');
+            document.getElementById('lb-res-verif').textContent = data.verification || 'pending';
+            document.getElementById('lb-res-json').textContent = JSON.stringify({
+                route: data.route,
+                stop: data.stop,
+                direction: data.direction,
+                event: data.event,
+                left_behind_range: data.left_behind_range,
+                language: data.language,
+                verification: data.verification,
+            }, null, 2);
+            renderCommuterTrustAndQueue(data.queue_debt, data.trust_summary);
+            await refreshFlowBalanceOverlays();
+        } catch (err) {
+            console.warn('Left-behind report failed', err);
+        }
+    }
+
+    document.getElementById('lb-btn-full')?.addEventListener('click', () => submitLeftBehindEvent('BUS_FULL'));
+    document.getElementById('lb-btn-skipped')?.addEventListener('click', () => submitLeftBehindEvent('BUS_SKIPPED'));
+
+    function updateStopCountdownTracker() {
+        const routeNum = document.getElementById('lb-route')?.value || '138';
+        const boardName = document.getElementById('cd-board-stop')?.value || 'Pannipitiya';
+        const destName = document.getElementById('cd-dest-stop')?.value || 'Pettah';
+        const meta = routeMeta[routeNum];
+        const stops = meta?.stops || [];
+        let remaining = 6;
+        let estMins = 22;
+        if (stops.length > 1) {
+            const bIdx = stops.findIndex(s => s.name.toLowerCase() === boardName.toLowerCase());
+            const dIdx = stops.findIndex(s => s.name.toLowerCase() === destName.toLowerCase());
+            if (bIdx !== -1 && dIdx !== -1) {
+                remaining = Math.max(1, Math.abs(dIdx - bIdx));
+                estMins = Math.max(3, remaining * 4);
+            }
+        }
+        const arr = new Date(Date.now() + estMins * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('countdown-eta-badge').textContent = `Get off in ${remaining} stops`;
+        document.getElementById('cd-arrival-meta').textContent = `Arrive at ${arr} (${estMins} min) • ${boardName} → ${destName}`;
+        const pct = Math.min(92, Math.max(15, Math.round(100 - (remaining / Math.max(remaining + 2, stops.length || 10)) * 75)));
+        document.getElementById('cd-progress-bar').style.width = `${pct}%`;
+    }
+
+    document.getElementById('cd-board-stop')?.addEventListener('change', updateStopCountdownTracker);
+    document.getElementById('cd-dest-stop')?.addEventListener('change', updateStopCountdownTracker);
+    document.getElementById('lb-route')?.addEventListener('change', () => {
+        updateStopCountdownTracker();
+        refreshCommuterFlowBalanceCard();
+    });
+
+    // Flow Layers Map Overlay Toggle
+    document.getElementById('flow-layers-toggle-btn')?.addEventListener('click', () => {
+        document.getElementById('flow-layers-popover')?.classList.toggle('hidden');
+    });
+    document.getElementById('flow-layers-close-btn')?.addEventListener('click', () => {
+        document.getElementById('flow-layers-popover')?.classList.add('hidden');
+    });
+
+    async function refreshFlowBalanceOverlays() {
+        if (!styleReady || !map.getSource('ves-fb-zones')) return;
+        const enabledLayers = new Set(
+            Array.from(document.querySelectorAll('.fb-overlay-toggle:checked')).map(el => el.value)
+        );
+        if (enabledLayers.size === 0) {
+            map.getSource('ves-fb-zones').setData({ type: 'FeatureCollection', features: [] });
+            return;
+        }
+        try {
+            const resp = await fetch('/api/transit/capacity-exchange');
+            const ex = await resp.json();
+            cachedCapacityExchange = ex;
+            const layers = ex.overlay_layers || {};
+            const features = [];
+            enabledLayers.forEach(layerKey => {
+                (layers[layerKey] || []).forEach(pt => {
+                    if (pt.lat !== undefined && pt.lng !== undefined) {
+                        features.push({
+                            type: 'Feature',
+                            properties: {
+                                layer: layerKey,
+                                color: pt.tier?.color || '#0284C7',
+                                label: pt.label || pt.segment || pt.note || layerKey,
+                            },
+                            geometry: { type: 'Point', coordinates: toLngLat([pt.lat, pt.lng]) },
+                        });
+                    }
+                });
+            });
+            map.getSource('ves-fb-zones').setData({ type: 'FeatureCollection', features });
+        } catch (_) {}
+    }
+
+    document.querySelectorAll('.fb-overlay-toggle').forEach(cb => {
+        cb.addEventListener('change', refreshFlowBalanceOverlays);
     });
 
     // Boot routes sequentially (all-geometries -> telemetry +500ms -> nearby-halts +1000ms) to avoid flooding PHP dev server

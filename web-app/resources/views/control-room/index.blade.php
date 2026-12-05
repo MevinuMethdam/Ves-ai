@@ -123,6 +123,15 @@
                 <h2 class="font-display font-bold text-sm">Island-Wide Fleet Overview Map</h2>
                 <span class="text-[11px] text-slate-400">All 9 Provinces • 8 Intercity &amp; Metro Corridors</span>
             </div>
+            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 text-[11px]">
+                <span class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Flow Overlays:</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-amber-800"><input type="checkbox" class="cr-flow-overlay accent-amber-600" value="passenger_queue_heatmap" checked>Queue Heatmap</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-emerald-800"><input type="checkbox" class="cr-flow-overlay accent-emerald-600" value="bus_occupancy">Bus Occupancy</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-rose-800"><input type="checkbox" class="cr-flow-overlay accent-rose-600" value="left_behind_zones" checked>Left-Behind Zones</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-red-800"><input type="checkbox" class="cr-flow-overlay accent-red-600" value="capacity_deficit_zones">Capacity Deficit</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-purple-800"><input type="checkbox" class="cr-flow-overlay accent-purple-600" value="bus_bunching_zones" checked>Bus Bunching Zones</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-sky-800"><input type="checkbox" class="cr-flow-overlay accent-sky-600" value="predicted_demand_zones">Predicted Demand</label>
+            </div>
             <div id="control-map" class="w-full h-[380px]"></div>
         </div>
 
@@ -177,6 +186,305 @@
             </table>
         </div>
     </div>
+
+    <!-- ====================================================================== -->
+    <!-- VES AI – FLOW BALANCE LK: DEMAND, QUEUE DEBT, CAPACITY & DISPATCH HUB -->
+    <!-- ====================================================================== -->
+    <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white rounded-2xl p-5 border border-slate-800 shadow-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-400/30">VES AI – FLOW BALANCE LK</span>
+                <span class="text-xs text-slate-300">Combined Public + Private Bus Capacity Balancing</span>
+            </div>
+            <h2 class="font-display font-bold text-lg sm:text-xl mt-1">National Passenger Demand &amp; Bus Capacity Balancing Network</h2>
+            <p class="text-xs text-slate-400">CBSL PULSE 2025 Fleet Context: integrating both SLTB &amp; Private operators into unified human-in-the-loop headway optimization.</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 shrink-0 text-center">
+            <div class="rounded-xl bg-slate-800/80 border border-slate-700 px-3 py-2">
+                <span class="text-[10px] text-slate-400 block">SLTB Daily Fleet</span>
+                <strong class="font-display text-lg text-amber-300">{{ number_format($flowBalance['fleet_context']['sltb_daily_fleet']) }}</strong>
+            </div>
+            <div class="rounded-xl bg-slate-800/80 border border-slate-700 px-3 py-2">
+                <span class="text-[10px] text-slate-400 block">Private Daily Fleet</span>
+                <strong class="font-display text-lg text-sky-300">{{ number_format($flowBalance['fleet_context']['private_daily_fleet']) }}</strong>
+            </div>
+            <div class="rounded-xl bg-indigo-900/60 border border-indigo-700 px-3 py-2">
+                <span class="text-[10px] text-indigo-200 block">Combined Total</span>
+                <strong class="font-display text-lg text-white">{{ number_format($flowBalance['fleet_context']['total_daily_fleet']) }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Queue Debt Simulator + Segment Pressure Matrix -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Interactive Queue Debt Simulator (Formula: Q_{t+1} = max(0, Q_t + A_t - B_t)) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <h3 class="font-display font-bold text-base text-slate-900">Queue Debt Simulator</h3>
+                    <p class="text-[11px] text-amber-700 font-semibold">Illustrative simulation alongside live stop backlog metrics</p>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-emerald-300 font-mono text-[10px] font-bold">Q_{t+1} = max(0, Q_t + A_t - B_t)</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-xs">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1">
+                    <label for="qd-qt" class="block text-[10px] font-bold text-slate-600">Initial queue (Q_t)</label>
+                    <input id="qd-qt" type="number" min="0" max="500" value="{{ $flowBalance['queue_debt_default']['Q_t'] }}"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-base font-extrabold text-slate-900">
+                    <input id="qd-qt-range" type="range" min="0" max="100" value="{{ $flowBalance['queue_debt_default']['Q_t'] }}" class="w-full accent-slate-900">
+                </div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1">
+                    <label for="qd-at" class="block text-[10px] font-bold text-slate-600">New arrivals (A_t)</label>
+                    <input id="qd-at" type="number" min="0" max="500" value="{{ $flowBalance['queue_debt_default']['A_t'] }}"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-base font-extrabold text-slate-900">
+                    <input id="qd-at-range" type="range" min="0" max="100" value="{{ $flowBalance['queue_debt_default']['A_t'] }}" class="w-full accent-blue-600">
+                </div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1">
+                    <label for="qd-bt" class="block text-[10px] font-bold text-slate-600">Boarded (B_t)</label>
+                    <input id="qd-bt" type="number" min="0" max="500" value="{{ $flowBalance['queue_debt_default']['B_t'] }}"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-base font-extrabold text-slate-900">
+                    <input id="qd-bt-range" type="range" min="0" max="100" value="{{ $flowBalance['queue_debt_default']['B_t'] }}" class="w-full accent-emerald-600">
+                </div>
+            </div>
+
+            <div class="rounded-xl bg-slate-900 text-white p-3.5 flex items-center justify-between gap-3">
+                <div>
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Remaining queue (Q_{t+1})</span>
+                    <span id="qd-result-next" class="font-display font-bold text-3xl text-rose-400">{{ $flowBalance['queue_debt_default']['Q_t_next'] }}</span>
+                    <span class="text-xs text-slate-300 ml-1">unserved passengers</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-[10px] text-slate-400 block">Min Next-Bus Cap Needed</span>
+                    <strong id="qd-result-cap" class="text-sm text-emerald-300">{{ $flowBalance['queue_debt_default']['min_required_next_bus_capacity'] }} pax</strong>
+                    <p id="qd-result-vehicle" class="text-[10px] text-slate-300 mt-0.5">{{ $flowBalance['queue_debt_default']['recommended_vehicle_type'] }}</p>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="text-xs font-bold text-slate-700 mb-1.5">Live Left-Behind Stop Backlog (unserved_passenger_demands)</h4>
+                <div id="cr-leftbehind-feed" class="space-y-1.5 max-h-40 overflow-y-auto text-xs">
+                    @forelse($flowBalance['recent_left_behind'] as $lb)
+                        <div class="p-2 rounded-lg border border-rose-200 bg-rose-50/60 flex items-center justify-between gap-2">
+                            <span><strong>Route {{ $lb['route'] }}</strong> • {{ $lb['stop'] }} ({{ $lb['direction'] }}) • {{ $lb['event'] }}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">{{ $lb['left_behind_range'] }}</span>
+                        </div>
+                    @empty
+                        <p class="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2 border border-slate-200">No live left-behind events yet — commuters can report from /commuter.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
+        <!-- Bus Capacity Exchange & Segment Pressure Matrix -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-base text-slate-900">Bus Capacity Exchange &amp; Segment Pressure Matrix</h3>
+                    <p class="text-xs text-slate-500">Comparing segment-level passenger demand vs available bus capacity across active Sri Lankan corridors.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-[10px] font-bold">GIS + Demand Sync</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px]">
+                        <tr>
+                            <th class="px-3 py-2.5">Bus Segment</th>
+                            <th class="px-3 py-2.5">Route / Sector</th>
+                            <th class="px-3 py-2.5">Estimated Demand</th>
+                            <th class="px-3 py-2.5">Available Capacity</th>
+                            <th class="px-3 py-2.5">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cr-capacity-exchange-body" class="divide-y divide-slate-100">
+                        @foreach($flowBalance['capacity_exchange']['segments'] as $seg)
+                            <tr>
+                                <td class="px-3 py-2.5 font-bold text-slate-900">{{ $seg['segment'] }}</td>
+                                <td class="px-3 py-2.5 text-slate-600">Rt {{ $seg['route'] }} • {{ $seg['sector_mix'] }}</td>
+                                <td class="px-3 py-2.5 font-semibold text-slate-900">{{ $seg['estimated_demand'] }} @if($seg['live_left_behind'] > 0)<span class="text-[10px] text-rose-600">(+{{ $seg['live_left_behind'] }} left)</span>@endif</td>
+                                <td class="px-3 py-2.5 font-semibold text-slate-800">{{ $seg['available_capacity'] }}</td>
+                                <td class="px-3 py-2.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $seg['status'] === 'Balanced' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800' }}">{{ $seg['status'] }}</span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Human-in-the-Loop Dispatch Optimizer + Before vs Simulated After Comparison -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h3 class="font-display font-bold text-base text-slate-900">AI Dispatch Recommendations &amp; Bus Bunching</h3>
+                    <p class="text-xs text-slate-500">Human-in-the-loop officer confirmation required — AI never auto-dispatches vehicles.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Officer Approval Required</span>
+            </div>
+
+            <div id="cr-dispatch-recs-list" class="space-y-2.5">
+                @foreach($flowBalance['dispatch']['recommendations'] as $rec)
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-xs text-slate-900">{{ $rec['headline'] }}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {{ $rec['priority'] === 'critical' ? 'bg-red-600 text-white' : 'bg-amber-500 text-white' }}">{{ $rec['issue_type'] }}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600">{{ $rec['detail'] }}</p>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span class="text-[11px] font-semibold text-indigo-900">🚌 {{ $rec['recommended_action'] }}</span>
+                            <button type="button"
+                                class="cr-approve-dispatch-btn px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-sm transition cursor-pointer"
+                                data-id="{{ $rec['id'] }}"
+                                data-route="{{ $rec['route_number'] }}"
+                                data-corridor="{{ $rec['corridor'] }}"
+                                data-sector="{{ $rec['sector'] }}"
+                                data-action="{{ $rec['recommended_action'] }}">
+                                ✓ Approve &amp; Log Dispatch
+                            </button>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            <div id="cr-dispatch-approved-log" class="text-[11px] text-emerald-800 space-y-1"></div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="font-display font-bold text-base text-slate-900">Before vs. Simulated After Impact</h3>
+                    <p class="text-xs text-slate-500">Same-fleet capacity rebalancing across all 6 Flow Balance evaluation KPIs.</p>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs">
+                    <select id="sim-reserve-buses" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold">
+                        <option value="1">1 Reserve Bus</option>
+                        <option value="2">2 Reserve Buses</option>
+                    </select>
+                    <select id="sim-headway-hold" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold">
+                        <option value="5">+5m Headway Sync</option>
+                        <option value="8">+8m Headway Sync</option>
+                    </select>
+                    <button type="button" id="cr-run-sim-btn" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer">Simulate</button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px]">
+                        <tr>
+                            <th class="px-3 py-2">Evaluation Metric (KPI)</th>
+                            <th class="px-3 py-2">Before</th>
+                            <th class="px-3 py-2">Simulated After</th>
+                            <th class="px-3 py-2">Impact</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cr-sim-kpi-body" class="divide-y divide-slate-100">
+                        @foreach($flowBalance['dispatch']['default_simulation']['kpis'] as $kpi)
+                            <tr>
+                                <td class="px-3 py-2 font-semibold text-slate-800">{{ $kpi['label'] }}</td>
+                                <td class="px-3 py-2 text-rose-700 font-bold">{{ $kpi['before'] }}</td>
+                                <td class="px-3 py-2 text-emerald-700 font-bold">{{ $kpi['simulated'] }}</td>
+                                <td class="px-3 py-2 text-[11px] font-semibold text-indigo-700">{{ $kpi['delta'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-[10px] text-slate-400 italic">{{ $flowBalance['dispatch']['default_simulation']['disclaimer'] }}</p>
+        </div>
+    </div>
+
+    <!-- Predictive Crowd Intelligence (Hourly Bar Chart) + Live Crowd Trust Card -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="font-display font-bold text-base text-slate-900">Predictive Crowd Intelligence &amp; Hourly Demand Forecast</h3>
+                    <p class="text-xs text-slate-500">Morning peak (7:00–8:30 AM), school dismissal (1:30–2:30 PM), evening peak (4:30–6:30 PM) + rain/event multipliers.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                    <select id="pred-route" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold">
+                        <option value="138">Route 138</option>
+                        <option value="01">Route 01</option>
+                        <option value="122">Route 122</option>
+                        <option value="02">Route 02</option>
+                    </select>
+                    <select id="pred-weather" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold">
+                        <option value="clear">☀️ Clear Weather</option>
+                        <option value="rain">🌧️ Rain Surge (1.28x)</option>
+                    </select>
+                    <select id="pred-event" class="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold">
+                        <option value="none">Normal Day</option>
+                        <option value="cricket_match">🏟️ Event / Exam (1.25x)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="cr-hourly-chart" class="h-44 flex items-end gap-1.5 pt-4 pb-1 px-2 rounded-xl bg-slate-50 border border-slate-200">
+                @foreach($flowBalance['crowd_predictions']['hourly_curve'] as $pt)
+                    @php
+                        $barColor = $pt['risk'] === 'critical' ? 'bg-red-600' : ($pt['risk'] === 'high' ? 'bg-orange-500' : ($pt['risk'] === 'moderate' ? 'bg-amber-400' : 'bg-emerald-500'));
+                        $heightPct = min(100, max(6, round(($pt['demand_index'] / 135) * 100)));
+                    @endphp
+                    <div class="flex-1 flex flex-col items-center justify-end h-full gap-1 group" title="{{ $pt['hour'] }} • {{ $pt['phase'] }} (Index {{ $pt['demand_index'] }})">
+                        <span class="text-[9px] font-bold text-slate-600 hidden sm:inline">{{ $pt['demand_index'] }}</span>
+                        <div class="w-full rounded-t {{ $barColor }} transition-all duration-300" style="height: {{ $heightPct }}%"></div>
+                        <span class="text-[8px] font-semibold text-slate-500 rotate-0">{{ substr($pt['hour'], 0, 2) }}</span>
+                    </div>
+                @endforeach
+            </div>
+
+            <div id="cr-pred-alerts" class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                @foreach($flowBalance['crowd_predictions']['proactive_alerts'] as $al)
+                    <div class="p-2.5 rounded-xl border {{ $al['severity'] === 'critical' ? 'border-red-200 bg-red-50/70' : 'border-orange-200 bg-orange-50/70' }} text-xs">
+                        <p class="font-bold text-slate-900 leading-snug">{{ $al['title'] }}</p>
+                        <p class="text-[10px] text-slate-600 mt-1">{{ $al['window'] }} • {{ $al['driver'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        <!-- Responsible AI Trust & 10-Min Deduplication Card -->
+        <div class="lg:col-span-4 bg-slate-950 text-white rounded-2xl border border-slate-800 shadow-sm p-5 space-y-3 flex flex-col justify-between">
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-display font-bold text-base">Live Crowd Intelligence Trust</h3>
+                    <span id="cr-trust-tier" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[10px] font-bold">{{ $flowBalance['trust_summary']['confidence_tier'] }} confidence</span>
+                </div>
+                <p class="text-xs text-slate-400">10-minute deduplication window groups concurrent passenger sightings so 100 duplicate reports never trigger 100 false dispatches.</p>
+
+                <div class="grid grid-cols-2 gap-2.5 text-xs pt-1">
+                    <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+                        <span class="text-[10px] text-slate-400 block">Total Reports</span>
+                        <strong id="cr-trust-total" class="text-xl text-white">{{ $flowBalance['trust_summary']['total_reports'] }}</strong>
+                    </div>
+                    <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+                        <span class="text-[10px] text-slate-400 block">Independent Reports</span>
+                        <strong id="cr-trust-indep" class="text-xl text-emerald-400">{{ $flowBalance['trust_summary']['independent_reports'] }}</strong>
+                    </div>
+                    <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+                        <span class="text-[10px] text-slate-400 block">Grouped Duplicates</span>
+                        <strong id="cr-trust-dups" class="text-xl text-amber-300">{{ $flowBalance['trust_summary']['grouped_duplicates'] }}</strong>
+                    </div>
+                    <div class="rounded-xl bg-slate-900 border border-slate-800 p-3">
+                        <span class="text-[10px] text-slate-400 block">Newest Report Age</span>
+                        <strong id="cr-trust-age" class="text-xl text-sky-300">{{ $flowBalance['trust_summary']['age_newest_minutes'] }} min</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 text-[11px] space-y-1">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-400">Operator / Crew Verified:</span>
+                    <span id="cr-trust-crew" class="font-bold text-slate-200">{{ $flowBalance['trust_summary']['operator_crew_verified'] ? '🟢 Verified' : '⏳ Pending Crew Sync' }}</span>
+                </div>
+                <p class="text-[10px] text-slate-400">Non-GPS buses are labeled <strong class="text-slate-200">Last-Seen Location + Confidence</strong> (estimated via OSRM road geometry).</p>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
 
@@ -198,6 +506,8 @@
     }).addTo(map);
 
     const busLayer = L.layerGroup().addTo(map);
+    const flowLayer = L.layerGroup().addTo(map);
+    let currentFlowBalance = @json($flowBalance);
 
     async function loadRoute(routeNumber) {
         try {
@@ -292,12 +602,217 @@
         await refreshSummary();
     });
 
-    document.getElementById('cr-refresh-btn').addEventListener('click', refreshSummary);
+    document.getElementById('cr-refresh-btn').addEventListener('click', () => {
+        refreshSummary();
+        refreshFlowBalance();
+    });
+
+    // Flow Balance LK Controllers (Overlays, Queue Debt Simulator, Dispatch Optimizer & Crowd Predictions)
+    function renderCrOverlays() {
+        flowLayer.clearLayers();
+        const layers = currentFlowBalance?.capacity_exchange?.overlay_layers || {};
+        const enabled = Array.from(document.querySelectorAll('.cr-flow-overlay:checked')).map(el => el.value);
+        const palette = {
+            passenger_queue_heatmap: '#F59E0B',
+            bus_occupancy: '#10B981',
+            left_behind_zones: '#E11D48',
+            capacity_deficit_zones: '#DC2626',
+            bus_bunching_zones: '#9333EA',
+            predicted_demand_zones: '#0284C7',
+        };
+        enabled.forEach(key => {
+            (layers[key] || []).forEach(pt => {
+                if (pt.lat === undefined || pt.lng === undefined) return;
+                const col = pt.tier?.color || palette[key] || '#0284C7';
+                L.circleMarker([pt.lat, pt.lng], {
+                    radius: 15,
+                    color: col,
+                    weight: 2,
+                    fillColor: col,
+                    fillOpacity: 0.28,
+                }).bindPopup(`<b>${key.replaceAll('_', ' ').toUpperCase()}</b><br>${pt.label || pt.segment || pt.note || ''}`).addTo(flowLayer);
+            });
+        });
+    }
+
+    document.querySelectorAll('.cr-flow-overlay').forEach(cb => cb.addEventListener('change', renderCrOverlays));
+
+    let qdTimer = null;
+    async function syncQueueDebt(source = 'number') {
+        const qtEl = document.getElementById('qd-qt');
+        const atEl = document.getElementById('qd-at');
+        const btEl = document.getElementById('qd-bt');
+        const qtR = document.getElementById('qd-qt-range');
+        const atR = document.getElementById('qd-at-range');
+        const btR = document.getElementById('qd-bt-range');
+
+        if (source === 'range') {
+            qtEl.value = qtR.value;
+            atEl.value = atR.value;
+            btEl.value = btR.value;
+        } else {
+            qtR.value = Math.min(100, Number(qtEl.value || 0));
+            atR.value = Math.min(100, Number(atEl.value || 0));
+            btR.value = Math.min(100, Number(btEl.value || 0));
+        }
+
+        const q0 = Math.max(0, Number(qtEl.value || 0));
+        const a0 = Math.max(0, Number(atEl.value || 0));
+        const b0 = Math.max(0, Number(btEl.value || 0));
+        document.getElementById('qd-result-next').textContent = Math.max(0, q0 + a0 - b0);
+
+        clearTimeout(qdTimer);
+        qdTimer = setTimeout(async () => {
+            try {
+                const resp = await fetch('/api/transit/queue-debt', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: JSON.stringify({ Q_t: q0, A_t: a0, B_t: b0, route: '138', stop: 'Pannipitiya' }),
+                });
+                const d = await resp.json();
+                document.getElementById('qd-result-next').textContent = d.Q_t_next;
+                document.getElementById('qd-result-cap').textContent = `${d.min_required_next_bus_capacity} pax`;
+                document.getElementById('qd-result-vehicle').textContent = d.recommended_vehicle_type;
+            } catch (_) {}
+        }, 120);
+    }
+
+    ['qd-qt', 'qd-at', 'qd-bt'].forEach(id => document.getElementById(id)?.addEventListener('input', () => syncQueueDebt('number')));
+    ['qd-qt-range', 'qd-at-range', 'qd-bt-range'].forEach(id => document.getElementById(id)?.addEventListener('input', () => syncQueueDebt('range')));
+
+    function renderSimKpis(sim) {
+        const tbody = document.getElementById('cr-sim-kpi-body');
+        if (!tbody || !sim?.kpis) return;
+        tbody.innerHTML = sim.kpis.map(k => `
+            <tr>
+                <td class="px-3 py-2 font-semibold text-slate-800">${k.label}</td>
+                <td class="px-3 py-2 text-rose-700 font-bold">${k.before}</td>
+                <td class="px-3 py-2 text-emerald-700 font-bold">${k.simulated}</td>
+                <td class="px-3 py-2 text-[11px] font-semibold text-indigo-700">${k.delta}</td>
+            </tr>
+        `).join('');
+    }
+
+    document.getElementById('cr-run-sim-btn')?.addEventListener('click', async () => {
+        const reserveBuses = Number(document.getElementById('sim-reserve-buses').value || 1);
+        const headwayHold = Number(document.getElementById('sim-headway-hold').value || 5);
+        const resp = await fetch('/api/control-room/dispatch-simulate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+            body: JSON.stringify({ route_number: '138', reserve_buses: reserveBuses, headway_hold_minutes: headwayHold }),
+        });
+        renderSimKpis(await resp.json());
+    });
+
+    function bindDispatchApproveButtons() {
+        document.querySelectorAll('.cr-approve-dispatch-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                btn.disabled = true;
+                btn.textContent = 'Logging Officer Approval...';
+                try {
+                    const resp = await fetch('/api/control-room/dispatch-approve', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+                        body: JSON.stringify({
+                            recommendation_id: btn.dataset.id,
+                            route_number: btn.dataset.route,
+                            corridor: btn.dataset.corridor,
+                            sector: btn.dataset.sector,
+                            recommended_action: btn.dataset.action,
+                        }),
+                    });
+                    const data = await resp.json();
+                    btn.textContent = '✓ Officer Approved';
+                    btn.className = 'px-3 py-1 rounded-lg bg-slate-800 text-emerald-300 font-bold text-[11px]';
+                    const logEl = document.getElementById('cr-dispatch-approved-log');
+                    if (logEl && data.decision) {
+                        logEl.innerHTML = `<div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200">✓ Logged ${data.decision.recommendation_id} (Route ${data.decision.route_number}) by ${data.decision.approved_by}</div>` + logEl.innerHTML;
+                    }
+                } catch (_) {
+                    btn.disabled = false;
+                    btn.textContent = '✓ Approve & Log Dispatch';
+                }
+            });
+        });
+    }
+
+    async function refreshCrowdPredictions() {
+        const route = document.getElementById('pred-route')?.value || '138';
+        const weather = document.getElementById('pred-weather')?.value || 'clear';
+        const specialEvent = document.getElementById('pred-event')?.value || 'none';
+        try {
+            const resp = await fetch(`/api/transit/crowd-predictions?route_number=${encodeURIComponent(route)}&weather=${encodeURIComponent(weather)}&special_event=${encodeURIComponent(specialEvent)}`);
+            const pred = await resp.json();
+            const chartEl = document.getElementById('cr-hourly-chart');
+            if (chartEl && pred.hourly_curve) {
+                chartEl.innerHTML = pred.hourly_curve.map(pt => {
+                    const barColor = pt.risk === 'critical' ? 'bg-red-600' : (pt.risk === 'high' ? 'bg-orange-500' : (pt.risk === 'moderate' ? 'bg-amber-400' : 'bg-emerald-500'));
+                    const hPct = Math.min(100, Math.max(6, Math.round((pt.demand_index / 135) * 100)));
+                    return `<div class="flex-1 flex flex-col items-center justify-end h-full gap-1" title="${pt.hour} • ${pt.phase} (Index ${pt.demand_index})"><span class="text-[9px] font-bold text-slate-600 hidden sm:inline">${pt.demand_index}</span><div class="w-full rounded-t ${barColor} transition-all duration-300" style="height:${hPct}%"></div><span class="text-[8px] font-semibold text-slate-500">${pt.hour.slice(0, 2)}</span></div>`;
+                }).join('');
+            }
+            const alertsEl = document.getElementById('cr-pred-alerts');
+            if (alertsEl && pred.proactive_alerts) {
+                alertsEl.innerHTML = pred.proactive_alerts.slice(0, 3).map(al => `
+                    <div class="p-2.5 rounded-xl border ${al.severity === 'critical' ? 'border-red-200 bg-red-50/70' : 'border-orange-200 bg-orange-50/70'} text-xs">
+                        <p class="font-bold text-slate-900 leading-snug">${al.title}</p>
+                        <p class="text-[10px] text-slate-600 mt-1">${al.window} • ${al.driver}</p>
+                    </div>
+                `).join('');
+            }
+        } catch (_) {}
+    }
+
+    ['pred-route', 'pred-weather', 'pred-event'].forEach(id => document.getElementById(id)?.addEventListener('change', refreshCrowdPredictions));
+
+    async function refreshFlowBalance() {
+        try {
+            const resp = await fetch('/api/control-room/flow-balance');
+            currentFlowBalance = await resp.json();
+            renderCrOverlays();
+
+            const exBody = document.getElementById('cr-capacity-exchange-body');
+            if (exBody && currentFlowBalance.capacity_exchange?.segments) {
+                exBody.innerHTML = currentFlowBalance.capacity_exchange.segments.map(seg => `
+                    <tr>
+                        <td class="px-3 py-2.5 font-bold text-slate-900">${seg.segment}</td>
+                        <td class="px-3 py-2.5 text-slate-600">Rt ${seg.route} • ${seg.sector_mix}</td>
+                        <td class="px-3 py-2.5 font-semibold text-slate-900">${seg.estimated_demand}${seg.live_left_behind > 0 ? ` <span class="text-[10px] text-rose-600">(+${seg.live_left_behind} left)</span>` : ''}</td>
+                        <td class="px-3 py-2.5 font-semibold text-slate-800">${seg.available_capacity}</td>
+                        <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${seg.status === 'Balanced' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${seg.status}</span></td>
+                    </tr>
+                `).join('');
+            }
+
+            const lbFeed = document.getElementById('cr-leftbehind-feed');
+            if (lbFeed && currentFlowBalance.recent_left_behind) {
+                lbFeed.innerHTML = currentFlowBalance.recent_left_behind.length
+                    ? currentFlowBalance.recent_left_behind.map(lb => `<div class="p-2 rounded-lg border border-rose-200 bg-rose-50/60 flex items-center justify-between gap-2"><span><strong>Route ${lb.route}</strong> • ${lb.stop} (${lb.direction}) • ${lb.event}</span><span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">${lb.left_behind_range}</span></div>`).join('')
+                    : '<p class="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2 border border-slate-200">No live left-behind events yet — commuters can report from /commuter.</p>';
+            }
+
+            const t = currentFlowBalance.trust_summary;
+            if (t) {
+                document.getElementById('cr-trust-tier').textContent = `${t.confidence_tier} confidence`;
+                document.getElementById('cr-trust-total').textContent = t.total_reports;
+                document.getElementById('cr-trust-indep').textContent = t.independent_reports;
+                document.getElementById('cr-trust-dups').textContent = t.grouped_duplicates;
+                document.getElementById('cr-trust-age').textContent = `${t.age_newest_minutes} min`;
+                document.getElementById('cr-trust-crew').textContent = t.operator_crew_verified ? '🟢 Verified' : '⏳ Pending Crew Sync';
+            }
+        } catch (_) {}
+    }
+
     @foreach($summary['route_summaries'] as $r)
         loadRoute('{{ $r['route_number'] }}');
     @endforeach
     renderControlRoom(@json($summary));
-    setInterval(refreshSummary, 10000);
+    renderCrOverlays();
+    bindDispatchApproveButtons();
+    setInterval(() => {
+        refreshSummary();
+        refreshFlowBalance();
+    }, 10000);
 })();
 </script>
 @endpush

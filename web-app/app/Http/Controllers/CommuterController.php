@@ -6,6 +6,7 @@ use App\Models\ActiveBus;
 use App\Models\BusRoute;
 use App\Models\BusStop;
 use App\Models\CommuterReport;
+use App\Services\FlowBalanceService;
 use App\Services\VesAiAgentClient;
 use Database\Seeders\SriLankaTransitSeeder;
 use Illuminate\Http\JsonResponse;
@@ -14,8 +15,10 @@ use Illuminate\View\View;
 
 class CommuterController extends Controller
 {
-    public function __construct(private readonly VesAiAgentClient $agents)
-    {
+    public function __construct(
+        private readonly VesAiAgentClient $agents,
+        private readonly FlowBalanceService $flowBalance,
+    ) {
     }
 
     public function index(): View
@@ -50,7 +53,9 @@ class CommuterController extends Controller
                 'direction' => $bus->direction,
                 'nearest_landmark' => $bus->nearest_landmark,
                 'crowd_level' => $bus->crowd_level,
+                'occupancy_tier' => $this->flowBalance->getOccupancyTier($bus->crowd_level),
                 'data_source' => $bus->data_source ?? 'BASELINE_SCHEDULE',
+                'telemetry_honesty_label' => 'Last-Seen Location + Confidence (Estimated via OSRM road geometry)',
                 'predicted_lat' => $bus->predicted_lat,
                 'predicted_lng' => $bus->predicted_lng,
                 'confidence' => $bus->confidence,
@@ -364,5 +369,74 @@ class CommuterController extends Controller
         );
 
         return response()->json($advice);
+    }
+
+    public function submitLeftBehind(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'text' => ['nullable', 'string', 'max:1000'],
+            'route' => ['nullable', 'string', 'max:20'],
+            'stop' => ['nullable', 'string', 'max:120'],
+            'direction' => ['nullable', 'string', 'max:120'],
+            'event' => ['nullable', 'string', 'in:BUS_FULL,BUS_SKIPPED'],
+            'left_behind_range' => ['nullable', 'string', 'in:1-3,4-10,10+'],
+            'language' => ['nullable', 'string', 'in:si,ta,en'],
+            'reporter_source' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        if (empty($validated['text']) && empty($validated['event']) && empty($validated['stop'])) {
+            return response()->json([
+                'message' => 'Please enter a voice/text report or select stop & event type.',
+            ], 422);
+        }
+
+        return response()->json($this->flowBalance->submitLeftBehind($validated));
+    }
+
+    public function listLeftBehind(Request $request): JsonResponse
+    {
+        return response()->json([
+            'status' => 'ok',
+            'reports' => $this->flowBalance->listRecentLeftBehind((int) $request->query('limit', 30)),
+        ]);
+    }
+
+    public function queueDebt(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'Q_t' => ['required', 'integer', 'min:0', 'max:2000'],
+            'A_t' => ['required', 'integer', 'min:0', 'max:2000'],
+            'B_t' => ['required', 'integer', 'min:0', 'max:2000'],
+            'headway_minutes' => ['nullable', 'integer', 'min:1', 'max:120'],
+            'seated_capacity' => ['nullable', 'integer', 'min:10', 'max:120'],
+            'standing_capacity' => ['nullable', 'integer', 'min:0', 'max:80'],
+            'route' => ['nullable', 'string', 'max:20'],
+            'stop' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        return response()->json($this->flowBalance->computeQueueDebt($validated));
+    }
+
+    public function capacityExchange(): JsonResponse
+    {
+        return response()->json($this->flowBalance->getCapacityExchange());
+    }
+
+    public function crowdPredictions(Request $request): JsonResponse
+    {
+        return response()->json($this->flowBalance->getCrowdPredictions(
+            (string) $request->query('route_number', '138'),
+            (string) $request->query('weather', 'clear'),
+            (string) $request->query('special_event', 'none'),
+            (string) $request->query('day_of_week', 'Monday'),
+        ));
+    }
+
+    public function trustSummary(Request $request): JsonResponse
+    {
+        return response()->json($this->flowBalance->getTrustSummary(
+            $request->query('route'),
+            $request->query('stop'),
+        ));
     }
 }

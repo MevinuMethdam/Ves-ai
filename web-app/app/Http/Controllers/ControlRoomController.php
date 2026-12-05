@@ -5,26 +5,92 @@ namespace App\Http\Controllers;
 use App\Models\ActiveBus;
 use App\Models\BusRoute;
 use App\Models\CommuterReport;
+use App\Services\FlowBalanceService;
 use App\Services\VesAiAgentClient;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ControlRoomController extends Controller
 {
-    public function __construct(private readonly VesAiAgentClient $agents)
-    {
+    public function __construct(
+        private readonly VesAiAgentClient $agents,
+        private readonly FlowBalanceService $flowBalance,
+    ) {
     }
 
     public function index(): View
     {
         return view('control-room.index', [
             'summary' => $this->buildSummary(),
+            'flowBalance' => $this->buildFlowBalanceSnapshot(),
         ]);
     }
 
     public function dashboardData(): JsonResponse
     {
         return response()->json($this->buildSummary());
+    }
+
+    public function flowBalanceData(Request $request): JsonResponse
+    {
+        return response()->json($this->buildFlowBalanceSnapshot(
+            (string) $request->query('route_number', '138'),
+            (string) $request->query('weather', 'clear'),
+            (string) $request->query('special_event', 'none'),
+        ));
+    }
+
+    public function dispatchRecommendations(): JsonResponse
+    {
+        return response()->json($this->flowBalance->getDispatchRecommendations());
+    }
+
+    public function dispatchSimulate(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'route_number' => ['nullable', 'string', 'max:20'],
+            'reserve_buses' => ['nullable', 'integer', 'min:1', 'max:4'],
+            'headway_hold_minutes' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'base_left_behind' => ['nullable', 'integer', 'min:0', 'max:500'],
+            'base_wait_minutes' => ['nullable', 'integer', 'min:1', 'max:120'],
+        ]);
+
+        return response()->json($this->flowBalance->simulateDispatch($validated));
+    }
+
+    public function dispatchApprove(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'recommendation_id' => ['nullable', 'string', 'max:64'],
+            'route_number' => ['required', 'string', 'max:20'],
+            'corridor' => ['nullable', 'string', 'max:160'],
+            'sector' => ['nullable', 'string', 'max:64'],
+            'recommended_action' => ['required', 'string', 'max:255'],
+            'reserve_buses' => ['nullable', 'integer', 'min:1', 'max:4'],
+            'headway_hold_minutes' => ['nullable', 'integer', 'min:0', 'max:20'],
+        ]);
+
+        $decision = $this->flowBalance->approveDispatch($validated);
+
+        return response()->json([
+            'status' => 'approved',
+            'decision' => $decision,
+            'recommendations' => $this->flowBalance->getDispatchRecommendations(),
+        ]);
+    }
+
+    private function buildFlowBalanceSnapshot(string $routeNumber = '138', string $weather = 'clear', string $specialEvent = 'none'): array
+    {
+        return [
+            'fleet_context' => FlowBalanceService::CBSL_PULSE_2025_FLEET_CONTEXT,
+            'queue_debt_default' => $this->flowBalance->computeQueueDebt(['Q_t' => 20, 'A_t' => 15, 'B_t' => 8, 'route' => $routeNumber, 'stop' => 'Pannipitiya']),
+            'capacity_exchange' => $this->flowBalance->getCapacityExchange(),
+            'dispatch' => $this->flowBalance->getDispatchRecommendations(),
+            'crowd_predictions' => $this->flowBalance->getCrowdPredictions($routeNumber, $weather, $specialEvent),
+            'recent_left_behind' => $this->flowBalance->listRecentLeftBehind(15),
+            'trust_summary' => $this->flowBalance->getTrustSummary($routeNumber),
+        ];
     }
 
     private function buildSummary(): array

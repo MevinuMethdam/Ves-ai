@@ -11,6 +11,7 @@ Route::get('/control-room', [ControlRoomController::class, 'index'])->name('cont
 
 Route::prefix('api/transit')->group(function () {
     Route::get('/telemetry', [CommuterController::class, 'telemetry']);
+    Route::get('/all-geometries', [CommuterController::class, 'allGeometries']);
     Route::get('/routes/{routeNumber}/geometry', [CommuterController::class, 'routeGeometry']);
     Route::get('/nearby-halts', [CommuterController::class, 'nearbyHalts']);
     Route::get('/snap-walk-point', [CommuterController::class, 'snapWalkPoint']);
@@ -19,9 +20,19 @@ Route::prefix('api/transit')->group(function () {
     Route::get('/bus-halts', [CommuterController::class, 'busHalts']);
     Route::get('/walk-route', [CommuterController::class, 'walkRoute']);
     Route::post('/report', [CommuterController::class, 'submitReport']);
+    Route::post('/left-behind', [CommuterController::class, 'submitLeftBehind']);
+    Route::get('/left-behind', [CommuterController::class, 'listLeftBehind']);
+    Route::post('/queue-debt', [CommuterController::class, 'queueDebt']);
+    Route::get('/capacity-exchange', [CommuterController::class, 'capacityExchange']);
+    Route::get('/crowd-predictions', [CommuterController::class, 'crowdPredictions']);
+    Route::get('/trust-summary', [CommuterController::class, 'trustSummary']);
     Route::post('/advice', [CommuterController::class, 'askAdvice']);
     Route::post('/fleet/reset-empty', [CommuterController::class, 'resetEmptyFleet']);
     Route::post('/fleet/restore-baseline', [CommuterController::class, 'restoreBaselineFleet']);
 });
 
 Route::get('/api/control-room/summary', [ControlRoomController::class, 'dashboardData']);
+Route::get('/api/control-room/flow-balance', [ControlRoomController::class, 'flowBalanceData']);
+Route::get('/api/control-room/dispatch-recommendations', [ControlRoomController::class, 'dispatchRecommendations']);
+Route::post('/api/control-room/dispatch-simulate', [ControlRoomController::class, 'dispatchSimulate']);
+Route::post('/api/control-room/dispatch-approve', [ControlRoomController::class, 'dispatchApprove']);
