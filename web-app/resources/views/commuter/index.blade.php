@@ -409,6 +409,56 @@
     .ves-ai-orb-stage.is-listening .ves-3d-bubble-core {
         animation-duration: 0.75s;
     }
+
+    /* Expanded Ask AI workspace: larger advisor card without changing the compact startup view. */
+    #ves-floating-drawer.ves-ask-fullpage #ves-ai-orb-card {
+        width: min(100%, 1080px);
+        min-height: 300px;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 1.75rem 2rem;
+        gap: 0.85rem;
+    }
+    #ves-floating-drawer.ves-ask-fullpage .ves-ai-orb-stage {
+        width: 168px;
+        height: 168px;
+    }
+    #ves-floating-drawer.ves-ask-fullpage .ves-bubble-ring-outer {
+        inset: 21px;
+    }
+    #ves-floating-drawer.ves-ask-fullpage .ves-bubble-ring-inner {
+        inset: 35px;
+    }
+    #ves-floating-drawer.ves-ask-fullpage .ves-3d-bubble-core {
+        width: 48px;
+        height: 48px;
+    }
+    #ves-floating-drawer.ves-ask-fullpage .ves-3d-bubble-core svg {
+        width: 22px;
+        height: 22px;
+    }
+    #ves-floating-drawer.ves-ask-fullpage #ask-advice-form,
+    #ves-floating-drawer.ves-ask-fullpage #ai-response-card {
+        width: min(100%, 1080px);
+        margin-left: auto;
+        margin-right: auto;
+    }
+    @media (max-width: 640px) {
+        #ves-floating-drawer.ves-ask-fullpage #ves-ai-orb-card {
+            min-height: 250px;
+            padding: 1.1rem 0.85rem;
+        }
+        #ves-floating-drawer.ves-ask-fullpage .ves-ai-orb-stage {
+            width: 150px;
+            height: 150px;
+        }
+        #ves-floating-drawer.ves-ask-fullpage .ves-bubble-ring-outer {
+            inset: 12px;
+        }
+        #ves-floating-drawer.ves-ask-fullpage .ves-bubble-ring-inner {
+            inset: 26px;
+        }
+    }
 </style>
 @endpush
 
@@ -620,21 +670,21 @@
 
     <!-- 3. ACCIMT VRS EXACT FLOATING EXPANDABLE PILL SIDEBAR (Positioned Below Search Bar) -->
     <aside class="vrs-floating-sidebar" aria-label="Ves AI Navigation">
-        <!-- 1st Button: Ask AI (Opens Clear Live Map + Google Maps Search Bar + Compact Ask AI Side Drawer) -->
-        <button type="button" data-drawer-tab="ask" class="ves-rail-btn vrs-nav-icon active" title="Ask AI Commute Advisor">
-            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>
-            </svg>
-            <span class="vrs-nav-label">Ask AI</span>
-        </button>
-
-        <!-- 2nd Button: Nearest Halt (Opens Frosted Glass View over Blurred Map) -->
-        <button type="button" data-drawer-tab="nearest" class="ves-rail-btn vrs-nav-icon" title="Nearest Bus Halt Finder">
+        <!-- 1st Button: Nearest Halt (Shows the live map and highlights the nearest bus halt) -->
+        <button type="button" data-drawer-tab="nearest" class="ves-rail-btn vrs-nav-icon active" title="Nearest Bus Halt">
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
             </svg>
             <span class="vrs-nav-label">Nearest Halt</span>
+        </button>
+
+        <!-- 2nd Button: Ask AI (Opens the expanded Ask AI Commute Advisor workspace) -->
+        <button type="button" data-drawer-tab="ask" class="ves-rail-btn vrs-nav-icon" title="Ask AI Commute Advisor">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>
+            </svg>
+            <span class="vrs-nav-label">Ask AI</span>
         </button>
 
         <!-- 3rd Button: Live Report -->
@@ -695,6 +745,18 @@
                  PANE 1 & 3: ASK AI (Compact Frosted Drawer) & VOICE REPORT (Full Page)
                  ============================================================ -->
             <div id="drawer-pane-voice" class="space-y-5">
+                <!-- Expanded Ask AI Header (Shown when the second sidebar button is selected) -->
+                <div id="ask-fullpage-header" class="hidden flex flex-wrap items-end justify-between gap-4 shrink-0 px-2 py-1">
+                    <div>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight">Ask AI • Commute Advisor</h2>
+                        <p class="text-sm text-gray-300 font-sinhala mt-1">ඔබගේ ගමන ගැන Ves AI සමඟ සිංහලෙන්, English හෝ தமிழ் වලින් කතා කරන්න</p>
+                    </div>
+                    <button type="button" onclick="window.__vesBackToMap()"
+                        class="px-4 py-2 rounded-full bg-white/12 hover:bg-white/22 text-white text-xs font-semibold border border-white/20 backdrop-blur-md transition cursor-pointer">
+                        🗺️ Back to Live Map
+                    </button>
+                </div>
+
                 <!-- Full-Page Floating Header (Hidden in compact Ask AI drawer, shown in Voice Report full page) -->
                 <div id="voice-fullpage-header" class="hidden flex flex-wrap items-end justify-between gap-4 shrink-0">
                     <div>
@@ -708,7 +770,7 @@
                 </div>
 
                 <!-- 3D ORBITING BUBBLE CLUSTER AI VOICE ORB -->
-                <div class="py-3 flex flex-col items-center justify-center gap-2 vrs-sub-card">
+                <div id="ves-ai-orb-card" class="py-3 flex flex-col items-center justify-center gap-2 vrs-sub-card">
                     <button type="button" id="ves-ai-voice-orb" title="Tap Ves AI 3D Bubble Orb to Speak" aria-label="Tap Ves AI 3D Bubble Orb to Speak"
                         class="ves-ai-orb-stage focus:outline-none">
                         <div class="ves-bubble-ring-outer">
@@ -1260,6 +1322,7 @@
     const drawerEl = document.getElementById('ves-floating-drawer');
     const compactHeader = document.getElementById('ves-compact-drawer-header');
     const drawerBodyShell = document.getElementById('ves-drawer-body-shell');
+    const askFullpageHeader = document.getElementById('ask-fullpage-header');
     const voiceFullpageHeader = document.getElementById('voice-fullpage-header');
     const reportForm = document.getElementById('report-bus-form');
     const askForm = document.getElementById('ask-advice-form');
@@ -1270,7 +1333,7 @@
     const gmapsTopBanner = document.getElementById('gmaps-top-banner');
     const gmapsBottomSheet = document.getElementById('gmaps-bottom-sheet');
     const recenterNavBtn = document.getElementById('recenter-nav-btn');
-    let activeTab = 'ask';
+    let activeTab = 'nearest';
 
     const drawerPanes = {
         voice: document.getElementById('drawer-pane-voice'),
@@ -1304,6 +1367,7 @@
             syncWalkBannerVisibility(false);
 
             drawerEl.className = 'pointer-events-auto absolute top-7 bottom-12 left-[5.75rem] right-10 z-30 flex flex-col select-text transition-all duration-300';
+            drawerEl.classList.toggle('ves-ask-fullpage', tabKey === 'ask');
 
             const isTableOnlyTab = (tabKey === 'buses' || tabKey === 'nearest');
             if (isTableOnlyTab) {
@@ -1321,13 +1385,46 @@
             syncWalkBannerVisibility(true);
 
             drawerEl.className = 'pointer-events-auto absolute top-[8.85rem] bottom-6 left-[5.25rem] w-[355px] sm:w-[400px] max-w-[calc(100vw-6.25rem)] z-30 flex flex-col select-text transition-all duration-300';
+            drawerEl.classList.remove('ves-ask-fullpage');
             drawerBodyShell.className = 'flex-1 min-h-0 p-5 overflow-y-auto ves-drawer-scroll rounded-b-[24px] vrs-glass-surface space-y-5';
         }
     }
 
+    function showLiveMapView(activeRailTab = '') {
+        activeTab = activeRailTab || 'map';
+        drawerEl.classList.add('hidden');
+        drawerEl.classList.remove('ves-ask-fullpage');
+        blurBackdrop.classList.add('hidden');
+        topFilterBar.classList.remove('hidden');
+        gmapsSearchWrap.classList.remove('hidden');
+        rightMapControls.classList.remove('hidden');
+
+        const zoomCtrl = document.querySelector('.maplibregl-ctrl-top-right');
+        if (zoomCtrl) zoomCtrl.style.display = '';
+
+        askFullpageHeader.classList.add('hidden');
+        voiceFullpageHeader.classList.add('hidden');
+        syncWalkBannerVisibility(true);
+        document.querySelectorAll('.ves-rail-btn').forEach(btn => {
+            btn.classList.toggle('active', Boolean(activeRailTab) && btn.dataset.drawerTab === activeRailTab);
+        });
+
+        if (map && typeof map.resize === 'function') {
+            map.resize();
+        }
+    }
+
     function openFloatingDrawer(tabKey) {
+        // Nearest Halt is a map-first action: show the map and use the existing GPS-to-nearest-halt flow.
+        if (tabKey === 'nearest') {
+            showLiveMapView('nearest');
+            const gpsWalkButton = document.getElementById('gps-walk-btn');
+            if (gpsWalkButton) gpsWalkButton.click();
+            return;
+        }
+
         drawerEl.classList.remove('hidden');
-        setWorkspaceMode(tabKey !== 'ask', tabKey);
+        setWorkspaceMode(true, tabKey);
         drawerBodyShell.scrollTop = 0;
 
         if (tabKey === 'ask' || tabKey === 'report') {
@@ -1337,23 +1434,24 @@
 
             if (tabKey === 'ask') {
                 activeTab = 'ask';
+                askFullpageHeader.classList.remove('hidden');
                 voiceFullpageHeader.classList.add('hidden');
                 askForm.classList.remove('hidden');
                 reportForm.classList.add('hidden');
             } else {
                 activeTab = 'report';
+                askFullpageHeader.classList.add('hidden');
                 voiceFullpageHeader.classList.remove('hidden');
                 reportForm.classList.remove('hidden');
                 askForm.classList.add('hidden');
             }
         } else {
             activeTab = tabKey;
+            askFullpageHeader.classList.add('hidden');
             Object.entries(drawerPanes).forEach(([k, el]) => {
                 el.classList.toggle('hidden', k !== tabKey);
             });
-            if (tabKey === 'nearest') {
-                refreshNearestOriginLabel();
-            } else if (tabKey === 'leftbehind') {
+            if (tabKey === 'leftbehind') {
                 refreshCommuterFlowBalanceCard();
                 updateStopCountdownTracker();
             }
@@ -1365,25 +1463,13 @@
         });
     }
 
-    window.__vesBackToMap = () => openFloatingDrawer('ask');
+    window.__vesBackToMap = () => showLiveMapView();
 
     document.querySelectorAll('.ves-rail-btn').forEach(btn => {
         btn.addEventListener('click', () => openFloatingDrawer(btn.dataset.drawerTab));
     });
 
-    document.getElementById('ves-drawer-close-btn').addEventListener('click', () => {
-        const zoomCtrl = document.querySelector('.maplibregl-ctrl-top-right');
-        drawerEl.classList.add('hidden');
-        blurBackdrop.classList.add('hidden');
-        topFilterBar.classList.remove('hidden');
-        gmapsSearchWrap.classList.remove('hidden');
-        rightMapControls.classList.remove('hidden');
-        if (zoomCtrl) zoomCtrl.style.display = '';
-        syncWalkBannerVisibility(true);
-        document.querySelectorAll('.ves-rail-btn').forEach(btn => {
-            btn.classList.remove('active');
-        });
-    });
+    document.getElementById('ves-drawer-close-btn').addEventListener('click', () => showLiveMapView());
 
     // 1. Initialize Edge-to-Edge MapLibre GL JS 3D Vector Map
     const PRIMARY_STYLE = 'https://tiles.openfreemap.org/styles/bright';
@@ -1437,6 +1523,11 @@
     let activeWalkTarget = null;
     let lastWalkPolyline = null;
     let lastWalkFetchAt = 0;
+
+    // Initialize the page exactly as it appears after clicking the first
+    // sidebar button (Nearest Halt). This reuses the existing map-first and
+    // GPS-to-nearest-halt behavior without changing its implementation.
+    openFloatingDrawer('nearest');
 
     function startSilentUserTracking() {
         if (!navigator.geolocation) {
@@ -2044,11 +2135,11 @@
         if (now - lastWalkFetchAt < 2500) return;
         lastWalkFetchAt = now;
 
-        if (activeTab !== 'ask') {
-            openFloatingDrawer('ask');
-        }
-
-        syncWalkBannerVisibility(true);
+        // Background GPS / walking-route refreshes must never switch the
+        // user's currently selected sidebar page back to the map.
+        // Keep navigation overlays visible only while the map/Nearest Halt
+        // workspace is active; route data can still refresh in the background.
+        syncWalkBannerVisibility(activeTab === 'map' || activeTab === 'nearest');
         document.getElementById('walk-target-name').textContent = label;
 
         try {
@@ -2178,7 +2269,7 @@
     };
 
     window.__vesFocusBusOnMap = (lat, lng) => {
-        openFloatingDrawer('ask');
+        showLiveMapView();
         map.flyTo({ center: [lng, lat], zoom: 15.5, duration: 850 });
     };
 
