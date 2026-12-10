@@ -1,0 +1,33 @@
+name: Auto Deploy Ves AI to AWS EC2
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd /var/www/ves-ai
+            git pull origin main
+
+            cd /var/www/ves-ai/web-app
+            composer install --no-dev --optimize-autoloader
+            php artisan migrate --force
+            php artisan optimize:clear
+            sudo chown -R ubuntu:www-data /var/www/ves-ai
+            sudo chmod -R 775 storage bootstrap/cache
+
+            cd /var/www/ves-ai/ai-agents
+            source venv/bin/activate
+            pip install -r requirements.txt
+            deactivate
+            sudo systemctl restart ves-ai-agents
