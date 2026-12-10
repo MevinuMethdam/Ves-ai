@@ -1,4 +1,4 @@
-# Ves AI – FlowBalance 🇱🇰
+# Ves ai
 
 **AI-Powered Passenger Demand & Bus Capacity Balancing Network**
 
