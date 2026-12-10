@@ -4,7 +4,7 @@ use App\Http\Controllers\CommuterController;
 use App\Http\Controllers\ControlRoomController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect('/commuter'));
+Route::get('/', fn () => view('landing'))->name('landing');
 
 Route::get('/commuter', [CommuterController::class, 'index'])->name('commuter.index');
 Route::get('/control-room/login', [ControlRoomController::class, 'showLogin'])->name('control-room.login');
