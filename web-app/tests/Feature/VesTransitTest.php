@@ -32,18 +32,19 @@ class VesTransitTest extends TestCase
             ->assertSee('ves-3d-buildings')
             ->assertSee('ves-walk-core')
             ->assertSee('toggle-3d-btn')
-            ->assertSee('privacy-shield-canvas')
+            ->assertDontSee('drawer-pane-scan')
+            ->assertDontSee('data-drawer-tab="scan"', false)
+            ->assertSee('lb-quick-full-btn')
+            ->assertSee('ves-voice-rescue-btn')
             ->assertSee('/api/transit/all-geometries')
             ->assertSee('AbortController');
 
-        $controlRoom = $this->get('/control-room');
+        $controlRoom = $this->withSession(['control_room_authenticated' => true])
+            ->get('/control-room');
         $controlRoom->assertStatus(200)
-            ->assertSee('Island-Wide Fleet Overview Map')
+            ->assertSee('Live SLTB Passenger Safety &amp; Incident Feed', false)
             ->assertSee('Reset to 100% Live Empty Mode')
-            ->assertSee('Live Crowd Verified')
-            ->assertSee('Queue Debt Simulator')
-            ->assertSee('Before vs. Simulated After Impact')
-            ->assertSee('Predictive Crowd Intelligence');
+            ->assertSee('Live Crowd Verified');
     }
 
     public function test_telemetry_and_control_room_summary_endpoints(): void
@@ -55,13 +56,14 @@ class VesTransitTest extends TestCase
         $telemetry = $this->getJson('/api/transit/telemetry');
         $telemetry->assertStatus(200)
             ->assertJsonCount(8, 'routes')
-            ->assertJsonPath('active_buses.0.data_source', 'BASELINE_SCHEDULE')
+            ->assertJsonCount(0, 'active_buses')
             ->assertJsonStructure(['agent_online', 'routes', 'active_buses', 'recent_reports']);
 
         $summary = $this->getJson('/api/control-room/summary');
         $summary->assertStatus(200)
             ->assertJsonCount(8, 'route_summaries')
-            ->assertJsonStructure(['kpis' => ['live_verified_buses', 'baseline_buses'], 'route_summaries', 'crowd_heat_alerts', 'shortage_warnings', 'recent_reports']);
+            ->assertJsonPath('timekeeper_kpis.total_logs_today', 0)
+            ->assertJsonStructure(['kpis' => ['live_verified_buses', 'baseline_buses'], 'route_summaries', 'crowd_heat_alerts', 'shortage_warnings', 'recent_reports', 'timekeeper_kpis', 'timekeeper_logs']);
     }
 
     public function test_live_empty_mode_exact_plate_matching_and_baseline_restore(): void
@@ -286,5 +288,240 @@ class VesTransitTest extends TestCase
         ]);
         $approve->assertStatus(200)->assertJsonPath('status', 'approved');
         $this->assertDatabaseCount('dispatch_decisions', 1);
+    }
+
+    public function test_sltb_passenger_safety_incident_submission_validation_and_control_room_sync(): void
+    {
+        $commuter = $this->get('/commuter');
+        $commuter->assertStatus(200)
+            ->assertSee('Passenger Safety &amp; SLTB Incident Report', false)
+            ->assertSee('ves-sltb-report-scope')
+            ->assertSee('ves_anon_device_uuid')
+            ->assertSee('Harassment / Misconduct by Conductor')
+            ->assertSee('Dangerous Bus Racing Against Another Bus')
+            ->assertSee('incident-camera-input')
+            ->assertSee('incident-upload-input')
+            ->assertSee('Submit Incident Report to SLTB');
+
+        $controlRoom = $this->withSession(['control_room_authenticated' => true])
+            ->get('/control-room');
+        $controlRoom->assertStatus(200)
+            ->assertSee('Live SLTB Passenger Safety &amp; Incident Feed', false)
+            ->assertSee('cr-sltb-incident-feed');
+
+        $deviceHash = hash('sha256', 'ves-test-device-hash-001');
+        $hwHash = hash('sha256', 'ves-hw-fingerprint-001');
+
+        // 1. Mandatory Bus Registration Plate & Incident Type validation
+        $missingPlate = $this->postJson('/api/transit/sltb-incident', [
+            'incident_types' => ['Harassment / Misconduct by Conductor'],
+            'anonymous_device_hash' => $deviceHash,
+        ]);
+        $missingPlate->assertStatus(422)->assertJsonValidationErrors(['bus_plate']);
+
+        $missingType = $this->postJson('/api/transit/sltb-incident', [
+            'bus_plate' => 'WP NB-1988',
+            'incident_types' => [],
+            'anonymous_device_hash' => $deviceHash,
+        ]);
+        $missingType->assertStatus(422)->assertJsonValidationErrors(['incident_types']);
+
+        // 2. Valid multi-select incident submission with evidence photo & zero PII
+        $tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+        $submit = $this->postJson('/api/transit/sltb-incident', [
+            'bus_plate' => 'wp nb-1988',
+            'route_number' => '138',
+            'incident_types' => [
+                'Harassment / Misconduct by Conductor',
+                'Reckless High-Speed Driving / Unsafe Over-Speeding',
+                'Dangerous Bus Racing Against Another Bus',
+            ],
+            'severity' => 'emergency',
+            'incident_location' => 'Maharagama Clock Tower Halt',
+            'description' => 'Conductor abused passengers while racing another bus near Maharagama.',
+            'photo_evidence' => $tinyPng,
+            'privacy_shield_applied' => true,
+            'privacy_masked_faces' => 2,
+            'anonymous_device_hash' => $deviceHash,
+            'hardware_fingerprint_hash' => $hwHash,
+            'latitude' => 6.8473,
+            'longitude' => 79.9265,
+        ]);
+
+        $submit->assertStatus(200)
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('incident.bus_plate', 'WP NB-1988')
+            ->assertJsonPath('incident.status', 'NEW_INCIDENT')
+            ->assertJsonPath('incident.has_photo_evidence', true)
+            ->assertJsonPath('incident.privacy_masked_faces', 2)
+            ->assertJsonCount(3, 'incident.incident_types');
+
+        $incidentId = $submit->json('incident.id');
+        $this->assertDatabaseHas('sltb_incident_reports', [
+            'id' => $incidentId,
+            'bus_plate' => 'WP NB-1988',
+            'anonymous_device_hash' => $deviceHash,
+            'status' => 'NEW_INCIDENT',
+        ]);
+
+        // 3. Duplicate spam protection blocks identical incident from same device hash within 60s
+        $dup = $this->postJson('/api/transit/sltb-incident', [
+            'bus_plate' => 'WP NB-1988',
+            'incident_types' => ['Harassment / Misconduct by Conductor'],
+            'anonymous_device_hash' => $deviceHash,
+        ]);
+        $dup->assertStatus(429)->assertJsonPath('status', 'rate_limited');
+
+        // 4. Instant reflection in SLTB Control Room summary & officer status update
+        $summary = $this->getJson('/api/control-room/summary');
+        $summary->assertStatus(200)
+            ->assertJsonPath('kpis.sltb_new_incidents', 1)
+            ->assertJsonPath('sltb_incidents.0.bus_plate', 'WP NB-1988')
+            ->assertJsonPath('sltb_incidents.0.status', 'NEW_INCIDENT')
+            ->assertJsonPath('sltb_incidents.0.anonymous_hash_short', substr($deviceHash, 0, 8) . '...')
+            ->assertJsonCount(3, 'sltb_incidents.0.incident_types');
+
+        $statusUpdate = $this->postJson("/api/control-room/sltb-incidents/{$incidentId}/status", [
+            'status' => 'UNDER_REVIEW',
+        ]);
+        $statusUpdate->assertStatus(200)->assertJsonPath('incident.status', 'UNDER_REVIEW');
+    }
+
+    public function test_zero_dummy_data_left_behind_one_tap_voice_rescue_and_community_points(): void
+    {
+        Http::fake([
+            '127.0.0.1:8001/*' => Http::response([], 503),
+        ]);
+
+        // 1. Zero Dummy Data: Seeder leaves commuter_reports, sltb_incident_reports, and unserved_passenger_demands empty
+        $this->assertDatabaseCount('commuter_reports', 0);
+        $this->assertDatabaseCount('unserved_passenger_demands', 0);
+        $this->assertDatabaseCount('sltb_incident_reports', 0);
+
+        $anonHash = hash('sha256', 'ves-waze-device-001');
+
+        // 2. 1-Tap Left-Behind submission with zero bus plate required + automatic real-time date/time + +15 points
+        $lbResp = $this->postJson('/api/flow-balance/left-behind-reports', [
+            'route_number' => '138',
+            'stop_name' => 'Pannipitiya',
+            'direction' => 'Colombo',
+            'event_type' => 'BUS_FULL',
+            'crowd_situation' => 'Multiple Buses Passed Full',
+            'left_behind_range' => '6-15',
+            'language' => 'en',
+            'anonymous_device_hash' => $anonHash,
+            'reporter_source' => 'one_tap_left_behind',
+        ]);
+
+        $lbResp->assertStatus(200)
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('bus_plate', 'Not Required / N/A')
+            ->assertJsonPath('crowd_situation', 'Multiple Buses Passed Full')
+            ->assertJsonPath('left_behind_range', '6-15')
+            ->assertJsonPath('community_points.awarded', 15)
+            ->assertJsonPath('community_points.total', 15)
+            ->assertJsonStructure(['reported_date', 'reported_time', 'community_points' => ['message']]);
+
+        // 3. Voice Co-Pilot "I Need Help / Bus Is Full" automatically dispatches SLTB surge alert + accumulates +15 pts (= 30 total)
+        $voiceResp = $this->postJson('/api/advisor/query', [
+            'route_number' => '138',
+            'origin' => 'Pannipitiya',
+            'destination' => 'Pettah',
+            'query' => '138 බස් දෙකක්ම පිරිලා ගියා, අපි 10ක් විතර පන්නිපිටියේ ඉන්නවා',
+            'language' => 'si-LK',
+            'anonymous_device_hash' => $anonHash,
+            'force_rescue' => true,
+        ]);
+
+        $voiceResp->assertStatus(200)
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('is_rescue_alert', true)
+            ->assertJsonPath('community_points.awarded', 15)
+            ->assertJsonPath('community_points.total', 30);
+
+        $this->assertDatabaseCount('unserved_passenger_demands', 2);
+
+        // 4. Stop intelligence returns real DB backlog (>0) and Control Room unified 8-column feed reflects both immediately
+        $stopIntel = $this->getJson('/api/flow-balance/stop-intelligence?route_number=138&stop_name=Pannipitiya&direction=Colombo');
+        $stopIntel->assertStatus(200)
+            ->assertJsonPath('trust.total_reports', 2);
+
+        $summary = $this->getJson('/api/control-room/summary');
+        $summary->assertStatus(200)
+            ->assertJsonCount(2, 'sltb_unified_feed')
+            ->assertJsonPath('sltb_unified_feed.0.bus_plate', 'Not Required / N/A')
+            ->assertJsonPath('sltb_unified_feed.0.community_points_total', 30)
+            ->assertJsonStructure([
+                'sltb_unified_feed' => [
+                    '*' => ['report_type', 'date', 'time', 'route_and_location', 'bus_plate', 'details_summary', 'anonymous_hash_short', 'community_points_awarded', 'status'],
+                ],
+            ]);
+    }
+
+    public function test_timekeeper_logbook_zero_dummy_data_sync_to_commuter_and_control_room(): void
+    {
+        // 1. Strict Zero Dummy Data: active_buses and timekeeper_logs start empty
+        $this->assertDatabaseCount('active_buses', 0);
+        $this->assertDatabaseCount('timekeeper_logs', 0);
+
+        $standPortal = $this->withSession(['control_room_authenticated' => true])
+            ->get('/stand-portal');
+        $standPortal->assertStatus(200)
+            ->assertSee('Log Bus Departure / Crowd Load')
+            ->assertSee('Pettah Central Bus Stand')
+            ->assertDontSee('Updated 2 days ago');
+
+        $controlRoomTk = $this->withSession(['control_room_authenticated' => true])
+            ->get('/control-room/timekeeper-logs');
+        $controlRoomTk->assertStatus(200)
+            ->assertSee('Timekeeper Stand Logs')
+            ->assertSee('Official Timekeeper Stand Logbook Table');
+
+        // 2. Submit real-world Sri Lankan Timekeeper logbook entry
+        $resp = $this->postJson('/api/stand-portal/logs', [
+            'bus_stand_name' => 'Pettah Central Bus Stand',
+            'officer_badge_id' => 'TK-PET-04 • K. Perera',
+            'log_event_type' => 'Stand Departure',
+            'route_number' => '138',
+            'corridor_direction' => '138 — Pettah → Homagama',
+            'bus_plate' => 'WP NB-7741',
+            'operator_sector' => 'SLTB Bus',
+            'turn_number' => 'Turn #04',
+            'waybill_serial' => 'WB-2026-884',
+            'driver_info' => 'N. Silva (DL-4418)',
+            'conductor_info' => 'R. Bandara (CN-219)',
+            'scheduled_time' => now()->subMinutes(8)->format('H:i'),
+            'crowd_level' => 'high',
+            'headway_remarks' => '12 min gap from previous 138',
+        ]);
+
+        $resp->assertStatus(200)
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('log.bus_plate', 'WP-NB-7741')
+            ->assertJsonPath('log.operator_sector', 'SLTB Bus')
+            ->assertJsonPath('log.turn_number', 'Turn #04')
+            ->assertJsonPath('log.waybill_serial', 'WB-2026-884')
+            ->assertJsonPath('bus.data_source', 'TIMEKEEPER_VERIFIED');
+
+        $this->assertDatabaseCount('timekeeper_logs', 1);
+        $this->assertDatabaseCount('active_buses', 1);
+
+        // 3. Instant reflection on Commuter /api/buses (Active Tracked Buses) with TIMEKEEPER_VERIFIED source
+        $busesApi = $this->getJson('/api/buses?route=all');
+        $busesApi->assertStatus(200)
+            ->assertJsonCount(1, 'buses')
+            ->assertJsonPath('buses.0.bus_code', 'WP-NB-7741')
+            ->assertJsonPath('buses.0.source', 'TIMEKEEPER_VERIFIED')
+            ->assertJsonStructure(['buses' => [['bus_code', 'route_number', 'latitude', 'longitude', 'eta_minutes', 'crowd_level', 'source']]]);
+
+        // 4. Instant reflection in SLTB Control Room summary & Timekeeper KPIs
+        $summary = $this->getJson('/api/control-room/summary');
+        $summary->assertStatus(200)
+            ->assertJsonPath('timekeeper_kpis.total_logs_today', 1)
+            ->assertJsonPath('timekeeper_kpis.sltb_departures', 1)
+            ->assertJsonPath('timekeeper_kpis.private_departures', 0)
+            ->assertJsonCount(1, 'timekeeper_logs')
+            ->assertJsonPath('timekeeper_logs.0.bus_plate', 'WP-NB-7741')
+            ->assertJsonPath('timekeeper_logs.0.officer_badge_id', 'TK-PET-04 • K. Perera');
     }
 }

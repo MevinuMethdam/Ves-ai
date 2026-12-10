@@ -175,7 +175,11 @@ class SriLankaTransitSeeder extends Seeder
             $this->seedStops($route, $stops);
             $routesByNumber[$route->route_number] = $route;
         }
+    }
 
+    public function seedBaselineFleet(): void
+    {
+        $routesByNumber = BusRoute::all()->keyBy('route_number');
         $activeBuses = [
             // Route 138 (Western Metro)
             ['bus_code' => 'WP-ND-4512', 'route' => '138', 'direction' => 'Toward Pettah', 'nearest_landmark' => 'Maharagama', 'crowd_level' => 'overcrowded', 'lat' => 6.8473, 'lng' => 79.9265, 'conf' => 0.92, 'eta' => 9, 'mins' => 2],
@@ -220,56 +224,6 @@ class SriLankaTransitSeeder extends Seeder
                     'last_reported_at' => now()->subMinutes($bus['mins']),
                 ]
             );
-        }
-
-        if (CommuterReport::count() === 0) {
-            CommuterReport::create([
-                'bus_route_id' => $routesByNumber['138']->id,
-                'route_number' => '138',
-                'modality' => 'voice',
-                'raw_input' => '138 bus ekak dan Maharagama pass kara Pettah paththata, katenna senaga',
-                'detected_destination' => 'Pettah',
-                'nearest_landmark' => 'Maharagama',
-                'crowd_level' => 'overcrowded',
-                'confidence' => 0.92,
-                'privacy_shield_applied' => false,
-                'privacy_mask_count' => 0,
-                'agent_pipeline_json' => ['multimodal_extractor_agent', 'osrm_predictor_agent'],
-                'predicted_lat' => 6.8473,
-                'predicted_lng' => 79.9265,
-            ]);
-
-            CommuterReport::create([
-                'bus_route_id' => $routesByNumber['01']->id,
-                'route_number' => '01',
-                'modality' => 'camera_scan',
-                'raw_input' => 'Ves Privacy Shield scan — Route 01 Kandy intercity bus at Kegalle',
-                'detected_destination' => 'Kandy',
-                'nearest_landmark' => 'Kegalle',
-                'crowd_level' => 'medium',
-                'confidence' => 0.90,
-                'privacy_shield_applied' => true,
-                'privacy_mask_count' => 3,
-                'agent_pipeline_json' => ['multimodal_extractor_agent', 'osrm_predictor_agent'],
-                'predicted_lat' => 7.2513,
-                'predicted_lng' => 80.3464,
-            ]);
-
-            CommuterReport::create([
-                'bus_route_id' => $routesByNumber['87']->id,
-                'route_number' => '87',
-                'modality' => 'text',
-                'raw_input' => '87 Jaffna express passed Vavuniya with plenty of seats',
-                'detected_destination' => 'Jaffna',
-                'nearest_landmark' => 'Vavuniya',
-                'crowd_level' => 'low',
-                'confidence' => 0.90,
-                'privacy_shield_applied' => false,
-                'privacy_mask_count' => 0,
-                'agent_pipeline_json' => ['multimodal_extractor_agent', 'osrm_predictor_agent'],
-                'predicted_lat' => 8.7514,
-                'predicted_lng' => 80.4971,
-            ]);
         }
     }
 

@@ -82,19 +82,47 @@ def _haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
 
 
 def _range_from_count(count: Optional[int], hint: Optional[str]) -> tuple[str, int]:
+    cleaned_hint = (hint or "").strip()
     if count is not None and count > 0:
+        if cleaned_hint in ("1-5", "6-15", "15+"):
+            if count <= 5:
+                return "1-5", count
+            if count <= 15:
+                return "6-15", count
+            return "15+", count
         if count <= 3:
             return "1-3", count
         if count <= 10:
             return "4-10", count
         return "10+", count
 
-    cleaned_hint = (hint or "").strip()
     if cleaned_hint == "1-3":
         return "1-3", 2
     if cleaned_hint == "10+":
         return "10+", 14
+    if cleaned_hint == "1-5":
+        return "1-5", 3
+    if cleaned_hint == "6-15":
+        return "6-15", 10
+    if cleaned_hint == "15+":
+        return "15+", 18
     return "4-10", 8
+
+
+def detect_stranded_rescue_intent(text: Optional[str]) -> bool:
+    """Detect Sinhala, Singlish, Tamil, or English stranded/full-bus rescue intent."""
+    raw = (text or "").strip()
+    if not raw:
+        return False
+    lower = raw.lower()
+    cues = [
+        "bus is full", "bus full", "buses full", "passed full", "left behind", "stranded",
+        "need help", "cant board", "can't board", "could not board", "no space", "skipped stop",
+        "පිරිලා", "ඉතිරි", "නැගගන්න බැරි", "ඉන්නවා", "බස් දෙකක්", "දාලා ගියා",
+        "pirila", "inawa", "nagaganna", "ithiri", "dala giya",
+        "நிரம்பிய", "ஏற முடியவில்லை", "நிற்கிறோம்", "உதவி",
+    ]
+    return any(c in raw or c in lower for c in cues)
 
 
 def extract_left_behind_report(

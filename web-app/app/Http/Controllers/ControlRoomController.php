@@ -3,13 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActiveBus;
+use App\Models\AnonymousCommunityProfile;
 use App\Models\BusRoute;
+use App\Models\BusStop;
 use App\Models\CommuterReport;
+use App\Models\SltbIncidentReport;
+use App\Models\TimekeeperLog;
+use App\Models\UnservedPassengerDemand;
 use App\Services\FlowBalanceService;
 use App\Services\VesAiAgentClient;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ControlRoomController extends Controller
@@ -110,6 +117,11 @@ class ControlRoomController extends Controller
         return $this->renderControlRoomSection($request, 'dispatch');
     }
 
+    public function timekeeperLogsPage(Request $request): View|RedirectResponse
+    {
+        return $this->renderControlRoomSection($request, 'timekeeper-logs');
+    }
+
     private function renderControlRoomSection(Request $request, string $activeSection): View|RedirectResponse
     {
         if ($request->session()->get('control_room_authenticated') !== true) {
@@ -135,7 +147,194 @@ class ControlRoomController extends Controller
 
         return view('control-room.stand-portal', [
             'summary' => $this->buildSummary(),
+            'routes' => BusRoute::orderBy('route_number')->get(),
         ]);
+    }
+
+    public function listTimekeeperLogs(): JsonResponse
+    {
+        $summary = $this->buildSummary();
+
+        return response()->json([
+            'status' => 'ok',
+            'timekeeper_kpis' => $summary['timekeeper_kpis'],
+            'timekeeper_logs' => $summary['timekeeper_logs'],
+        ]);
+    }
+
+    public function storeTimekeeperLog(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'bus_stand_name' => ['required', 'string', 'min:2', 'max:120'],
+            'officer_badge_id' => ['required', 'string', 'min:2', 'max:80'],
+            'log_event_type' => ['required', 'string', 'in:Stand Departure,Stand Arrival,Mid-Route Checkpoint,Turn Cancelled / Breakdown'],
+            'route_number' => ['required', 'string', 'max:20'],
+            'corridor_direction' => ['required', 'string', 'min:2', 'max:160'],
+            'bus_plate' => ['required', 'string', 'min:2', 'max:32'],
+            'operator_sector' => ['required', 'string', 'in:SLTB Bus,Private Bus'],
+            'turn_number' => ['nullable', 'string', 'max:40'],
+            'waybill_serial' => ['nullable', 'string', 'max:64'],
+            'driver_info' => ['nullable', 'string', 'max:120'],
+            'conductor_info' => ['nullable', 'string', 'max:120'],
+            'scheduled_time' => ['nullable', 'string', 'max:24'],
+            'crowd_level' => ['required', 'string', 'in:low,medium,high,overcrowded'],
+            'headway_remarks' => ['nullable', 'string', 'max:500'],
+        ], [
+            'bus_plate.required' => 'Bus Registration Plate is mandatory (e.g., WP NB-7741).',
+            'bus_stand_name.required' => 'Bus Stand / Terminal Name is required.',
+            'officer_badge_id.required' => 'Timekeeper Officer Name / Stand ID is required.',
+        ]);
+
+        $actualNow = now();
+        $scheduledInput = trim((string) ($validated['scheduled_time'] ?? ''));
+        $varianceStatus = 'On-Time';
+        $varianceMinutes = 0;
+
+        if ($scheduledInput !== '') {
+            try {
+                $sched = Carbon::parse($actualNow->format('Y-m-d') . ' ' . $scheduledInput, $actualNow->timezone);
+                $diffMins = (int) round(($actualNow->timestamp - $sched->timestamp) / 60);
+                $varianceMinutes = $diffMins;
+                if ($diffMins > 2) {
+                    $varianceStatus = "Delayed by {$diffMins} min";
+                } elseif ($diffMins < -2) {
+                    $varianceStatus = 'Early by ' . abs($diffMins) . ' min';
+                } else {
+                    $varianceStatus = 'On-Time';
+                }
+            } catch (\Throwable) {
+                $varianceStatus = 'On-Time';
+                $varianceMinutes = 0;
+            }
+        }
+
+        $normalizedPlate = strtoupper(trim((string) preg_replace('/\s+/', '-', $validated['bus_plate'])));
+        $routeNum = trim((string) $validated['route_number']);
+        $standName = trim((string) $validated['bus_stand_name']);
+        $direction = trim((string) $validated['corridor_direction']);
+
+        // Snap stand coordinates cleanly to Sri Lankan terminal or route corridor stop
+        $standCoords = [
+            'pettah' => [6.9355, 79.8500],
+            'maharagama' => [6.8473, 79.9265],
+            'kottawa' => [6.8415, 79.9652],
+            'moratuwa' => [6.7730, 79.8816],
+            'kandy' => [7.2906, 80.6337],
+            'galle' => [6.0329, 80.2168],
+            'nugegoda' => [6.8726, 79.8886],
+            'homagama' => [6.8440, 80.0024],
+            'matara' => [5.9485, 80.5353],
+        ];
+        $lat = 6.9355;
+        $lng = 79.8500;
+        $route = BusRoute::with('stops')->where('route_number', $routeNum)->first();
+        $matchedStop = BusStop::whereRaw('LOWER(name) LIKE ?', ['%' . strtolower(explode(' ', $standName)[0]) . '%'])->first();
+        if ($matchedStop) {
+            $lat = (float) $matchedStop->lat;
+            $lng = (float) $matchedStop->lng;
+        } else {
+            $lowerStand = strtolower($standName);
+            $snapped = false;
+            foreach ($standCoords as $key => $pair) {
+                if (str_contains($lowerStand, $key)) {
+                    [$lat, $lng] = $pair;
+                    $snapped = true;
+                    break;
+                }
+            }
+            if (! $snapped && $route && $route->stops->isNotEmpty()) {
+                $firstStop = $route->stops->first();
+                $lat = (float) $firstStop->lat;
+                $lng = (float) $firstStop->lng;
+            }
+        }
+
+        $log = TimekeeperLog::create([
+            'log_code' => 'TK-' . strtoupper(Str::random(6)),
+            'bus_stand_name' => $standName,
+            'officer_badge_id' => trim((string) $validated['officer_badge_id']),
+            'log_event_type' => $validated['log_event_type'],
+            'route_number' => $routeNum,
+            'corridor_direction' => $direction,
+            'bus_plate' => $normalizedPlate,
+            'operator_sector' => $validated['operator_sector'],
+            'turn_number' => isset($validated['turn_number']) && trim($validated['turn_number']) !== '' ? trim($validated['turn_number']) : null,
+            'waybill_serial' => isset($validated['waybill_serial']) && trim($validated['waybill_serial']) !== '' ? trim($validated['waybill_serial']) : null,
+            'driver_info' => isset($validated['driver_info']) && trim($validated['driver_info']) !== '' ? trim($validated['driver_info']) : null,
+            'conductor_info' => isset($validated['conductor_info']) && trim($validated['conductor_info']) !== '' ? trim($validated['conductor_info']) : null,
+            'scheduled_time' => $scheduledInput !== '' ? $scheduledInput : null,
+            'actual_logged_at' => $actualNow,
+            'variance_status' => $varianceStatus,
+            'variance_minutes' => $varianceMinutes,
+            'crowd_level' => $validated['crowd_level'],
+            'headway_remarks' => isset($validated['headway_remarks']) && trim($validated['headway_remarks']) !== '' ? trim($validated['headway_remarks']) : null,
+            'latitude' => $lat,
+            'longitude' => $lng,
+        ]);
+
+        // Instant Real-Time Sync to Commuter Active Tracked Buses (active_buses)
+        $targetRoute = $route ?? BusRoute::first();
+        $activeBus = null;
+        if ($targetRoute) {
+            $plateKey = strtoupper((string) preg_replace('/[^A-Z0-9]/i', '', $normalizedPlate));
+            $existingBus = ActiveBus::all()->first(fn (ActiveBus $b) => strtoupper((string) preg_replace('/[^A-Z0-9]/i', '', $b->bus_code)) === $plateKey);
+
+            $busPayload = [
+                'bus_route_id' => $targetRoute->id,
+                'direction' => $direction,
+                'nearest_landmark' => $standName,
+                'crowd_level' => $validated['crowd_level'],
+                'data_source' => 'TIMEKEEPER_VERIFIED',
+                'predicted_lat' => $lat,
+                'predicted_lng' => $lng,
+                'confidence' => 0.99,
+                'eta_next_stop_minutes' => 4,
+                'last_reported_at' => $actualNow,
+            ];
+
+            if ($existingBus) {
+                $existingBus->update($busPayload);
+                $activeBus = $existingBus->fresh();
+            } else {
+                $activeBus = ActiveBus::create(array_merge(['bus_code' => $normalizedPlate], $busPayload));
+            }
+        }
+
+        return response()->json([
+            'status' => 'ok',
+            'message' => "Official {$validated['operator_sector']} Stand Log ({$log->log_code}) synced live to Commuter Fleet & Control Room.",
+            'log' => $this->formatTimekeeperLog($log),
+            'bus' => $activeBus,
+        ]);
+    }
+
+    private function formatTimekeeperLog(TimekeeperLog $log): array
+    {
+        $ts = $log->actual_logged_at ?? $log->created_at ?? now();
+
+        return [
+            'id' => $log->id,
+            'log_code' => $log->log_code,
+            'date' => $ts->format('Y-m-d'),
+            'actual_time' => $ts->format('h:i:s A'),
+            'bus_stand_name' => $log->bus_stand_name,
+            'officer_badge_id' => $log->officer_badge_id,
+            'log_event_type' => $log->log_event_type,
+            'route_number' => $log->route_number,
+            'corridor_direction' => $log->corridor_direction,
+            'bus_plate' => $log->bus_plate,
+            'operator_sector' => $log->operator_sector,
+            'turn_number' => $log->turn_number,
+            'waybill_serial' => $log->waybill_serial,
+            'driver_info' => $log->driver_info,
+            'conductor_info' => $log->conductor_info,
+            'scheduled_time' => $log->scheduled_time,
+            'variance_status' => $log->variance_status,
+            'variance_minutes' => (int) $log->variance_minutes,
+            'crowd_level' => $log->crowd_level,
+            'headway_remarks' => $log->headway_remarks,
+            'created_human' => $ts->diffForHumans(),
+        ];
     }
 
     public function dashboardData(): JsonResponse
@@ -204,11 +403,58 @@ class ControlRoomController extends Controller
         ];
     }
 
+    public function updateSltbIncidentStatus(Request $request, SltbIncidentReport $incident): JsonResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:NEW_INCIDENT,UNDER_REVIEW,DISPATCHED_ACTION,RESOLVED'],
+        ]);
+
+        $incident->update([
+            'status' => $validated['status'],
+        ]);
+
+        return response()->json([
+            'status' => 'ok',
+            'incident' => [
+                'id' => $incident->id,
+                'ticket_code' => $incident->ticket_code,
+                'status' => $incident->status,
+            ],
+        ]);
+    }
+
+    public function updateLeftBehindStatus(Request $request, UnservedPassengerDemand $demand): JsonResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', 'in:NEW_INCIDENT,SURGE_ALERT,pending,verified,UNDER_REVIEW,DISPATCHED_ACTION,RESOLVED'],
+        ]);
+
+        $mapped = in_array($validated['status'], ['RESOLVED', 'verified', 'DISPATCHED_ACTION'], true)
+            ? 'verified'
+            : 'pending';
+
+        $demand->update([
+            'verification' => $mapped,
+        ]);
+
+        return response()->json([
+            'status' => 'ok',
+            'demand' => [
+                'id' => $demand->id,
+                'verification' => $demand->verification,
+            ],
+        ]);
+    }
+
     private function buildSummary(): array
     {
         $routes = BusRoute::with(['stops', 'activeBuses', 'reports'])->orderBy('route_number')->get();
         $allBuses = ActiveBus::with('route')->orderByDesc('last_reported_at')->get();
         $recentReports = CommuterReport::latest()->limit(15)->get();
+        $sltbIncidents = SltbIncidentReport::latest()->limit(30)->get();
+        $leftBehindReports = UnservedPassengerDemand::latest('id')->limit(30)->get();
+        $timekeeperLogs = TimekeeperLog::latest('actual_logged_at')->limit(50)->get();
+        $communityTotals = AnonymousCommunityProfile::pluck('points_total', 'anonymous_device_hash');
 
         $crowdHeatAlerts = [];
         $shortageWarnings = [];
@@ -271,10 +517,12 @@ class ControlRoomController extends Controller
                 'active_buses' => $allBuses->count(),
                 'live_verified_buses' => $allBuses->where('data_source', 'LIVE_CROWD_VERIFIED')->count(),
                 'baseline_buses' => $allBuses->where('data_source', '!=', 'LIVE_CROWD_VERIFIED')->count(),
-                'total_reports' => CommuterReport::count(),
-                'privacy_shielded_scans' => CommuterReport::where('privacy_shield_applied', true)->count(),
+                'total_reports' => $sltbIncidents->count() + $leftBehindReports->count(),
+                'privacy_shielded_scans' => SltbIncidentReport::where('privacy_shield_applied', true)->count(),
                 'crowd_alerts' => count($crowdHeatAlerts),
                 'shortage_warnings' => count($shortageWarnings),
+                'sltb_new_incidents' => SltbIncidentReport::where('status', 'NEW_INCIDENT')->count()
+                    + UnservedPassengerDemand::where('verification', 'pending')->count(),
             ],
             'route_summaries' => $routeSummaries,
             'crowd_heat_alerts' => $crowdHeatAlerts,
@@ -306,6 +554,96 @@ class ControlRoomController extends Controller
                 'privacy_mask_count' => $r->privacy_mask_count,
                 'created_human' => $r->created_at->diffForHumans(),
             ])->values()->all(),
+            'sltb_incidents' => $sltbIncidents->map(fn (SltbIncidentReport $inc) => [
+                'id' => $inc->id,
+                'ticket_code' => $inc->ticket_code,
+                'bus_plate' => $inc->bus_plate,
+                'route_number' => $inc->route_number,
+                'incident_types' => $inc->incident_types ?? [],
+                'severity' => $inc->severity,
+                'incident_location' => $inc->incident_location,
+                'description' => $inc->description,
+                'photo_evidence' => $inc->photo_evidence,
+                'privacy_shield_applied' => (bool) $inc->privacy_shield_applied,
+                'privacy_masked_faces' => (int) $inc->privacy_masked_faces,
+                'anonymous_device_hash' => $inc->anonymous_device_hash,
+                'anonymous_hash_short' => substr((string) $inc->anonymous_device_hash, 0, 8) . '...',
+                'status' => $inc->status,
+                'created_at_iso' => $inc->created_at?->toIso8601String(),
+                'created_human' => $inc->created_at?->diffForHumans() ?? 'Just now',
+            ])->values()->all(),
+            'sltb_unified_feed' => collect()
+                ->merge($sltbIncidents->map(function (SltbIncidentReport $inc) use ($communityTotals) {
+                    $ts = $inc->created_at ?? now();
+                    $hash = (string) $inc->anonymous_device_hash;
+                    return [
+                        'item_kind' => 'sltb_incident',
+                        'item_id' => $inc->id,
+                        'ticket_code' => $inc->ticket_code,
+                        'report_type' => 'Safety / Harassment Incident',
+                        'date' => $ts->format('Y-m-d'),
+                        'time' => $ts->format('h:i:s A'),
+                        'sort_epoch' => $ts->timestamp,
+                        'route_number' => $inc->route_number ?: 'SLTB',
+                        'route_and_location' => ($inc->route_number ? "Route {$inc->route_number} • " : '') . ($inc->incident_location ?: 'Sri Lanka Bus Corridor'),
+                        'bus_plate' => $inc->bus_plate,
+                        'incident_badges' => $inc->incident_types ?? [],
+                        'details_summary' => $inc->description ?: implode(', ', $inc->incident_types ?? []),
+                        'severity' => $inc->severity,
+                        'anonymous_hash_short' => substr($hash, 0, 8) . '...',
+                        'community_points_awarded' => (int) ($inc->community_points_awarded ?? 20),
+                        'community_points_total' => (int) ($communityTotals[$hash] ?? ($inc->community_points_awarded ?? 20)),
+                        'photo_evidence' => $inc->photo_evidence,
+                        'privacy_masked_faces' => (int) $inc->privacy_masked_faces,
+                        'status' => $inc->status,
+                        'created_human' => $ts->diffForHumans(),
+                    ];
+                }))
+                ->merge($leftBehindReports->map(function (UnservedPassengerDemand $lb) use ($communityTotals) {
+                    $ts = $lb->reported_at ?? $lb->created_at ?? now();
+                    $hash = (string) ($lb->anonymous_device_hash ?? '');
+                    $isVoice = $lb->reporter_source === 'voice_rescue';
+                    $typeLabel = $isVoice ? 'Voice Help Alert' : 'Left-Behind / Bus Full';
+                    $situation = $lb->crowd_situation ?: ($lb->event === 'BUS_SKIPPED' ? 'Bus Skipped Stop' : 'Bus Full / No Space');
+                    return [
+                        'item_kind' => 'left_behind',
+                        'item_id' => $lb->id,
+                        'ticket_code' => 'LB-' . str_pad((string) $lb->id, 4, '0', STR_PAD_LEFT),
+                        'report_type' => $typeLabel,
+                        'date' => $ts->format('Y-m-d'),
+                        'time' => $ts->format('h:i:s A'),
+                        'sort_epoch' => $ts->timestamp,
+                        'route_number' => $lb->route,
+                        'route_and_location' => "Route {$lb->route} • {$lb->stop} → {$lb->direction}",
+                        'bus_plate' => $lb->bus_plate ?: 'Not Required / N/A',
+                        'incident_badges' => array_filter([$lb->event, $situation, "{$lb->left_behind_range} Stranded"]),
+                        'details_summary' => $lb->raw_input ?: "{$situation} • {$lb->left_behind_range} passengers stranded (~{$lb->estimated_count} pax)",
+                        'severity' => $isVoice ? 'emergency' : 'high',
+                        'anonymous_hash_short' => $hash !== '' ? substr($hash, 0, 8) . '...' : 'anon',
+                        'community_points_awarded' => (int) ($lb->community_points_awarded ?? 15),
+                        'community_points_total' => $hash !== '' ? (int) ($communityTotals[$hash] ?? ($lb->community_points_awarded ?? 15)) : (int) ($lb->community_points_awarded ?? 15),
+                        'photo_evidence' => null,
+                        'privacy_masked_faces' => 0,
+                        'status' => $lb->verification === 'verified' ? 'VERIFIED' : ($isVoice ? 'SURGE_ALERT' : 'NEW_INCIDENT'),
+                        'created_human' => $ts->diffForHumans(),
+                    ];
+                }))
+                ->sortByDesc('sort_epoch')
+                ->take(40)
+                ->values()
+                ->all(),
+            'timekeeper_kpis' => [
+                'total_logs_today' => TimekeeperLog::whereDate('actual_logged_at', now()->toDateString())->count(),
+                'total_logs' => TimekeeperLog::count(),
+                'sltb_departures' => TimekeeperLog::where('operator_sector', 'SLTB Bus')->count(),
+                'private_departures' => TimekeeperLog::where('operator_sector', 'Private Bus')->count(),
+                'delayed_headway_alerts' => TimekeeperLog::where(function ($q) {
+                    $q->where('variance_minutes', '>', 2)
+                        ->orWhere('crowd_level', 'overcrowded')
+                        ->orWhere('log_event_type', 'Turn Cancelled / Breakdown');
+                })->count(),
+            ],
+            'timekeeper_logs' => $timekeeperLogs->map(fn (TimekeeperLog $log) => $this->formatTimekeeperLog($log))->values()->all(),
         ];
     }
 }

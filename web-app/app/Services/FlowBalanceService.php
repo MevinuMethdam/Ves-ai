@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ActiveBus;
+use App\Models\AnonymousCommunityProfile;
 use App\Models\DispatchDecision;
 use App\Models\UnservedPassengerDemand;
 use Illuminate\Support\Facades\Http;
@@ -70,16 +71,65 @@ class FlowBalanceService
         return self::OCCUPANCY_TIERS[strtolower($crowdLevel)] ?? self::OCCUPANCY_TIERS['medium'];
     }
 
+    public function awardCommunityPoints(?string $anonHash, int $points = 15, string $stopName = ''): array
+    {
+        $cleanHash = trim((string) $anonHash);
+        if ($cleanHash === '') {
+            $cleanHash = 'anon-local-' . substr(hash('sha256', request()?->ip() ?? 'ves-commuter'), 0, 24);
+        }
+
+        $profile = AnonymousCommunityProfile::firstOrCreate(
+            ['anonymous_device_hash' => $cleanHash],
+            ['points_total' => 0, 'reports_count' => 0]
+        );
+        $profile->increment('points_total', $points);
+        $profile->increment('reports_count', 1);
+        $profile->update(['last_contribution_at' => now()]);
+        $profile->refresh();
+
+        $stopContext = $stopName !== '' ? " at {$stopName}" : '';
+        return [
+            'awarded' => $points,
+            'total' => (int) $profile->points_total,
+            'reports_count' => (int) $profile->reports_count,
+            'anonymous_hash_short' => substr($cleanHash, 0, 8) . '...',
+            'message' => "Thank you! +{$points} Community Points earned. Your report alerted NTC / SLTB Control Room & helped commuters{$stopContext}!",
+        ];
+    }
+
+    public function getCommunityImpact(?string $anonHash): array
+    {
+        $cleanHash = trim((string) $anonHash);
+        if ($cleanHash === '') {
+            return [
+                'points_total' => 0,
+                'reports_count' => 0,
+                'anonymous_hash_short' => null,
+            ];
+        }
+        $profile = AnonymousCommunityProfile::where('anonymous_device_hash', $cleanHash)->first();
+        return [
+            'points_total' => (int) ($profile?->points_total ?? 0),
+            'reports_count' => (int) ($profile?->reports_count ?? 0),
+            'anonymous_hash_short' => substr($cleanHash, 0, 8) . '...',
+        ];
+    }
+
     public function submitLeftBehind(array $input): array
     {
-        $text = $input['text'] ?? null;
-        $routeHint = $input['route'] ?? ($input['route_hint'] ?? null);
-        $stopHint = $input['stop'] ?? ($input['stop_hint'] ?? null);
+        $text = $input['text'] ?? ($input['raw_text'] ?? null);
+        $routeHint = $input['route'] ?? ($input['route_number'] ?? ($input['route_hint'] ?? null));
+        $stopHint = $input['stop'] ?? ($input['stop_name'] ?? ($input['stop_hint'] ?? null));
         $dirHint = $input['direction'] ?? ($input['direction_hint'] ?? null);
-        $eventHint = $input['event'] ?? ($input['event_hint'] ?? null);
+        $eventHint = $input['event'] ?? ($input['event_type'] ?? ($input['event_hint'] ?? null));
+        $crowdSituation = $input['crowd_situation'] ?? null;
         $rangeHint = $input['left_behind_range'] ?? ($input['left_behind_range_hint'] ?? null);
         $langHint = $input['language'] ?? ($input['language_hint'] ?? null);
         $reporterSource = (string) ($input['reporter_source'] ?? 'commuter_tap');
+        $anonHash = isset($input['anonymous_device_hash']) ? trim((string) $input['anonymous_device_hash']) : null;
+        $busPlate = isset($input['bus_plate']) && trim((string) $input['bus_plate']) !== ''
+            ? strtoupper(trim((string) $input['bus_plate']))
+            : null;
 
         $aiPayload = null;
         try {
@@ -110,13 +160,29 @@ class FlowBalanceService
             $langHint,
         );
 
-        $route = (string) ($parsed['route'] ?? ($routeHint ?: '138'));
-        $stop = (string) ($parsed['stop'] ?? ($stopHint ?: 'Pannipitiya'));
-        $direction = (string) ($parsed['direction'] ?? ($dirHint ?: 'Colombo'));
-        $event = strtoupper((string) ($parsed['event'] ?? 'BUS_FULL')) === 'BUS_SKIPPED' ? 'BUS_SKIPPED' : 'BUS_FULL';
-        $range = (string) ($parsed['left_behind_range'] ?? '4-10');
-        $estCount = (int) ($parsed['estimated_count'] ?? ($range === '1-3' ? 2 : ($range === '10+' ? 14 : 8)));
-        $language = (string) ($parsed['language'] ?? 'en');
+        $route = (string) ($routeHint ?: ($parsed['route'] ?? '138'));
+        $stop = (string) ($stopHint ?: ($parsed['stop'] ?? 'Pannipitiya'));
+        $direction = (string) ($dirHint ?: ($parsed['direction'] ?? 'Colombo'));
+        $event = strtoupper((string) ($eventHint ?: ($parsed['event'] ?? 'BUS_FULL'))) === 'BUS_SKIPPED' ? 'BUS_SKIPPED' : 'BUS_FULL';
+        $allowedRanges = ['1-3', '4-10', '10+', '1-5', '6-15', '15+'];
+        $range = in_array((string) $rangeHint, $allowedRanges, true)
+            ? (string) $rangeHint
+            : (string) ($parsed['left_behind_range'] ?? '6-15');
+        $rangeCounts = [
+            '1-3' => 2,
+            '4-10' => 8,
+            '10+' => 14,
+            '1-5' => 3,
+            '6-15' => 10,
+            '15+' => 18,
+        ];
+        $estCount = (int) ($parsed['estimated_count'] ?? ($rangeCounts[$range] ?? 10));
+        if (in_array((string) $rangeHint, $allowedRanges, true)) {
+            $estCount = $rangeCounts[$range];
+        }
+        $language = (string) ($parsed['language'] ?? ($langHint ?: 'en'));
+        $resolvedCrowdSituation = $crowdSituation
+            ?: ($event === 'BUS_SKIPPED' ? 'Bus Passed / Skipped Full' : 'Bus Full / No Space');
 
         $bucket10m = (int) floor(now()->timestamp / 600);
         $dedupKey = $route . '|' . strtolower(str_replace(' ', '_', trim($stop))) . '|' . $bucket10m;
@@ -128,26 +194,34 @@ class FlowBalanceService
             || $existing->count() >= 2
             || (($parsed['verification'] ?? '') === 'verified');
         $verification = $isVerified ? 'verified' : 'pending';
+        $awardedPoints = 15;
+        $recordedAt = now();
 
-        UnservedPassengerDemand::create([
+        $demand = UnservedPassengerDemand::create([
             'route' => $route,
             'stop' => $stop,
             'direction' => $direction,
+            'bus_plate' => $busPlate,
             'event' => $event,
+            'crowd_situation' => $resolvedCrowdSituation,
             'left_behind_range' => $range,
             'estimated_count' => $estCount,
             'language' => $language,
             'verification' => $verification,
             'dedup_group_key' => $dedupKey,
             'reporter_source' => $reporterSource,
-            'raw_input' => $text ?: "{$event} at {$stop} (Route {$route})",
-            'confidence' => $reporterSource === 'operator_crew' ? 0.92 : ($text ? 0.86 : 0.78),
-            'reported_at' => now(),
+            'anonymous_device_hash' => $anonHash,
+            'raw_input' => $text ?: "{$resolvedCrowdSituation} ({$range} left behind) at {$stop} (Route {$route})",
+            'confidence' => $reporterSource === 'operator_crew' ? 0.92 : ($text ? 0.86 : 0.82),
+            'community_points_awarded' => $awardedPoints,
+            'reported_at' => $recordedAt,
         ]);
 
         if ($isVerified && $existing->isNotEmpty()) {
             UnservedPassengerDemand::where('dedup_group_key', $dedupKey)->update(['verification' => 'verified']);
         }
+
+        $pointsInfo = $this->awardCommunityPoints($anonHash, $awardedPoints, $stop);
 
         $groupCount = $existing->count() + 1;
         $groupedDuplicates = max(0, $groupCount - $distinctSources->count());
@@ -162,10 +236,29 @@ class FlowBalanceService
 
         return [
             'status' => 'ok',
+            'report' => [
+                'id' => $demand->id,
+                'report_code' => 'LB-' . str_pad((string) $demand->id, 4, '0', STR_PAD_LEFT),
+                'route_number' => $route,
+                'stop_name' => $stop,
+                'direction' => $direction,
+                'bus_plate' => $busPlate ?? 'Not Required / N/A',
+                'event_type' => $event,
+                'crowd_situation' => $resolvedCrowdSituation,
+                'left_behind_range' => $range,
+                'estimated_count' => $estCount,
+                'verification_status' => $verification,
+                'ai_confidence' => $demand->confidence,
+                'reported_date' => $recordedAt->format('Y-m-d'),
+                'reported_time' => $recordedAt->format('h:i:s A'),
+                'anonymous_hash_short' => $anonHash ? substr($anonHash, 0, 8) . '...' : 'anon',
+            ],
             'route' => $route,
             'stop' => $stop,
             'direction' => $direction,
+            'bus_plate' => $busPlate ?? 'Not Required / N/A',
             'event' => $event,
+            'crowd_situation' => $resolvedCrowdSituation,
             'left_behind_range' => $range,
             'language' => $language,
             'verification' => $verification,
@@ -173,9 +266,149 @@ class FlowBalanceService
             'dedup_group_key' => $dedupKey,
             'group_report_count' => $groupCount,
             'grouped_duplicates' => $groupedDuplicates,
+            'reported_date' => $recordedAt->format('Y-m-d'),
+            'reported_time' => $recordedAt->format('h:i:s A'),
+            'community_points' => $pointsInfo,
             'queue_debt' => $queueDebt,
             'trust_summary' => $this->getTrustSummary($route, $stop),
         ];
+    }
+
+    public function getStopIntelligence(string $route, string $stop, string $direction): array
+    {
+        $rows = UnservedPassengerDemand::where('route', $route)
+            ->when($stop !== '', fn ($q) => $q->whereRaw('LOWER(stop) = ?', [strtolower($stop)]))
+            ->orderByDesc('id')
+            ->limit(80)
+            ->get();
+
+        $totalReports = $rows->count();
+        $unserved = $totalReports > 0
+            ? (int) $rows->groupBy('dedup_group_key')->sum(fn ($grp) => $grp->max('estimated_count'))
+            : null;
+
+        $routeBuses = ActiveBus::with('route')
+            ->whereHas('route', fn ($q) => $q->where('route_number', $route))
+            ->get();
+
+        $nextBus = $routeBuses->sortBy('eta_next_stop_minutes')->first();
+        $nextFreeSeats = $nextBus ? $this->getOccupancyTier($nextBus->crowd_level)['estimated_free_seats'] : null;
+
+        $queueData = [
+            'unserved_passengers' => $unserved,
+            'current_queue' => $unserved,
+            'projected_queue' => $unserved !== null ? max(0, $unserved + 6 - min($unserved + 6, (int) ($nextFreeSeats ?? 0))) : null,
+            'next_bus_free_seats' => $nextFreeSeats,
+            'capacity_deficit' => $unserved !== null && $nextFreeSeats !== null ? max(0, $unserved - $nextFreeSeats) : null,
+            'severity' => $unserved === null
+                ? 'Awaiting real data'
+                : ($unserved >= 15 ? 'Critical Backlog' : ($unserved >= 6 ? 'High Pressure' : 'Moderate')),
+            'recommendation' => $unserved === null
+                ? 'No real commuter left-behind reports logged for this stop yet.'
+                : ($unserved >= 10
+                    ? "Live backlog of {$unserved} stranded commuters on Route {$route} at {$stop}. Relief dispatch review recommended."
+                    : "Live backlog of {$unserved} commuters logged at {$stop}."),
+        ];
+
+        $trustSummary = $this->getTrustSummary($route, $stop);
+        $independent = (int) ($trustSummary['independent_reports'] ?? 0);
+        $trustPayload = [
+            'total_reports' => $totalReports > 0 ? $totalReports : null,
+            'independent_reports' => $totalReports > 0 ? $independent : null,
+            'grouped_duplicates' => $totalReports > 0 ? (int) ($trustSummary['grouped_duplicates'] ?? 0) : null,
+            'newest_report_age' => $totalReports > 0 ? (($trustSummary['age_newest_minutes'] ?? 0) . ' min ago') : '—',
+            'confidence_pct' => $totalReports > 0 ? ($trustSummary['confidence_tier'] === 'High' ? 92 : ($trustSummary['confidence_tier'] === 'Medium' ? 78 : 62)) : null,
+            'confidence_label' => $totalReports > 0 ? ($trustSummary['confidence_tier'] . ' confidence') : 'Not assessed',
+            'status_label' => $totalReports > 0 ? 'Real-time community reports verified' : 'Awaiting real commuter reports',
+            'operator_confirmation' => ($trustSummary['operator_crew_verified'] ?? false) ? 'Confirmed by SLTB / Stand Officer' : 'Awaiting crew verification',
+            'validity_note' => $totalReports > 0
+                ? 'Calculated exclusively from real timestamped submissions in this 10-minute window.'
+                : 'Zero fake reports shown — metrics activate on real commuter submission.',
+        ];
+
+        $exchange = $this->getCapacityExchange();
+        $dispatch = $this->getDispatchRecommendations();
+
+        return [
+            'status' => 'ok',
+            'route_number' => $route,
+            'stop_name' => $stop,
+            'direction' => $direction,
+            'queue_debt' => $queueData,
+            'trust' => $trustPayload,
+            'capacity_exchange' => $exchange,
+            'dispatch' => [
+                'high_pressure_segments' => collect($exchange['segments'] ?? [])->where('status', '!=', 'Balanced')->count(),
+                'balanced_segments' => collect($exchange['segments'] ?? [])->where('status', 'Balanced')->count(),
+                'bus_bunching_zones' => count($exchange['overlay_layers']['bus_bunching_zones'] ?? []),
+                'predicted_demand_zones' => count($exchange['overlay_layers']['predicted_demand_zones'] ?? []),
+                'recommendations' => $dispatch['recommendations'] ?? [],
+            ],
+            'operational_impact' => [],
+        ];
+    }
+
+    public function getMapOverlaysGeoJson(string $routeFilter = 'all', array $requestedLayers = []): array
+    {
+        $exchange = $this->getCapacityExchange();
+        $layers = $exchange['overlay_layers'] ?? [];
+        $features = [];
+
+        foreach ($layers as $layerKey => $points) {
+            if (! empty($requestedLayers) && ! in_array($layerKey, $requestedLayers, true)) {
+                continue;
+            }
+            if (! is_array($points)) {
+                continue;
+            }
+            foreach ($points as $pt) {
+                if (! isset($pt['lat'], $pt['lng'])) {
+                    continue;
+                }
+                if ($routeFilter !== 'all' && isset($pt['route']) && (string) $pt['route'] !== $routeFilter) {
+                    continue;
+                }
+                $features[] = [
+                    'type' => 'Feature',
+                    'geometry' => [
+                        'type' => 'Point',
+                        'coordinates' => [(float) $pt['lng'], (float) $pt['lat']],
+                    ],
+                    'properties' => array_merge($pt, ['layer' => $layerKey]),
+                ];
+            }
+        }
+
+        return [
+            'type' => 'FeatureCollection',
+            'features' => $features,
+        ];
+    }
+
+    public function detectStrandedHelpText(?string $text): bool
+    {
+        $raw = trim((string) $text);
+        if ($raw === '') {
+            return false;
+        }
+        $lower = strtolower($raw);
+        foreach ([
+            'bus is full', 'bus full', 'buses full', 'passed full', 'left behind', 'stranded',
+            'need help', "can't board", 'cant board', 'no space', 'skipped',
+            'පිරිලා', 'ඉතිරි', 'නැගගන්න බැරි', 'ඉන්නවා', 'දාලා ගියා', 'බස් දෙකක්',
+            'pirila', 'innawa', 'nagaganna', 'ithiri', 'dala giya',
+            'நிரம்பிய', 'ஏற முடியவில்லை', 'நிற்கிறோம்',
+        ] as $cue) {
+            if (str_contains($raw, $cue) || str_contains($lower, $cue)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function parseVoiceRescueLocally(?string $text, ?string $routeHint = null, ?string $stopHint = null, ?string $dirHint = null): array
+    {
+        return $this->extractLeftBehindLocally($text, $routeHint, $stopHint, $dirHint, 'BUS_FULL', '6-15', null);
     }
 
     public function listRecentLeftBehind(int $limit = 30): array
@@ -637,11 +870,17 @@ class FlowBalanceService
                 }
             }
         }
+        $allowedRanges = ['1-3', '4-10', '10+', '1-5', '6-15', '15+'];
         if ($count !== null) {
-            $range = $count <= 3 ? '1-3' : ($count <= 10 ? '4-10' : '10+');
+            if (in_array((string) $rangeHint, ['1-5', '6-15', '15+'], true)) {
+                $range = $count <= 5 ? '1-5' : ($count <= 15 ? '6-15' : '15+');
+            } else {
+                $range = $count <= 3 ? '1-3' : ($count <= 10 ? '4-10' : '10+');
+            }
         } else {
-            $range = in_array($rangeHint, ['1-3', '4-10', '10+'], true) ? $rangeHint : '4-10';
-            $count = $range === '1-3' ? 2 : ($range === '10+' ? 14 : 8);
+            $range = in_array($rangeHint, $allowedRanges, true) ? $rangeHint : '4-10';
+            $rangeMap = ['1-3' => 2, '4-10' => 8, '10+' => 14, '1-5' => 3, '6-15' => 10, '15+' => 18];
+            $count = $rangeMap[$range] ?? 8;
         }
 
         return [

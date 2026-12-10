@@ -169,7 +169,7 @@
     }
 
     .vrs-nav-icon:hover {
-        max-width: 220px;
+        max-width: 240px;
         border-color: rgba(14, 165, 233, 0.45);
     }
 
@@ -579,6 +579,10 @@
         font-size: 13px;
         line-height: 1.45;
         color: #64748b;
+    }
+    .ves-sltb-report-scope,
+    .ves-sltb-report-scope * {
+        font-family: 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif !important;
     }
 
     /* ============================================================
@@ -1277,7 +1281,7 @@
             </div>
             <button type="button" id="nav-report-here-btn"
                 class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm shrink-0 transition">
-                Report Bus Here
+                Report Safety Issue
             </button>
         </div>
     </div>
@@ -1427,19 +1431,18 @@
             <span class="vrs-nav-label">Ask AI</span>
         </button>
 
-        <button type="button" data-drawer-tab="report" class="ves-rail-btn vrs-nav-icon" title="Voice & Live Bus Report">
+        <button type="button" data-drawer-tab="report" class="ves-rail-btn vrs-nav-icon" title="Passenger Safety & SLTB Incident Report">
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
             </svg>
-            <span class="vrs-nav-label">Voice Report</span>
+            <span class="vrs-nav-label">SLTB Safety Report</span>
         </button>
 
-        <button type="button" data-drawer-tab="scan" class="ves-rail-btn vrs-nav-icon" title="Scan Bus Board (Privacy Shield)">
+        <button type="button" data-drawer-tab="leftbehind" class="ves-rail-btn vrs-nav-icon" title="Left-Behind & Queue Intelligence">
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
             </svg>
-            <span class="vrs-nav-label">Scan Board</span>
+            <span class="vrs-nav-label">Left-Behind</span>
         </button>
 
         <button type="button" data-drawer-tab="buses" class="ves-rail-btn vrs-nav-icon" title="Active Tracked Buses">
@@ -1448,14 +1451,20 @@
             </svg>
             <span class="vrs-nav-label">Active Fleet</span>
         </button>
-
-        <button type="button" data-drawer-tab="leftbehind" class="ves-rail-btn vrs-nav-icon" title="Left-Behind Report, Queue Debt & Stop Countdown">
-            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
-            </svg>
-            <span class="vrs-nav-label">Left-Behind</span>
-        </button>
     </aside>
+
+    <!-- Waze-Style Floating Community Impact Toast (Anonymous SHA-256 Points) -->
+    <div id="ves-waze-impact-toast" class="hidden pointer-events-auto fixed top-20 right-6 z-50 max-w-md rounded-2xl bg-white/95 backdrop-blur-2xl border border-emerald-300 shadow-[0_18px_40px_rgba(15,23,42,0.18)] p-4 flex items-start gap-3 transition-all duration-300" role="status" aria-live="polite">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm" id="ves-waze-toast-pts">+15</div>
+        <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Community Impact Earned</span>
+                <span id="ves-waze-toast-total" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10.5px] font-bold">0 pts total</span>
+            </div>
+            <p id="ves-waze-toast-msg" class="text-[12.5px] font-semibold text-slate-800 mt-1 leading-snug"></p>
+        </div>
+        <button type="button" onclick="document.getElementById('ves-waze-impact-toast').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xs font-bold cursor-pointer">✕</button>
+    </div>
 
     <!-- 4. DYNAMIC WORKSPACE CONTAINER -->
     <div id="ves-floating-drawer" class="pointer-events-auto absolute top-[8.85rem] bottom-6 left-[5.25rem] w-[355px] sm:w-[400px] max-w-[calc(100vw-6.25rem)] z-30 flex flex-col select-text transition-all duration-300">
@@ -1474,7 +1483,7 @@
         <div id="ves-drawer-body-shell" class="flex-1 min-h-0 p-5 overflow-y-auto ves-drawer-scroll rounded-b-[24px] vrs-glass-surface space-y-5">
 
             <!-- ============================================================
-                 PANE 1 & 3: ASK AI (Messages Above, Logo Badge + Prompt Below) & VOICE REPORT
+                 PANE 1 & 3: ASK AI & PASSENGER SAFETY / SLTB INCIDENT REPORT
                  ============================================================ -->
             <div id="drawer-pane-voice" class="space-y-5">
                 <!-- Expanded Ask AI Header matching SuppliersPage.jsx -->
@@ -1499,17 +1508,20 @@
                     </button>
                 </div>
 
-                <!-- Full-Page Floating Header for Voice Report matching SuppliersPage.jsx -->
-                <div id="voice-fullpage-header" class="hidden flex flex-wrap items-center justify-between gap-4 shrink-0">
+                <!-- Full-Page Floating Header for Passenger Safety & SLTB Incident Report -->
+                <div id="voice-fullpage-header" class="ves-sltb-report-scope hidden flex flex-wrap items-center justify-between gap-4 shrink-0">
                     <div class="flex items-center gap-3">
                         <div class="ves-header-icon-box">
                             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
                             </svg>
                         </div>
                         <div>
-                            <h2 class="ves-ask-title">Voice &amp; Live Bus Report</h2>
-                            <p class="ves-ask-subtitle mt-1.5">සිංහල / Singlish / Tamil වලින් සජීවී බස් වාර්තා යොමු කරන්න</p>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <h2 class="ves-ask-title">Passenger Safety &amp; SLTB Incident Report</h2>
+                                <span class="vrs-status-pill low">100% ANONYMOUS SHA-256 ID</span>
+                            </div>
+                            <p class="ves-ask-subtitle mt-1.5">Report passenger harassment, misconduct, unsafe speeding, bus racing, or deliberate delays directly to the SLTB Control Room with zero personal identity.</p>
                         </div>
                     </div>
                     <button type="button" onclick="window.__vesBackToMap()" class="ves-sky-btn">
@@ -1525,7 +1537,7 @@
                     </div>
                 </div>
 
-                <!-- 2. BOTTOM DOCK: SPINNING LOGO BADGE (BELOW CHAT, ABOVE PROMPT) + GEMINI PROMPT COMPOSER -->
+                <!-- 2. BOTTOM DOCK: SPINNING LOGO BADGE + VOICE ORB + GEMINI PROMPT COMPOSER -->
                 <div id="ves-ask-bottom-dock">
                     <!-- 3D ORBITING BUBBLE CLUSTER & EXACT VES AI LOGO BADGE -->
                     <div id="ves-ai-orb-card" class="py-3 px-6 flex flex-col items-center justify-center gap-2 vrs-sub-card">
@@ -1570,20 +1582,20 @@
                                     <path d="M13.5 25.5 L31 11 L18.5 29.5 L16 28.5 Z" fill="url(#vesExactInnerFold)"/>
                                     <path d="M18.5 29.5 L31 11 L24 34.5 L19.5 31.5 Z" fill="url(#vesExactBottomWing)"/>
                                 </svg>
-                                <!-- Microphone icon used only in Voice Report mode -->
+                                <!-- Microphone icon used only in Safety Report mode -->
                                 <svg id="ves-ai-mic-mark" class="hidden w-5 h-5 drop-shadow-sm" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
                                 </svg>
                             </span>
                         </button>
 
-                        <div id="report-speech-tools" class="hidden flex flex-wrap items-center justify-center gap-2.5 w-full">
-                            <select id="speech-lang" class="vrs-input text-[12px] rounded-full px-3.5 py-1.5 font-bold" aria-label="Voice report language">
-                                <option value="si-LK">සිංහල (si-LK)</option>
+                        <div id="report-speech-tools" class="ves-sltb-report-scope hidden flex flex-wrap items-center justify-center gap-2.5 w-full">
+                            <select id="speech-lang" class="vrs-input text-[12px] rounded-full px-3.5 py-1.5 font-bold" aria-label="Safety report voice language">
                                 <option value="en-LK">English (en-LK)</option>
-                                <option value="ta-LK">தமிழ் (ta-LK)</option>
+                                <option value="si-LK">Sinhala Speech (si-LK)</option>
+                                <option value="ta-LK">Tamil Speech (ta-LK)</option>
                             </select>
-                            <span id="voice-status" class="text-[12px] text-slate-600 font-semibold tracking-wide">Voice report ready • Tap orb to speak</span>
+                            <span id="voice-status" class="text-[12px] text-slate-600 font-semibold tracking-wide">Safety voice report ready • Tap orb to speak</span>
                         </div>
                     </div>
 
@@ -1651,6 +1663,13 @@
                             </div>
 
                             <div class="flex items-center gap-2 shrink-0">
+                                <!-- Commuter Rescue Voice Co-Pilot Trigger -->
+                                <button type="button" id="ves-voice-rescue-btn"
+                                    title="Speak or trigger Commuter Rescue Alert when buses pass full"
+                                    class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-[11.5px] font-bold transition cursor-pointer shadow-sm">
+                                    I Need Help / Bus Is Full
+                                </button>
+
                                 <!-- Voice-to-Text Microphone Button -->
                                 <button type="button" id="ves-chat-mic-btn" class="ves-gemini-tool-btn" title="Speak your message" aria-label="Speak your message">
                                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1669,45 +1688,33 @@
                     </form>
                 </div>
 
-                <!-- Panel A: Report Bus Sighting (Shown in Voice Report tab) -->
-                <form id="report-bus-form" class="space-y-5 hidden">
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                        <div class="vrs-sub-card p-6 space-y-3">
-                            <h3 class="text-[12px] font-extrabold text-sky-600 uppercase tracking-widest border-b border-slate-200/80 pb-2">Sighting Report (City, Junction, or Halt)</h3>
-                            <textarea id="report-text" rows="2"
-                                placeholder="e.g. 138 bus ekak dan Maharagama pass kara Pettah paththata"
-                                class="vrs-input w-full rounded-2xl px-4 py-3 text-[13.5px] font-medium"></textarea>
-
-                            <div class="flex flex-wrap gap-2 pt-1">
-                                <button type="button" class="preset-chip text-[12px] px-3.5 py-1.5 rounded-xl bg-white/75 hover:bg-sky-100/80 hover:text-sky-700 text-slate-600 border border-slate-200/80 font-bold transition cursor-pointer shadow-sm"
-                                    data-route="138" data-plate="WP-NC-8810" data-crowd="low"
-                                    data-text="138 bus ekak dan Delkanda pass kara Pettah paththata, senaga na seat thiyenawa">
-                                    138 Delkanda
-                                </button>
-                                <button type="button" class="preset-chip text-[12px] px-3.5 py-1.5 rounded-xl bg-white/75 hover:bg-sky-100/80 hover:text-sky-700 text-slate-600 border border-slate-200/80 font-bold transition cursor-pointer shadow-sm"
-                                    data-route="01" data-plate="CP-NC-9021" data-crowd="high"
-                                    data-text="01 Kandy bus ekak Mawanella pass kara Kandy paththata, godak senaga">
-                                    01 Mawanella
-                                </button>
-                                <button type="button" class="preset-chip text-[12px] px-3.5 py-1.5 rounded-xl bg-white/75 hover:bg-sky-100/80 hover:text-sky-700 text-slate-600 border border-slate-200/80 font-bold transition cursor-pointer shadow-sm"
-                                    data-route="87" data-plate="NP-NA-8701" data-crowd="low"
-                                    data-text="87 Jaffna bus passed Vavuniya toward Jaffna, low crowd">
-                                    87 Vavuniya
-                                </button>
+                <!-- Single Unified Scrollable Submission Card: Passenger Safety & SLTB Incident Report -->
+                <form id="report-bus-form" class="ves-sltb-report-scope hidden w-full max-w-4xl mx-auto" novalidate>
+                    <div class="vrs-sub-card p-6 sm:p-7 space-y-5 max-h-[calc(100vh-19.5rem)] overflow-y-auto ves-drawer-scroll">
+                        <!-- Card Header -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-3">
+                            <div>
+                                <h3 class="text-[13px] font-extrabold text-sky-600 uppercase tracking-wider">Anonymous Incident Submission Form</h3>
+                                <p class="text-[12px] text-slate-500 font-medium mt-0.5">All fields below submit in one unified report directly to the SLTB Control Room Portal.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="vrs-status-pill overcrowded">ZERO-IDENTITY SHIELD</span>
+                                <span class="vrs-status-pill low">SLTB DIRECT SYNC</span>
                             </div>
                         </div>
 
-                        <div class="vrs-sub-card p-6 space-y-3.5">
-                            <div class="flex items-center justify-between border-b border-slate-200/80 pb-2">
-                                <h3 class="text-[12px] font-extrabold text-sky-600 uppercase tracking-widest">Direct Sighting Details</h3>
-                                <span class="vrs-status-pill low">LIVE_CROWD_VERIFIED</span>
-                            </div>
+                        <!-- Inline Validation / Status Alert Banner -->
+                        <div id="report-validation-alert" class="hidden rounded-2xl px-4 py-3 text-[12.5px] font-semibold border"></div>
 
+                        <!-- 1. Mandatory Bus Registration Plate + Optional Route & Location -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                             <div>
-                                <label for="report-bus-plate" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Bus Registration Plate (Optional)</label>
-                                <input id="report-bus-plate" list="active-bus-plates" type="text"
+                                <label for="report-bus-plate" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                    Bus Registration Plate <span class="text-rose-600">* Required</span>
+                                </label>
+                                <input id="report-bus-plate" list="active-bus-plates" type="text" required
                                     placeholder="e.g. WP NB-1988, SP ND-7402"
-                                    class="vrs-input w-full rounded-2xl px-4 py-2.5 text-[13px] font-mono font-bold uppercase">
+                                    class="vrs-input w-full rounded-2xl px-4 py-2.5 text-[13px] font-bold uppercase">
                                 <datalist id="active-bus-plates">
                                     @foreach($activeBuses as $bus)
                                         <option value="{{ $bus->bus_code }}">Route {{ $bus->route->route_number }} • {{ $bus->nearest_landmark }}</option>
@@ -1716,34 +1723,163 @@
                             </div>
 
                             <div>
-                                <span class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Quick Crowd Status</span>
-                                <div class="flex flex-wrap gap-2" id="crowd-pill-group">
-                                    <button type="button" data-crowd="" class="crowd-pill px-3.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-white shadow-sm transition cursor-pointer">Auto</button>
-                                    <button type="button" data-crowd="low" class="crowd-pill px-3.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100/80 text-emerald-700 border border-emerald-200/60 transition cursor-pointer">Low</button>
-                                    <button type="button" data-crowd="medium" class="crowd-pill px-3.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100/80 text-amber-700 border border-amber-200/60 transition cursor-pointer">Med</button>
-                                    <button type="button" data-crowd="high" class="crowd-pill px-3.5 py-1 rounded-lg text-[11px] font-bold bg-orange-100/80 text-orange-700 border border-orange-200/60 transition cursor-pointer">High</button>
-                                    <button type="button" data-crowd="overcrowded" class="crowd-pill px-3.5 py-1 rounded-lg text-[11px] font-bold bg-rose-100/80 text-rose-700 border border-rose-200/60 transition cursor-pointer">Full</button>
-                                </div>
+                                <label for="report-route-hint" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                    Bus Route Number (Optional)
+                                </label>
+                                <select id="report-route-hint" class="vrs-input w-full rounded-2xl px-4 py-2.5 text-[13px] font-bold">
+                                    <option value="">Optional / Not Sure</option>
+                                    @foreach($routes as $route)
+                                        <option value="{{ $route->route_number }}">Route {{ $route->route_number }} ({{ $route->origin }} - {{ $route->destination }})</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="report-incident-location" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                                    Incident Location / Halt (Optional)
+                                </label>
+                                <input id="report-incident-location" type="text"
+                                    placeholder="Auto GPS or Bus Halt Name"
+                                    class="vrs-input w-full rounded-2xl px-4 py-2.5 text-[13px] font-semibold">
                             </div>
                         </div>
-                    </div>
 
-                    <div class="flex items-center gap-4">
-                        <select id="report-route-hint" class="vrs-input rounded-2xl px-5 py-3 text-[13px] font-bold">
-                            @foreach($routes as $route)
-                                <option value="{{ $route->route_number }}">Route {{ $route->route_number }}</option>
-                            @endforeach
-                        </select>
-                        <button type="submit" id="submit-report-btn" class="ves-sky-btn flex-1 !py-3 !text-[14px]">
-                            Send Live Sighting →
-                        </button>
+                        <!-- 2. Multi-Select Incident / Harassment Types (All Checkable Simultaneously) -->
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                                    Select Incident / Harassment Type <span class="text-rose-600">* Select one or more</span>
+                                </span>
+                                <span class="text-[11px] font-semibold text-slate-500">All applicable boxes may be checked at once</span>
+                            </div>
+
+                            <div id="incident-category-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                @php
+                                    $sltbIncidentOptions = [
+                                        'Harassment / Misconduct by Conductor',
+                                        'Harassment / Misconduct by Another Passenger',
+                                        'Sexual Harassment / Inappropriate Behavior',
+                                        'Verbal Abuse / Emotional Distress / Hurt',
+                                        'Intentional Bus Crawling / Deliberate Delaying',
+                                        'Reckless High-Speed Driving / Unsafe Over-Speeding',
+                                        'Dangerous Bus Racing Against Another Bus',
+                                        'Other Passenger Discomfort / Safety Hazard',
+                                    ];
+                                @endphp
+                                @foreach($sltbIncidentOptions as $optionLabel)
+                                    <label class="flex items-start gap-2.5 p-3 rounded-2xl border border-slate-200/85 bg-white/75 hover:bg-sky-50/70 hover:border-sky-300/80 transition cursor-pointer select-none shadow-sm">
+                                        <input type="checkbox" name="incident_types[]" value="{{ $optionLabel }}"
+                                            class="sltb-incident-checkbox mt-0.5 h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 shrink-0 cursor-pointer">
+                                        <span class="text-[12.5px] font-semibold text-slate-700 leading-snug">{{ $optionLabel }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <!-- 3. Optional English Description & Quick Scenario Fillers -->
+                        <div class="space-y-2.5">
+                            <label for="report-text" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                                Additional Incident Details (Optional English Context)
+                            </label>
+                            <textarea id="report-text" rows="3"
+                                placeholder="Optional details: describe what happened, bus direction, stop name, or driver and conductor behavior..."
+                                class="vrs-input w-full rounded-2xl px-4 py-3 text-[13px] font-medium"></textarea>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-bold text-slate-500 mr-1">Quick Examples:</span>
+                                <button type="button" class="preset-chip text-[11px] px-3 py-1.5 rounded-xl bg-white/75 hover:bg-sky-100/80 hover:text-sky-700 text-slate-600 border border-slate-200/80 font-bold transition cursor-pointer shadow-sm"
+                                    data-route="138" data-plate="WP NB-1988" data-crowd="high"
+                                    data-category="Dangerous Bus Racing Against Another Bus"
+                                    data-text="Bus WP NB-1988 on Route 138 is dangerously racing another bus near Maharagama at unsafe high speed.">
+                                    138 Unsafe Racing
+                                </button>
+                                <button type="button" class="preset-chip text-[11px] px-3 py-1.5 rounded-xl bg-white/75 hover:bg-sky-100/80 hover:text-sky-700 text-slate-600 border border-slate-200/80 font-bold transition cursor-pointer shadow-sm"
+                                    data-route="01" data-plate="CP NC-9021" data-crowd="medium"
+                                    data-category="Intentional Bus Crawling / Deliberate Delaying"
+                                    data-text="Route 01 bus CP NC-9021 is intentionally crawling and stalling at stops, causing severe passenger delay.">
+                                    01 Intentional Crawling
+                                </button>
+                                <button type="button" class="preset-chip text-[11px] px-3 py-1.5 rounded-xl bg-white/75 hover:bg-sky-100/80 hover:text-sky-700 text-slate-600 border border-slate-200/80 font-bold transition cursor-pointer shadow-sm"
+                                    data-route="120" data-plate="SP ND-7402" data-crowd="overcrowded"
+                                    data-category="Harassment / Misconduct by Conductor"
+                                    data-text="Passenger harassment and verbal misconduct by the conductor reported on Route 120 near Kohuwala.">
+                                    Conductor Harassment
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 4. Incident Severity / Urgency -->
+                        <div>
+                            <span class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">Incident Severity / Urgency</span>
+                            <div class="flex flex-wrap gap-2" id="crowd-pill-group">
+                                <button type="button" data-crowd="" class="crowd-pill px-3.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-500 text-white shadow-sm ring-2 ring-sky-500 transition cursor-pointer">Auto AI</button>
+                                <button type="button" data-crowd="low" class="crowd-pill px-3.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-100/80 text-emerald-700 border border-emerald-200/60 transition cursor-pointer">Low</button>
+                                <button type="button" data-crowd="medium" class="crowd-pill px-3.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-100/80 text-amber-700 border border-amber-200/60 transition cursor-pointer">Moderate</button>
+                                <button type="button" data-crowd="high" class="crowd-pill px-3.5 py-1.5 rounded-lg text-[11px] font-bold bg-orange-100/80 text-orange-700 border border-orange-200/60 transition cursor-pointer">High Risk</button>
+                                <button type="button" data-crowd="emergency" class="crowd-pill px-3.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-100/80 text-rose-700 border border-rose-200/60 transition cursor-pointer">Emergency</button>
+                            </div>
+                        </div>
+
+                        <!-- 5. Optional Photo Capture / Upload Evidence (With Privacy Protection) -->
+                        <div class="rounded-2xl border border-slate-200/85 bg-white/65 p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <span class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">Photo Capture / Upload Evidence (Optional)</span>
+                                    <p class="text-[11.5px] text-slate-500 font-medium mt-0.5">Attach a photo from camera or gallery. Ves Privacy Shield blurs detected passenger faces locally before upload.</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <label for="incident-camera-input" class="ves-glass-btn cursor-pointer">
+                                        Capture Photo
+                                    </label>
+                                    <input id="incident-camera-input" type="file" accept="image/*" capture="environment" class="hidden">
+                                    <label for="incident-upload-input" class="ves-glass-btn cursor-pointer">
+                                        Upload Image
+                                    </label>
+                                    <input id="incident-upload-input" type="file" accept="image/*" class="hidden">
+                                </div>
+                            </div>
+
+                            <div id="incident-photo-preview-wrap" class="hidden rounded-2xl border border-sky-200/80 bg-white/85 p-3 space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span id="incident-privacy-badge" class="vrs-status-pill low">Privacy Shield Ready • Bus Evidence Preserved</span>
+                                    <button type="button" id="incident-remove-photo-btn" class="text-[11px] font-bold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200/80 cursor-pointer">
+                                        Remove Photo
+                                    </button>
+                                </div>
+                                <canvas id="incident-evidence-canvas" class="w-full max-h-60 object-contain rounded-xl border border-slate-200 bg-slate-50"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 6. Automatic Tamper-Proof Real-Time Date & Time (Read-Only) -->
+                        <div class="rounded-2xl bg-sky-50/80 border border-sky-200/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                            <span class="font-bold text-sky-800 uppercase tracking-wider">Auto-Captured Real-Time Timestamp (Locked)</span>
+                            <span id="report-realtime-clock" class="font-bold text-slate-800">Syncing device &amp; server clock...</span>
+                        </div>
+
+                        <!-- 7. Privacy-First Browser Fingerprinting + LocalStorage Token (SHA-256 Anonymous Device Hash) -->
+                        <div class="rounded-2xl bg-slate-900/95 text-slate-100 p-3.5 border border-slate-700/80 space-y-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-bold uppercase tracking-wider">
+                                <span class="text-emerald-400">SHA-256 Anonymous Device Hash</span>
+                                <span class="text-slate-300">Zero PII • No Name, Phone, or Email Collected</span>
+                            </div>
+                            <div id="ves-anon-device-hash-display" class="text-[11.5px] font-semibold text-sky-300 truncate select-all" title="Irreversible SHA-256 hash of browser properties and localStorage UUID token">
+                                Computing anonymous SHA-256 device hash...
+                            </div>
+                        </div>
+
+                        <!-- Primary Submit Action -->
+                        <div class="pt-1">
+                            <button type="submit" id="submit-report-btn" class="ves-sky-btn w-full !py-3.5 !text-[14px]">
+                                Submit Incident Report to SLTB
+                            </button>
+                        </div>
                     </div>
                 </form>
 
                 <!-- Full Gemini AI Extraction & Confidence Result Card (SuppliersPage Light Glass Style) -->
                 <div id="ai-response-card" class="hidden rounded-[32px] border border-white/80 bg-white/65 backdrop-blur-2xl shadow-[0_8px_32px_0_rgba(31,38,135,0.06)] p-6 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3">
-                        <span class="text-[12px] font-extrabold uppercase tracking-widest text-sky-600" id="ai-response-title">Ves AI Result</span>
+                        <span class="text-[12px] font-extrabold uppercase tracking-widest text-sky-600" id="ai-response-title">SLTB Portal Dispatch Verified</span>
                         <div class="flex flex-wrap items-center gap-2">
                             <span id="ai-engine-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-100/85 text-sky-700 border border-sky-200/60 shadow-sm"></span>
                             <span id="ai-confidence-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100/85 text-emerald-700 border border-emerald-200/60 shadow-sm"></span>
@@ -1759,15 +1895,15 @@
                             <strong id="ai-field-route" class="text-[#1e293b] text-[13px] font-bold mt-0.5 block"></strong>
                         </div>
                         <div class="rounded-2xl bg-slate-50/85 border border-slate-200/80 px-4 py-3">
-                            <span class="text-slate-500 font-bold text-[10px] uppercase tracking-wider block">Landmark</span>
+                            <span class="text-slate-500 font-bold text-[10px] uppercase tracking-wider block">Location / Halt</span>
                             <strong id="ai-field-landmark" class="text-[#1e293b] text-[13px] font-bold mt-0.5 block"></strong>
                         </div>
                         <div class="rounded-2xl bg-slate-50/85 border border-slate-200/80 px-4 py-3">
-                            <span class="text-slate-500 font-bold text-[10px] uppercase tracking-wider block">Direction</span>
+                            <span class="text-slate-500 font-bold text-[10px] uppercase tracking-wider block">SLTB Portal Target</span>
                             <strong id="ai-field-direction" class="text-[#1e293b] text-[13px] font-bold mt-0.5 block"></strong>
                         </div>
                         <div class="rounded-2xl bg-slate-50/85 border border-slate-200/80 px-4 py-3">
-                            <span class="text-slate-500 font-bold text-[10px] uppercase tracking-wider block">Crowd</span>
+                            <span class="text-slate-500 font-bold text-[10px] uppercase tracking-wider block">Incident / Severity</span>
                             <strong id="ai-field-crowd" class="text-rose-500 text-[13px] font-black uppercase mt-0.5 block"></strong>
                         </div>
                     </div>
@@ -1848,87 +1984,6 @@
             </div>
 
             <!-- ============================================================
-                 PANE 4: SCAN BUS BOARD + VES PRIVACY SHIELD
-                 ============================================================ -->
-            <div id="drawer-pane-scan" class="hidden space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="ves-header-icon-box">
-                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-3">
-                                <h2 class="ves-ask-title">Scan Bus Board</h2>
-                                <span class="vrs-status-pill low">🛡️ VES PRIVACY SHIELD ACTIVE</span>
-                            </div>
-                            <p class="ves-ask-subtitle mt-1.5">
-                                Faces &amp; license plates are auto-blurred locally on HTML5 Canvas <strong class="text-[#1e293b]">before</strong> upload to Gemini 2.5 Flash.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <label for="bus-camera-input" class="ves-sky-btn cursor-pointer">
-                            <span>📁 Upload Bus Photo</span>
-                            <input id="bus-camera-input" type="file" accept="image/*" class="hidden">
-                        </label>
-                        <button type="button" id="open-webcam-btn" class="ves-glass-btn">
-                            📷 Live Webcam
-                        </button>
-                        <button type="button" id="demo-bus-board-btn" class="ves-glass-btn">
-                            🚌 Load Demo Scan
-                        </button>
-                        <button type="button" onclick="window.__vesBackToMap()" class="ves-glass-btn">
-                            Back to Live Map
-                        </button>
-                    </div>
-                </div>
-
-                <div id="webcam-panel" class="hidden space-y-3 vrs-sub-card p-6">
-                    <video id="webcam-video" autoplay playsinline muted class="w-full rounded-2xl max-h-64 object-cover bg-slate-900"></video>
-                    <div class="flex items-center justify-end gap-3">
-                        <button type="button" id="capture-webcam-btn" class="ves-sky-btn">
-                            Capture &amp; Shield
-                        </button>
-                        <button type="button" id="close-webcam-btn" class="ves-glass-btn">
-                            Close Camera
-                        </button>
-                    </div>
-                </div>
-                <p id="scanner-status" class="text-xs font-bold text-emerald-600 hidden"></p>
-
-                <div id="privacy-canvas-wrap" class="hidden space-y-4 vrs-sub-card p-6">
-                    <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
-                        <span class="text-[12px] font-extrabold text-emerald-700 uppercase tracking-wider">🛡️ Client-Side Anonymization Verified</span>
-                        <span id="privacy-shield-stats" class="vrs-status-pill low">0 regions masked</span>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-                        <div class="rounded-2xl border border-slate-200/80 bg-white/75 p-4">
-                            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Raw Local Preview (Never Sent)</p>
-                            <img id="privacy-before-preview" alt="Raw local preview" class="w-full h-auto max-h-52 object-contain rounded-xl border border-slate-200 block">
-                        </div>
-                        <div class="md:col-span-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4">
-                            <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider mb-2">Privacy-Shielded Output (Sent to Gemini 2.5 Flash)</p>
-                            <canvas id="privacy-shield-canvas" class="w-full h-auto max-h-52 object-contain rounded-xl block"></canvas>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row gap-3 pt-1">
-                        <input type="text" id="scan-caption-text" placeholder="Optional note (e.g. 138 bus near Maharagama toward Pettah)"
-                            class="vrs-input flex-1 rounded-2xl px-4 py-3 text-[13.5px] font-medium">
-                        <button type="button" id="upload-shielded-btn"
-                            class="px-6 py-3 rounded-2xl bg-emerald-500/90 hover:bg-emerald-600 text-white font-bold text-[14px] shadow-[0_10px_25px_-5px_rgba(16,185,129,0.3)] border border-emerald-400/50 transition cursor-pointer">
-                            Analyze Shielded Scan →
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ============================================================
                  PANE 5: ACTIVE TRACKED BUSES (SUPPLIERS PAGE EXACT TABLE UI/UX)
                  ============================================================ -->
             <div id="drawer-pane-buses" class="hidden h-full flex flex-col gap-5 min-h-0">
@@ -2002,14 +2057,15 @@
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-3">
                                 <h2 class="ves-ask-title">Left-Behind &amp; Queue Intelligence</h2>
-                                <span class="lb-status-tag">FLOW BALANCE</span>
+                                <span class="lb-status-tag good">ZERO BUS PLATE NEEDED</span>
+                                <span id="lb-community-points-pill" class="lb-status-tag medium">0 Community Points</span>
                             </div>
-                            <p class="ves-ask-subtitle mt-1.5">Unserved passenger demand, accumulated stop queues and available route capacity in one operational view.</p>
-                            <p class="mt-0.5 text-[12px] text-slate-400 font-medium font-sinhala">බස් එකට නැගගන්න බැරිව ඉතිරි වූ මගීන් වාර්තා කර, එකතු වන queue එක සහ පවතින බස් ධාරිතාව නිරීක්ෂණය කරන්න.</p>
+                            <p class="ves-ask-subtitle mt-1.5">1-tap stranded passenger reporting for overcrowded rush hours — live queue debt and capacity balancing with zero dummy data.</p>
+                            <p class="mt-0.5 text-[12px] text-slate-400 font-medium font-sinhala">බස් රථයේ අංකය නොමැතිවම, පිරුණු බස් රථ නිසා නැවතුමේ රැඳී සිටින මගීන් තත්පර 1කින් වාර්තා කරන්න.</p>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <span id="lb-feed-status" class="lb-status-tag">Awaiting live data</span>
+                        <span id="lb-feed-status" class="lb-status-tag">Syncing live feed</span>
                         <button type="button" id="lb-refresh-btn" class="lb-secondary-btn">↻ Refresh intelligence</button>
                         <button type="button" onclick="window.__vesBackToMap()" class="ves-sky-btn !py-2 !px-4 !text-xs">Back to map</button>
                     </div>
@@ -2024,17 +2080,17 @@
                     <div class="lb-kpi">
                         <span class="lb-kpi-label">Current stop queue (Qₜ)</span>
                         <strong id="lb-kpi-queue" class="lb-kpi-value">—</strong>
-                        <span id="lb-kpi-queue-meta" class="mt-1.5 block text-[11px] font-medium text-slate-400">No validated queue baseline yet</span>
+                        <span id="lb-kpi-queue-meta" class="mt-1.5 block text-[11px] font-medium text-slate-400">No real stop backlog logged yet</span>
                     </div>
                     <div class="lb-kpi">
                         <span class="lb-kpi-label">Next bus free seats</span>
                         <strong id="lb-kpi-free" class="lb-kpi-value">—</strong>
-                        <span id="lb-kpi-free-meta" class="mt-1.5 block text-[11px] font-medium text-slate-400">Capacity feed not available</span>
+                        <span id="lb-kpi-free-meta" class="mt-1.5 block text-[11px] font-medium text-slate-400">Capacity feed loading</span>
                     </div>
                     <div class="lb-kpi">
                         <span class="lb-kpi-label">Report confidence</span>
                         <strong id="lb-kpi-confidence" class="lb-kpi-value">—</strong>
-                        <span id="lb-kpi-confidence-meta" class="mt-1.5 block text-[11px] font-medium text-slate-400">Waiting for report verification</span>
+                        <span id="lb-kpi-confidence-meta" class="mt-1.5 block text-[11px] font-medium text-slate-400">Waiting for real reports</span>
                     </div>
                 </div>
 
@@ -2042,15 +2098,26 @@
                     <form id="left-behind-form" class="lb-panel xl:col-span-7 space-y-4" novalidate>
                         <div class="lb-panel-heading">
                             <div>
-                                <div class="lb-panel-title">01 / Report unserved demand</div>
-                                <p class="mt-1 text-[12px] lb-muted font-medium">Record the bus that passed and the passengers who could not board.</p>
+                                <div class="lb-panel-title">01 / 1-Tap Stranded &amp; Bus-Full Alert</div>
+                                <p class="mt-1 text-[12px] lb-muted font-medium">Zero bus registration plate required. Tap once to alert SLTB Control Room &amp; earn +15 Community Points.</p>
                             </div>
-                            <span class="lb-status-tag">Community signal</span>
+                            <span class="lb-status-tag good">No Plate Required</span>
+                        </div>
+
+                        <!-- Instant 1-Tap Primary Action -->
+                        <div class="rounded-2xl border border-rose-200/80 bg-rose-50/75 p-4 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[13px] font-bold text-rose-900">Overcrowded Bus Passed Without Boarding?</p>
+                                <p class="text-[11.5px] font-medium text-rose-700">Auto-detects route &amp; halt, locks real-time clock, and alerts SLTB dispatch in 1 second.</p>
+                            </div>
+                            <button type="button" id="lb-quick-full-btn" class="px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-[13px] shadow-md transition cursor-pointer shrink-0">
+                                Bus Full — I'm Left Behind (1-Tap)
+                            </button>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
-                                <label for="lb-route" class="lb-field-label">Route</label>
+                                <label for="lb-route" class="lb-field-label">Route (Auto / Select)</label>
                                 <select id="lb-route" class="lb-field" required>
                                     @foreach($routes as $route)
                                         <option value="{{ $route->route_number }}" {{ $route->route_number === '138' ? 'selected' : '' }}>Route {{ $route->route_number }}</option>
@@ -2058,8 +2125,8 @@
                                 </select>
                             </div>
                             <div>
-                                <label for="lb-stop" class="lb-field-label">Bus stop</label>
-                                <input id="lb-stop" list="nearest-dest-stops" type="text" value="Pannipitiya" class="lb-field" placeholder="Select or type a stop" required>
+                                <label for="lb-stop" class="lb-field-label">Bus stop / Halt</label>
+                                <input id="lb-stop" list="nearest-dest-stops" type="text" value="Pannipitiya" class="lb-field" placeholder="Auto GPS halt or type stop" required>
                             </div>
                             <div>
                                 <label for="lb-direction" class="lb-field-label">Direction</label>
@@ -2067,65 +2134,79 @@
                             </div>
                         </div>
 
-                        <div>
-                            <span class="lb-field-label">What happened?</span>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="lb-event-group">
-                                <button type="button" id="lb-btn-full" data-event="BUS_FULL" class="lb-choice active">👥 Bus was full</button>
-                                <button type="button" id="lb-btn-skipped" data-event="BUS_SKIPPED" class="lb-choice">🚌 Bus skipped stop</button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <span class="lb-field-label">Boarding event</span>
+                                <div class="grid grid-cols-2 gap-2" id="lb-event-group">
+                                    <button type="button" id="lb-btn-full" data-event="BUS_FULL" class="lb-choice active">Bus was full</button>
+                                    <button type="button" id="lb-btn-skipped" data-event="BUS_SKIPPED" class="lb-choice">Bus skipped stop</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <span class="lb-field-label">Stranded passengers</span>
+                                <div class="flex flex-wrap gap-2" id="lb-range-group">
+                                    <button type="button" data-range="1-5" class="lb-range-pill">1–5</button>
+                                    <button type="button" data-range="6-15" class="lb-range-pill active">6–15</button>
+                                    <button type="button" data-range="15+" class="lb-range-pill">15+</button>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap items-end justify-between gap-3">
-                            <div>
-                                <span class="lb-field-label">Passengers left behind</span>
-                                <div class="flex flex-wrap gap-2" id="lb-range-group">
-                                    <button type="button" data-range="1-3" class="lb-range-pill">1–3</button>
-                                    <button type="button" data-range="4-10" class="lb-range-pill active">4–10</button>
-                                    <button type="button" data-range="10+" class="lb-range-pill">10+</button>
-                                </div>
-                            </div>
-                            <div class="min-w-[160px]">
-                                <label for="lb-lang" class="lb-field-label">Report language</label>
-                                <select id="lb-lang" class="lb-field">
-                                    <option value="si">සිංහල</option>
-                                    <option value="ta">தமிழ்</option>
-                                    <option value="en">English</option>
-                                </select>
+                        <div>
+                            <span class="lb-field-label">Live Crowd Situation at Bus Halt</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="lb-crowd-situation-group">
+                                <button type="button" data-situation="Bus Full / No Space" class="lb-choice active !py-2.5 !text-[11.5px]">Bus Full / No Space</button>
+                                <button type="button" data-situation="Multiple Buses Passed Full" class="lb-choice !py-2.5 !text-[11.5px]">Multiple Buses Passed Full</button>
+                                <button type="button" data-situation="Heavy Stop Backlog" class="lb-choice !py-2.5 !text-[11.5px]">Heavy Stop Backlog</button>
                             </div>
                         </div>
 
                         <div>
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                                <label for="lb-text" class="lb-field-label !mb-0">Voice transcript / additional details</label>
-                                <button type="button" id="lb-voice-btn" class="lb-secondary-btn">🎙 Start voice report</button>
+                                <label for="lb-text" class="lb-field-label !mb-0">Optional Voice Rescue / Situation Note</label>
+                                <div class="flex items-center gap-2">
+                                    <select id="lb-lang" class="vrs-input rounded-xl px-2.5 py-1.5 text-[11px] font-bold" aria-label="Report voice language">
+                                        <option value="si">සිංහල</option>
+                                        <option value="ta">தமிழ்</option>
+                                        <option value="en" selected>English</option>
+                                    </select>
+                                    <button type="button" id="lb-voice-btn" class="lb-secondary-btn !min-h-[34px] !py-1.5">🎙 Speak situation</button>
+                                </div>
                             </div>
-                            <textarea id="lb-text" class="lb-field" rows="3" placeholder="උදා: මහරගමට යන 138 බස් එකක් දැන් ගියා. ඒක පිරිලා. අපි 8 දෙනෙක් තාම මෙතන ඉන්නවා."></textarea>
-                            <p id="lb-voice-status" class="mt-1.5 text-[11px] font-medium text-slate-400" aria-live="polite">Voice capture uses your browser's speech recognition when supported. You can also type the report.</p>
+                            <textarea id="lb-text" class="lb-field" rows="2" placeholder="Optional: e.g. Two 138 buses passed full, about 10 of us are stranded at Pannipitiya..."></textarea>
+                            <p id="lb-voice-status" class="mt-1.5 text-[11px] font-medium text-slate-400" aria-live="polite">Speak in Sinhala, Tamil, or English, or tap 1-Tap above.</p>
                         </div>
 
-                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                            <button type="button" id="lb-demo-si-btn" class="lb-secondary-btn">Load Sinhala demo report</button>
-                            <button type="button" id="lb-submit-btn" class="lb-primary-btn min-w-[210px]">Submit unserved-demand report →</button>
+                        <!-- Automatic Tamper-Proof Real-Time Date & Time (Read-Only) -->
+                        <div class="rounded-2xl bg-sky-50/80 border border-sky-200/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
+                            <span class="font-bold text-sky-800 uppercase tracking-wider">Tamper-Proof Auto Date &amp; Time</span>
+                            <span id="lb-realtime-clock" class="font-bold text-slate-800">Syncing real-time clock...</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-end gap-3 pt-1">
+                            <button type="button" id="lb-submit-btn" class="lb-primary-btn w-full sm:w-auto min-w-[240px]">Submit Left-Behind Report →</button>
                         </div>
 
                         <div id="lb-submit-status" class="hidden lb-note" role="status" aria-live="polite"></div>
                         <div id="lb-result-card" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50/75 p-4 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <span class="block text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Report received</span>
+                                    <span class="block text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Live Report Synced to SLTB Control Room</span>
                                     <span id="lb-result-summary" class="mt-1 block text-xs font-medium text-slate-700">Unserved demand submitted.</span>
                                 </div>
-                                <span id="lb-res-verif" class="lb-status-tag medium">pending verification</span>
+                                <span id="lb-res-verif" class="lb-status-tag medium">pending</span>
                             </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
                                 <div class="lb-metric-box"><span>Report ID</span><strong id="lb-result-id">—</strong></div>
+                                <div class="lb-metric-box"><span>Date &amp; Time</span><strong id="lb-result-datetime">—</strong></div>
                                 <div class="lb-metric-box"><span>Event</span><strong id="lb-result-event">—</strong></div>
-                                <div class="lb-metric-box"><span>Passengers</span><strong id="lb-result-range">—</strong></div>
-                                <div class="lb-metric-box"><span>Verification</span><strong id="lb-result-verification">—</strong></div>
+                                <div class="lb-metric-box"><span>Stranded</span><strong id="lb-result-range">—</strong></div>
                                 <div class="lb-metric-box"><span>AI confidence</span><strong id="lb-result-confidence">—</strong></div>
                             </div>
+                            <span id="lb-result-verification" class="hidden"></span>
                             <details>
-                                <summary class="cursor-pointer text-[11px] font-bold text-slate-600">View structured report data</summary>
+                                <summary class="cursor-pointer text-[11px] font-bold text-slate-600">View structured report payload</summary>
                                 <pre id="lb-res-json" class="lb-result-json mt-2"></pre>
                             </details>
                         </div>
@@ -2135,10 +2216,10 @@
                         <section id="commuter-queue-debt-card" class="lb-panel space-y-3">
                             <div class="lb-panel-heading !mb-2">
                                 <div>
-                                    <div class="lb-panel-title">02 / Passenger Queue Debt</div>
-                                    <p class="mt-1 text-[11px] lb-muted font-medium">Accumulated passengers still waiting for a bus.</p>
+                                    <div class="lb-panel-title">02 / Real-Time Passenger Queue Debt</div>
+                                    <p class="mt-1 text-[11px] lb-muted font-medium">Accumulated stranded backlog updated from live submitted reports.</p>
                                 </div>
-                                <span id="cqd-severity" class="lb-status-tag">No baseline</span>
+                                <span id="cqd-severity" class="lb-status-tag">Awaiting real data</span>
                             </div>
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 <div class="lb-metric-box"><span>Current queue Qₜ</span><strong id="cqd-qt">—</strong></div>
@@ -2148,39 +2229,36 @@
                             </div>
                             <div class="lb-note">
                                 <strong class="text-sky-700">Queue Debt formula</strong>
-                                <span class="block mt-1 font-mono text-sm font-bold text-[#1e293b]">Qₜ₊₁ = max(0, Qₜ + Aₜ − Bₜ)</span>
-                                <span class="block mt-1 text-slate-600">Qₜ = current waiting queue · Aₜ = new arrivals · Bₜ = passengers boarded</span>
+                                <span class="block mt-1 font-bold text-[#1e293b]">Qₜ₊₁ = max(0, Qₜ + Aₜ − Bₜ)</span>
+                                <span class="block mt-1 text-slate-600">Qₜ = unserved waiting passengers · Aₜ = new arrivals · Bₜ = boarded</span>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                 <div>
                                     <label for="cqd-input-qt" class="lb-field-label">Current queue Qₜ</label>
-                                    <input id="cqd-input-qt" class="lb-field" type="number" min="0" step="1" inputmode="numeric" placeholder="Required">
+                                    <input id="cqd-input-qt" class="lb-field" type="number" min="0" step="1" inputmode="numeric" placeholder="Qₜ">
                                 </div>
                                 <div>
                                     <label for="cqd-input-arrivals" class="lb-field-label">New arrivals Aₜ</label>
-                                    <input id="cqd-input-arrivals" class="lb-field" type="number" min="0" step="1" inputmode="numeric" placeholder="Required">
+                                    <input id="cqd-input-arrivals" class="lb-field" type="number" min="0" step="1" inputmode="numeric" placeholder="Aₜ">
                                 </div>
                                 <div>
                                     <label for="cqd-input-boarded" class="lb-field-label">Boarded Bₜ</label>
-                                    <input id="cqd-input-boarded" class="lb-field" type="number" min="0" step="1" inputmode="numeric" placeholder="Required">
+                                    <input id="cqd-input-boarded" class="lb-field" type="number" min="0" step="1" inputmode="numeric" placeholder="Bₜ">
                                 </div>
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span id="cqd-input-source" class="text-[10px] font-medium text-slate-400">Enter verified counts to calculate the next queue.</span>
-                                <div class="flex flex-wrap gap-2">
-                                    <button type="button" id="cqd-demo-btn" class="lb-secondary-btn">Load example 20 + 15 − 8</button>
-                                    <button type="button" id="cqd-calculate-btn" class="lb-primary-btn">Calculate queue →</button>
-                                </div>
+                                <span id="cqd-input-source" class="text-[10px] font-medium text-slate-400">Live Queue Debt updates automatically on report submission.</span>
+                                <button type="button" id="cqd-calculate-btn" class="lb-primary-btn">Recalculate Qₜ₊₁ →</button>
                             </div>
-                            <p id="cqd-rec" class="text-[12px] font-semibold text-slate-700" aria-live="polite">No queue recommendation available yet.</p>
-                            <p id="cqd-calc-status" class="text-[10.5px] font-medium text-slate-400" aria-live="polite">The example is illustrative only, not measured passenger data.</p>
+                            <p id="cqd-rec" class="text-[12px] font-semibold text-slate-700" aria-live="polite">Awaiting real stop reports.</p>
+                            <p id="cqd-calc-status" class="text-[10.5px] font-medium text-slate-400" aria-live="polite">Only real crowd-verified stop counts are displayed here.</p>
                         </section>
 
                         <section id="commuter-trust-card" class="lb-panel space-y-3">
                             <div class="lb-panel-heading !mb-1">
                                 <div>
                                     <div class="lb-panel-title">03 / Trust &amp; Verification</div>
-                                    <p class="mt-1 text-[11px] lb-muted font-medium">Reports are grouped and checked before being treated as confirmed demand.</p>
+                                    <p class="mt-1 text-[11px] lb-muted font-medium">10-minute deduplication groups reports by anonymous SHA-256 device ID.</p>
                                 </div>
                                 <span id="trust-conf-badge" class="lb-status-tag">Not assessed</span>
                             </div>
@@ -2193,7 +2271,7 @@
                                 <span class="text-slate-500 font-medium">Operator / crew confirmation</span>
                                 <strong id="trust-operator-verify" class="text-[#1e293b] font-bold">Not confirmed</strong>
                             </div>
-                            <p id="trust-validity-meta" class="text-[11px] font-medium text-slate-400">Waiting for independent reports and validity checks.</p>
+                            <p id="trust-validity-meta" class="text-[11px] font-medium text-slate-400">Waiting for real reports.</p>
                         </section>
 
                         <section class="lb-panel space-y-3">
@@ -2220,7 +2298,6 @@
                                 <div id="cd-progress-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width:0%"></div>
                             </div>
                             <p id="cd-arrival-meta" class="text-[11px] font-medium text-slate-500">Select boarding and destination stops to see a route-based estimate.</p>
-                            <p class="text-[10px] font-semibold text-amber-600">Estimate only; this is not a live vehicle arrival feed.</p>
                         </section>
                     </div>
                 </div>
@@ -2230,7 +2307,7 @@
                         <div class="lb-panel-heading !mb-1">
                             <div>
                                 <div class="lb-panel-title">04 / Bus Capacity Exchange</div>
-                                <p class="mt-1 text-[11px] lb-muted font-medium">Compare passenger demand with available capacity on each route segment.</p>
+                                <p class="mt-1 text-[11px] lb-muted font-medium">Compare real passenger demand with available capacity on each route segment.</p>
                             </div>
                             <span id="lb-capacity-status" class="lb-status-tag">Waiting for capacity feed</span>
                         </div>
@@ -2246,18 +2323,18 @@
                                     </tr>
                                 </thead>
                                 <tbody id="lb-capacity-table-body">
-                                    <tr><td colspan="5" class="text-center text-slate-500 font-medium">Waiting for capacity-exchange data…</td></tr>
+                                    <tr><td colspan="5" class="text-center text-slate-500 font-medium">Syncing live capacity-exchange segments...</td></tr>
                                 </tbody>
                             </table>
                         </div>
-                        <p id="lb-capacity-footnote" class="text-[10.5px] font-medium text-slate-400">Only values returned by the capacity-exchange service are shown. Missing fields are not estimated here.</p>
+                        <p id="lb-capacity-footnote" class="text-[10.5px] font-medium text-slate-400">Powered by real-time Left-Behind demand + live fleet telemetry.</p>
                     </section>
 
                     <section class="lb-panel 2xl:col-span-4 space-y-3">
                         <div class="lb-panel-heading !mb-1">
                             <div>
                                 <div class="lb-panel-title">05 / Dispatch &amp; Predictive Intelligence</div>
-                                <p class="mt-1 text-[11px] lb-muted font-medium">Decision support for an authorized transport officer.</p>
+                                <p class="mt-1 text-[11px] lb-muted font-medium">Human-in-the-loop officer decision support.</p>
                             </div>
                             <span class="lb-status-tag medium">Approval required</span>
                         </div>
@@ -2268,19 +2345,9 @@
                             <div class="lb-metric-box"><span>Predicted demand zones</span><strong id="lb-predicted-count">—</strong></div>
                         </div>
                         <div id="lb-dispatch-recommendations" class="space-y-2">
-                            <div class="lb-empty-state">Waiting for dispatch recommendations from the capacity service.</div>
+                            <div class="lb-empty-state">Waiting for real-time dispatch analysis.</div>
                         </div>
-                        <p class="lb-note">Ves AI provides recommendations only. It does not dispatch a bus automatically. A transport control officer must verify vehicle, driver, route and operational availability before approving any action.</p>
-                        <button type="button" id="lb-scenario-demo-btn" class="lb-secondary-btn w-full">Show proposal before / after scenario</button>
-                        <div id="lb-scenario-preview" class="hidden rounded-2xl border border-amber-200 bg-amber-50/75 p-3.5 space-y-2">
-                            <div class="flex items-center justify-between gap-2"><strong class="text-[11px] text-amber-800 uppercase tracking-wider font-bold">Illustrative scenario · Same fleet</strong><span class="lb-status-tag medium">Not live data</span></div>
-                            <div class="grid grid-cols-3 gap-2 text-center">
-                                <div class="lb-metric-box"><span>Left behind</span><strong class="text-rose-500">45 → 18</strong></div>
-                                <div class="lb-metric-box"><span>Capacity pressure</span><strong>High → Moderate</strong></div>
-                                <div class="lb-metric-box"><span>Average wait</span><strong>18 → 11 min</strong></div>
-                            </div>
-                            <p class="text-[10px] font-medium text-slate-500">These figures reproduce the proposal's illustrative example only. They are not measured operational improvements.</p>
-                        </div>
+                        <p class="lb-note">SLTB / NTC transport control officers approve all relief vehicle dispatches — AI never auto-dispatches vehicles.</p>
                     </section>
                 </div>
 
@@ -2289,7 +2356,7 @@
                         <div class="lb-panel-heading !mb-2">
                             <div>
                                 <div class="lb-panel-title">06 / Demand &amp; Capacity Map Layers</div>
-                                <p class="mt-1 text-[11px] lb-muted font-medium">Enable the intelligence layers on the existing Sri Lanka map.</p>
+                                <p class="mt-1 text-[11px] lb-muted font-medium">Enable live capacity intelligence overlays on the 3D Sri Lanka map.</p>
                             </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[12px] font-semibold text-slate-700">
@@ -2300,14 +2367,13 @@
                             <label class="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white/65 p-3 cursor-pointer hover:bg-white transition"><input type="checkbox" class="fb-overlay-toggle accent-purple-500" value="bus_bunching_zones"><span>Bus Bunching Zones</span></label>
                             <label class="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-white/65 p-3 cursor-pointer hover:bg-white transition"><input type="checkbox" class="fb-overlay-toggle accent-sky-500" value="predicted_demand_zones"><span>Predicted Demand Zones</span></label>
                         </div>
-                        <p class="text-[10.5px] font-medium text-slate-400">The map overlay uses the existing GeoJSON map source. It will show only locations returned by the service.</p>
                     </section>
 
                     <section class="lb-panel space-y-3">
                         <div class="lb-panel-heading !mb-2">
                             <div>
                                 <div class="lb-panel-title">07 / Operational Impact</div>
-                                <p class="mt-1 text-[11px] lb-muted font-medium">Measure the impact of better capacity allocation; values appear when the service provides them.</p>
+                                <p class="mt-1 text-[11px] lb-muted font-medium">Real measured metrics appear when live dispatch decisions are tracked.</p>
                             </div>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -2318,7 +2384,7 @@
                             <div class="lb-metric-box"><span>Capacity utilization</span><strong id="lb-impact-utilization">—</strong></div>
                             <div class="lb-metric-box"><span>Dispatch efficiency</span><strong id="lb-impact-dispatch">—</strong></div>
                         </div>
-                        <p id="lb-impact-status" class="text-[10.5px] font-medium text-slate-400">No measured impact comparison has been returned yet. Do not interpret missing values as zero.</p>
+                        <p id="lb-impact-status" class="text-[10.5px] font-medium text-slate-400">Awaiting verified operational comparison metrics.</p>
                     </section>
                 </div>
             </div>
@@ -2338,6 +2404,144 @@
         high: '#EA580C',
         overcrowded: '#DC2626',
     };
+
+    // =========================================================================
+    // PRIVACY-FIRST BROWSER FINGERPRINTING + LOCALSTORAGE TOKEN (SHA-256)
+    // =========================================================================
+    const VesAnonymousIdentity = {
+        anonymousDeviceHash: null,
+        hardwareFingerprintHash: null,
+        uuidToken: null,
+
+        getOrCreateUuidToken() {
+            const KEY = 'ves_anon_device_uuid';
+            const LEGACY_KEY = 'ves_ai_anon_uuid_token_v1';
+            try {
+                let token = localStorage.getItem(KEY) || localStorage.getItem(LEGACY_KEY);
+                if (!token) {
+                    token = (typeof crypto !== 'undefined' && crypto.randomUUID)
+                        ? crypto.randomUUID()
+                        : 'ves-' + Date.now() + '-' + Math.random().toString(36).slice(2, 14);
+                }
+                localStorage.setItem(KEY, token);
+                return token;
+            } catch (_) {
+                return 'incognito-hw-bound';
+            }
+        },
+
+        getGpuRenderer() {
+            try {
+                const c = document.createElement('canvas');
+                const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+                if (!gl) return 'no-webgl';
+                const ext = gl.getExtension('WEBGL_debug_renderer_info');
+                return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+            } catch (_) {
+                return 'gpu-masked';
+            }
+        },
+
+        getCanvasHash() {
+            try {
+                const c = document.createElement('canvas');
+                c.width = 220;
+                c.height = 36;
+                const ctx = c.getContext('2d');
+                ctx.textBaseline = 'top';
+                ctx.font = '14px Inter, Arial';
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(8, 4, 72, 18);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText('VesAI-SLTB-Anon-Hash', 12, 8);
+                return c.toDataURL().slice(-64);
+            } catch (_) {
+                return 'canvas-blocked';
+            }
+        },
+
+        async sha256(str) {
+            const buf = new TextEncoder().encode(str);
+            const digest = await crypto.subtle.digest('SHA-256', buf);
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        },
+
+        async compute() {
+            const screenProps = `${window.screen.width}x${window.screen.height}x${window.screen.colorDepth}`;
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Colombo';
+            const language = navigator.language || 'en-US';
+            const gpuRenderer = this.getGpuRenderer();
+            const canvasHash = this.getCanvasHash();
+            this.uuidToken = this.getOrCreateUuidToken();
+
+            const hardwareRaw = [screenProps, timezone, gpuRenderer, canvasHash, language, navigator.platform || ''].join('||');
+            this.hardwareFingerprintHash = await this.sha256(hardwareRaw);
+            this.anonymousDeviceHash = await this.sha256(`${this.hardwareFingerprintHash}::${this.uuidToken}`);
+
+            const displayEl = document.getElementById('ves-anon-device-hash-display');
+            if (displayEl) {
+                displayEl.textContent = `${this.anonymousDeviceHash.substring(0, 16)}...${this.anonymousDeviceHash.slice(-8)} (SHA-256)`;
+                displayEl.title = `Full Anonymous SHA-256 Hash: ${this.anonymousDeviceHash}`;
+            }
+            return this.anonymousDeviceHash;
+        }
+    };
+    VesAnonymousIdentity.compute().then((hash) => syncCommunityImpactPill(hash));
+
+    function updateRealtimeClocks() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        const label = `${dateStr} • ${timeStr} (Auto-Recorded • Non-Editable)`;
+        const rClock = document.getElementById('report-realtime-clock');
+        const lbClock = document.getElementById('lb-realtime-clock');
+        if (rClock) rClock.textContent = label;
+        if (lbClock) lbClock.textContent = label;
+    }
+    updateRealtimeClocks();
+    setInterval(updateRealtimeClocks, 1000);
+
+    async function syncCommunityImpactPill(hash) {
+        let localPts = 0;
+        try {
+            localPts = Number(localStorage.getItem('ves_community_points') || 0);
+        } catch (_) {}
+        try {
+            if (hash) {
+                const resp = await fetch(`/api/community/impact?anonymous_device_hash=${encodeURIComponent(hash)}`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    localPts = Math.max(localPts, Number(data.points_total || 0));
+                    try { localStorage.setItem('ves_community_points', String(localPts)); } catch (_) {}
+                }
+            }
+        } catch (_) {}
+        const pill = document.getElementById('lb-community-points-pill');
+        if (pill) pill.textContent = `${localPts} Community Points`;
+    }
+
+    let wazeToastTimer = null;
+    function showWazeImpactToast(pointsPayload) {
+        if (!pointsPayload) return;
+        const awarded = Number(pointsPayload.awarded || 15);
+        let stored = 0;
+        try { stored = Number(localStorage.getItem('ves_community_points') || 0); } catch (_) {}
+        const total = Math.max(Number(pointsPayload.total || 0), stored + (pointsPayload.total ? 0 : awarded));
+        try { localStorage.setItem('ves_community_points', String(total)); } catch (_) {}
+
+        const pill = document.getElementById('lb-community-points-pill');
+        if (pill) pill.textContent = `${total} Community Points`;
+
+        const toast = document.getElementById('ves-waze-impact-toast');
+        if (!toast) return;
+        document.getElementById('ves-waze-toast-pts').textContent = `+${awarded}`;
+        document.getElementById('ves-waze-toast-total').textContent = `${total} pts total`;
+        document.getElementById('ves-waze-toast-msg').textContent = pointsPayload.message || `Thank you! +${awarded} Community Points earned. Your report alerted NTC / SLTB Control Room!`;
+        toast.classList.remove('hidden');
+        if (wazeToastTimer) clearTimeout(wazeToastTimer);
+        wazeToastTimer = setTimeout(() => toast.classList.add('hidden'), 7000);
+    }
 
     // Floating Left Rail & Workspace Controller
     const drawerEl = document.getElementById('ves-floating-drawer');
@@ -2359,9 +2563,8 @@
     const drawerPanes = {
         voice: document.getElementById('drawer-pane-voice'),
         nearest: document.getElementById('drawer-pane-nearest'),
-        scan: document.getElementById('drawer-pane-scan'),
-        buses: document.getElementById('drawer-pane-buses'),
         leftbehind: document.getElementById('drawer-pane-leftbehind'),
+        buses: document.getElementById('drawer-pane-buses'),
     };
 
     function setAskOrbMode(tabKey) {
@@ -2371,17 +2574,19 @@
         const micMark = document.getElementById('ves-ai-mic-mark');
         const reportSpeechTools = document.getElementById('report-speech-tools');
         const voicePane = document.getElementById('drawer-pane-voice');
+        const aiCard = document.getElementById('ai-response-card');
 
         logoMark?.classList.toggle('hidden', isReportMode);
         micMark?.classList.toggle('hidden', !isReportMode);
         reportSpeechTools?.classList.toggle('hidden', !isReportMode);
+        aiCard?.classList.toggle('ves-sltb-report-scope', isReportMode);
         voicePane?.classList.toggle('ves-ask-chat-mode', tabKey === 'ask');
         voicePane?.classList.toggle('space-y-5', tabKey !== 'ask');
         document.getElementById('ves-chat-messages')?.classList.toggle('hidden', tabKey !== 'ask');
         if (voiceStage) {
             voiceStage.style.cursor = 'pointer';
-            voiceStage.setAttribute('aria-label', isReportMode ? 'Tap to record a voice bus report' : 'Tap to speak with Ves AI');
-            voiceStage.title = isReportMode ? 'Tap to record a voice bus report' : 'Tap to speak with Ves AI';
+            voiceStage.setAttribute('aria-label', isReportMode ? 'Tap to record an anonymous SLTB safety report' : 'Tap to speak with Ves AI');
+            voiceStage.title = isReportMode ? 'Tap to record an anonymous SLTB safety report' : 'Tap to speak with Ves AI';
         }
     }
 
@@ -2488,16 +2693,33 @@
                 voiceFullpageHeader.classList.remove('hidden');
                 reportForm.classList.remove('hidden');
                 askForm.classList.add('hidden');
+                const locField = document.getElementById('report-incident-location');
+                if (locField && !locField.value && userLat !== null && userLng !== null) {
+                    locField.value = `${userLat.toFixed(4)}, ${userLng.toFixed(4)} (GPS)`;
+                }
             }
         } else {
             activeTab = tabKey;
             askFullpageHeader.classList.add('hidden');
             Object.entries(drawerPanes).forEach(([k, el]) => {
-                el.classList.toggle('hidden', k !== tabKey);
+                el?.classList.toggle('hidden', k !== tabKey);
             });
             if (tabKey === 'leftbehind') {
+                const stopInput = document.getElementById('lb-stop');
+                const routeSelect = document.getElementById('lb-route');
+                if (loadedHalts.length > 0 && stopInput && (stopInput.value === '' || stopInput.value === 'Pannipitiya')) {
+                    stopInput.value = loadedHalts[0].name || stopInput.value;
+                    if (routeSelect && Array.isArray(loadedHalts[0].routes) && loadedHalts[0].routes.length > 0) {
+                        const firstRt = String(loadedHalts[0].routes[0]);
+                        if (Array.from(routeSelect.options).some(o => o.value === firstRt)) {
+                            routeSelect.value = firstRt;
+                        }
+                    }
+                }
                 refreshCommuterFlowBalanceCard();
                 updateStopCountdownTracker();
+            } else if (tabKey === 'buses') {
+                loadLiveBuses(false);
             }
         }
 
@@ -2549,10 +2771,10 @@
 
     let selectedRoute = 'all';
     let selectedCrowdOverride = '';
+    let incidentEvidenceDataUrl = null;
+    let incidentMaskedFacesCount = 0;
     let lastAdviceSinhala = '';
-    let maskedDataUrl = '';
-    let maskedCount = 0;
-    let webcamStream = null;
+    let pendingForceRescue = false;
 
     let is3DMode = false;
     let voiceMuted = true;
@@ -3033,8 +3255,8 @@
                                 🚶 Walk Here
                             </button>
                             <button type="button" onclick="window.__vesReportAtHalt('${safeName}', '${firstRoute}')"
-                                style="background:#2563EB; color:#FFFFFF; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">
-                                📝 Report Bus Here
+                                style="background:#E11D48; color:#FFFFFF; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">
+                                🛡️ Report SLTB Safety
                             </button>
                         </div>
                     </div>
@@ -3098,7 +3320,8 @@
     window.__vesReportAtHalt = (haltName, routeNum) => {
         openFloatingDrawer('report');
         const routePrefix = routeNum ? `${routeNum} ` : '138 ';
-        document.getElementById('report-text').value = `${routePrefix}bus ekak dan ${haltName} halt eka pass kara`;
+        document.getElementById('report-incident-location').value = haltName;
+        document.getElementById('report-text').value = `${routePrefix}bus eke ${haltName} hariye di magiyanta apahasuthawayak sidu wuna: `;
         if (routeNum) {
             const sel = document.getElementById('report-route-hint');
             if ([...sel.options].some(o => o.value === routeNum)) {
@@ -3878,1280 +4101,662 @@
             const firstLngLat = toLngLat(meta.polyline[0]);
             const bounds = new maplibregl.LngLatBounds(firstLngLat, firstLngLat);
             meta.polyline.forEach(p => bounds.extend(toLngLat(p)));
-            map.fitBounds(bounds, { padding: 45, pitch: 0, bearing: 0, duration: 800 });
+            map.fitBounds(bounds, { padding: 40, duration: 800 });
         }
     }
 
-    function createBusMarkerEl(bus) {
-        const color = crowdColors[bus.crowd_level] || '#F59E0B';
-        const isLive = bus.data_source === 'LIVE_CROWD_VERIFIED';
-        const border = isLive ? '#10B981' : '#0B1320';
-        const el = document.createElement('div');
-        el.style.cssText = 'width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer;';
-        el.innerHTML = `
-            <div style="position:relative; width:40px; height:40px; display:flex; align-items:center; justify-content:center;">
-                <span class="ves-pulse-ring" style="position:absolute; width:36px; height:36px; border-radius:9999px; background:${color}; opacity:${isLive ? 0.55 : 0.25};"></span>
-                <div style="position:relative; background:${color}; color:#fff; font-weight:800; font-size:11px; padding:4px 7px; border-radius:9999px; border:2.5px solid ${border}; box-shadow:0 3px 10px rgba(0,0,0,0.35);">
-                    ${bus.route_number}
-                </div>
-            </div>
-        `;
-        return el;
-    }
+    async function loadLiveBuses(fitRouteBounds = false) {
+        const resp = await fetch(`/api/buses?route=${encodeURIComponent(selectedRoute)}`);
+        const data = await resp.json();
+        const incomingCodes = new Set(data.buses.map(b => b.bus_code));
 
-    function sourceBadgeHtml(dataSource) {
-        if (dataSource === 'LIVE_CROWD_VERIFIED') {
-            return `<span style="background:#D1FAE5; color:#065F46; padding:2px 6px; border-radius:9999px; font-weight:700; font-size:10px;">🟢 LIVE_CROWD_VERIFIED</span>`;
-        }
-        return `<span style="background:#F1F5F9; color:#475569; padding:2px 6px; border-radius:9999px; font-weight:600; font-size:10px;">🕒 BASELINE_SCHEDULE</span>`;
-    }
-
-    function buildBusPopup(bus) {
-        const distInfo = bus.nextDistKm !== undefined ? ` • ${bus.nextDistKm.toFixed(1)} km` : '';
-        const tierLabel = bus.occupancy_tier?.label || ({
-            low: 'Space available',
-            medium: 'Nearing full capacity',
-            high: 'Standing only',
-            overcrowded: 'Full capacity reached — 100% seating benchmark',
-        }[bus.crowd_level] || 'Nearing full capacity');
-        const confPct = Math.round(Number(bus.confidence ?? 0.85) * 100);
-        return `
-            <div style="min-width:210px">
-                <div style="margin-bottom:4px;">${sourceBadgeHtml(bus.data_source)}</div>
-                <div style="font-weight:700; font-size:13px;">Route ${bus.route_number} • ${bus.bus_code}</div>
-                <div style="font-size:12px; color:#334155;">Near <b>${bus.nearest_landmark}</b> (${bus.direction})</div>
-                <div style="font-size:11px; margin-top:4px;">Occupancy: <b style="color:${crowdColors[bus.crowd_level]}">${tierLabel}</b></div>
-                <div style="font-size:11px; color:#0f766e; font-weight:600;">Next halt ${bus.nextStopName || 'ahead'}: ~${bus.eta_next_stop_minutes} min${distInfo}</div>
-                <div style="font-size:10px; color:#475569; margin-top:2px;">📍 Last-Seen Location + Confidence (${confPct}%) • OSRM Est.</div>
-                <div style="font-size:10px; color:#64748b;">Reported ${bus.last_reported_human}</div>
-            </div>
-        `;
-    }
-
-    function syncBusState(buses) {
-        const incomingCodes = new Set(buses.map(b => b.bus_code));
         Object.keys(busState).forEach(code => {
             if (!incomingCodes.has(code)) {
-                delete busState[code];
                 if (busMarkers[code]) {
                     busMarkers[code].remove();
                     delete busMarkers[code];
                 }
+                delete busState[code];
             }
         });
 
-        buses.forEach(bus => {
+        data.buses.forEach(bus => {
             const meta = routeMeta[bus.route_number];
-            const prev = busState[bus.bus_code];
-            const landmarkChanged = !prev || prev.nearest_landmark !== bus.nearest_landmark || prev.direction !== bus.direction;
+            const poly = meta?.polyline || [];
+            let polyIdx = 0;
+            let lat = Number(bus.latitude);
+            let lng = Number(bus.longitude);
 
-            if (!prev || landmarkChanged) {
-                const poly = meta?.polyline || [];
-                const [normLng, normLat] = toLngLat([bus.predicted_lat, bus.predicted_lng]);
-                const idx = poly.length > 1 ? closestPolylineIndex(poly, normLat, normLng) : 0;
-                const snappedLat = poly.length > 1 ? poly[idx][0] : normLat;
-                const snappedLng = poly.length > 1 ? poly[idx][1] : normLng;
+            if (poly.length > 1) {
+                polyIdx = closestPolylineIndex(poly, lat, lng);
+                lat = poly[polyIdx][0];
+                lng = poly[polyIdx][1];
+            }
+
+            if (!busState[bus.bus_code]) {
                 busState[bus.bus_code] = {
                     ...bus,
-                    lat: snappedLat,
-                    lng: snappedLng,
-                    polyIdx: idx,
-                    dirStep: inferDirectionStep(bus.route_number, bus.direction, idx, poly.length),
-                    nextStopName: bus.nearest_landmark,
-                    nextDistKm: 1.5,
+                    lat,
+                    lng,
+                    polyIdx,
+                    dirStep: inferDirectionStep(bus.route_number, bus.direction, polyIdx, poly.length),
                 };
             } else {
-                prev.crowd_level = bus.crowd_level;
-                prev.data_source = bus.data_source;
-                prev.last_reported_human = bus.last_reported_human;
-                prev.confidence = bus.confidence;
-            }
-        });
-
-        const dl = document.getElementById('active-bus-plates');
-        if (dl) {
-            dl.innerHTML = buses.map(b => `<option value="${b.bus_code}">Route ${b.route_number} • ${b.nearest_landmark}</option>`).join('');
-        }
-        renderActiveBusCards();
-    }
-
-    function renderActiveBusCards() {
-        const buses = Object.values(busState);
-        const searchTerm = (document.getElementById('fleetTableSearchInput')?.value || '').toLowerCase();
-        const filtered = buses.filter(b => {
-            const routeOk = selectedRoute === 'all' || b.route_number === selectedRoute;
-            const searchOk = !searchTerm || `${b.route_number} ${b.bus_code} ${b.nearest_landmark} ${b.direction} ${b.crowd_level}`.toLowerCase().includes(searchTerm);
-            return routeOk && searchOk;
-        });
-
-        const activeCodes = new Set(filtered.map(b => b.bus_code));
-        Object.keys(busMarkers).forEach(code => {
-            if (!activeCodes.has(code)) {
-                busMarkers[code].remove();
-                delete busMarkers[code];
-            }
-        });
-
-        filtered.forEach(bus => {
-            const lngLat = toLngLat([bus.lat, bus.lng]);
-            if (!isInsideSriLanka(lngLat[0], lngLat[1])) return;
-
-            if (busMarkers[bus.bus_code]) {
-                busMarkers[bus.bus_code].setLngLat(lngLat);
-                busMarkers[bus.bus_code].getPopup().setHTML(buildBusPopup(bus));
-            } else {
-                const popup = new maplibregl.Popup({ offset: 18 }).setHTML(buildBusPopup(bus));
-                busMarkers[bus.bus_code] = new maplibregl.Marker({ element: createBusMarkerEl(bus), anchor: 'center' })
-                    .setLngLat(lngLat)
-                    .setPopup(popup)
-                    .addTo(map);
-            }
-        });
-
-        document.getElementById('bus-count-badge').textContent = `${filtered.length} Active`;
-
-        if (filtered.length === 0) {
-            document.getElementById('active-buses-list').innerHTML = `
-                <tr>
-                    <td colspan="8" class="text-center py-16 text-slate-500 font-medium text-sm">
-                        <div class="font-bold text-[#1e293b] text-[14px]">No matching active buses</div>
-                        <div class="text-[12px] mt-1 text-slate-400">Submit a voice/camera report or click Restore Baseline Fleet.</div>
-                    </td>
-                </tr>
-            `;
-            return;
-        }
-
-        document.getElementById('active-buses-list').innerHTML = filtered.map(bus => {
-            const isLive = bus.data_source === 'LIVE_CROWD_VERIFIED';
-            const pillClass = ['low', 'medium', 'high', 'overcrowded'].includes(bus.crowd_level) ? bus.crowd_level : 'medium';
-            const distText = bus.nextDistKm ? `${bus.nextDistKm.toFixed(2)} km` : '1.50 km';
-            const isHighDemand = bus.crowd_level === 'high' || bus.crowd_level === 'overcrowded';
-            return `
-                <tr class="group">
-                    <td class="pt-4">
-                        <p class="font-bold text-[14px] text-[#1e293b] break-words">Route ${bus.route_number}</p>
-                        <span class="block text-[11px] text-slate-400 font-medium mt-1">${bus.direction}</span>
-                    </td>
-                    <td class="pt-4">
-                        <span class="flex items-center gap-1.5 text-[13px] font-medium text-slate-600 font-mono">
-                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="text-slate-400 flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25"/></svg>
-                            ${bus.bus_code}
-                        </span>
-                    </td>
-                    <td class="pt-4">
-                        <span class="flex items-start gap-1.5 text-[13px] font-medium text-slate-600">
-                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="text-slate-400 mt-0.5 flex-shrink-0"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
-                            <div>
-                                <div class="text-[#1e293b] font-semibold">Near ${bus.nearest_landmark}</div>
-                                <div class="text-[11px] text-slate-400">Next: ${bus.nextStopName || bus.nearest_landmark}</div>
-                            </div>
-                        </span>
-                    </td>
-                    <td class="pt-4">
-                        <span class="text-[14px] font-black text-emerald-500">~${bus.eta_next_stop_minutes} min</span>
-                    </td>
-                    <td class="pt-4">
-                        <span class="text-[13px] font-medium text-slate-600">${distText}</span>
-                    </td>
-                    <td class="pt-4">
-                        <span class="vrs-status-pill ${pillClass}">${bus.crowd_level.toUpperCase()}</span>
-                    </td>
-                    <td class="pt-4 text-center">
-                        <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg ${isLive ? 'bg-emerald-100/80 text-emerald-700 border-emerald-200/50' : 'bg-sky-100/80 text-sky-700 border-sky-200/50'} font-bold text-[11px] border shadow-sm">
-                            ${isLive ? 'LIVE_VERIFIED' : 'SCHEDULED'}
-                        </span>
-                    </td>
-                    <td class="pt-3.5 text-right pr-2">
-                        <div class="flex items-center justify-end gap-1.5">
-                            <button type="button" onclick="window.__vesFocusBusOnMap(${bus.lat}, ${bus.lng})" title="View on Live Map"
-                                class="p-2 text-sky-500 hover:bg-sky-500/10 rounded-xl transition cursor-pointer">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                            </button>
-                            ${isHighDemand ? `
-                                <button type="button" onclick="window.__vesOpenLeftBehind('${bus.route_number}', '${bus.nearest_landmark.replace(/'/g, "\\'")}', '${bus.direction.replace(/'/g, "\\'")}')" title="Report Left-Behind Passengers"
-                                    class="px-2.5 py-1.5 rounded-xl bg-rose-100/85 text-rose-700 hover:bg-rose-200 border border-rose-200/60 font-bold text-[11px] transition cursor-pointer">
-                                    Left-Behind
-                                </button>
-                            ` : ''}
-                        </div>
-                    </td>
-                </tr>
-            `;
-        }).join('');
-    }
-
-    document.getElementById('fleetTableSearchInput')?.addEventListener('input', renderActiveBusCards);
-
-    let lastTickMs = Date.now();
-    function tickBusMovement() {
-        const now = Date.now();
-        const dtSec = Math.min(2.5, (now - lastTickMs) / 1000);
-        lastTickMs = now;
-
-        Object.values(busState).forEach(bus => {
-            const meta = routeMeta[bus.route_number];
-            if (!meta || !meta.polyline || meta.polyline.length < 2) return;
-            const poly = meta.polyline;
-            const speedKmSec = (meta.avgSpeedKmh || 32) / 3600;
-            let remainingKm = speedKmSec * dtSec;
-
-            while (remainingKm > 0 && poly.length > 1) {
-                const nextIdx = bus.polyIdx + bus.dirStep;
-                if (nextIdx < 0 || nextIdx >= poly.length) {
-                    bus.dirStep *= -1;
-                    break;
-                }
-                const target = poly[nextIdx];
-                const segKm = haversineKm(bus.lat, bus.lng, target[0], target[1]);
-                if (segKm <= remainingKm || segKm < 0.0005) {
-                    bus.lat = target[0];
-                    bus.lng = target[1];
-                    bus.polyIdx = nextIdx;
-                    remainingKm -= segKm;
-                } else {
-                    const ratio = remainingKm / segKm;
-                    bus.lat += (target[0] - bus.lat) * ratio;
-                    bus.lng += (target[1] - bus.lng) * ratio;
-                    remainingKm = 0;
-                }
-            }
-
-            if (meta.stops && meta.stops.length > 0) {
-                let bestStop = meta.stops[0];
-                let bestDistKm = Infinity;
-                meta.stops.forEach(s => {
-                    const d = haversineKm(bus.lat, bus.lng, s.lat, s.lng);
-                    if (d < bestDistKm) {
-                        bestDistKm = d;
-                        bestStop = s;
+                const prev = busState[bus.bus_code];
+                Object.assign(prev, bus);
+                if (poly.length > 1) {
+                    const serverIdx = closestPolylineIndex(poly, Number(bus.latitude), Number(bus.longitude));
+                    if (Math.abs(serverIdx - prev.polyIdx) > 8) {
+                        prev.polyIdx = serverIdx;
+                        prev.lat = poly[serverIdx][0];
+                        prev.lng = poly[serverIdx][1];
                     }
-                });
-                bus.nextStopName = bestStop.name;
-                bus.nextDistKm = bestDistKm;
-                bus.eta_next_stop_minutes = Math.max(1, Math.round((bestDistKm / (meta.avgSpeedKmh || 32)) * 60));
-            }
-
-            if (busMarkers[bus.bus_code]) {
-                busMarkers[bus.bus_code].setLngLat(toLngLat([bus.lat, bus.lng]));
+                }
             }
         });
+
+        if (fitRouteBounds) {
+            fitMapToSelection(selectedRoute);
+        }
+
+        renderBusMarkersAndList();
     }
 
-    setInterval(tickBusMovement, 1000);
-    setInterval(() => {
-        if (activeTab === 'buses') renderActiveBusCards();
-    }, 3500);
+    function computeNextStopForBus(b) {
+        const meta = routeMeta[b.route_number];
+        const stops = meta?.stops || [];
+        if (!stops.length) {
+            return { stopName: b.nearest_landmark, etaMins: b.eta_minutes, distKm: null };
+        }
 
-    async function refreshMapState() {
-        const resp = await fetch('/api/map-state');
-        const data = await resp.json();
-        syncBusState(data.buses || []);
-        refreshCommuterFlowBalanceCard();
-    }
-
-    const activeFbOverlays = new Set();
-    let fbGeoJsonCache = { type: 'FeatureCollection', features: [] };
-
-    function applyFlowBalanceLayerFilters() {
-        if (!styleReady || !map.getSource('ves-fb-zones')) return;
-        const filtered = (fbGeoJsonCache.features || []).filter(f => activeFbOverlays.has(f.properties?.layer));
-        map.getSource('ves-fb-zones').setData({ type: 'FeatureCollection', features: filtered });
-    }
-
-    document.getElementById('flow-layers-toggle-btn')?.addEventListener('click', () => {
-        document.getElementById('flow-layers-popover')?.classList.toggle('hidden');
-    });
-    document.getElementById('flow-layers-close-btn')?.addEventListener('click', () => {
-        document.getElementById('flow-layers-popover')?.classList.add('hidden');
-    });
-
-    document.querySelectorAll('.fb-overlay-toggle').forEach(cb => {
-        cb.addEventListener('change', async () => {
-            const layerName = cb.value;
-            document.querySelectorAll(`.fb-overlay-toggle[value="${layerName}"]`).forEach(el => {
-                el.checked = cb.checked;
-            });
-            if (cb.checked) {
-                activeFbOverlays.add(layerName);
-            } else {
-                activeFbOverlays.delete(layerName);
+        let nearestStopIdx = 0;
+        let minStopDist = Infinity;
+        stops.forEach((s, idx) => {
+            const d = haversineKm(b.lat, b.lng, s.lat, s.lng);
+            if (d < minStopDist) {
+                minStopDist = d;
+                nearestStopIdx = idx;
             }
-            if (activeFbOverlays.size > 0 && (!fbGeoJsonCache.features || fbGeoJsonCache.features.length === 0)) {
-                await refreshCommuterFlowBalanceCard();
-            }
-            applyFlowBalanceLayerFilters();
         });
-    });
 
-    let selectedLbEvent = 'BUS_FULL';
-    let selectedLbRange = '4-10';
-    let currentFbIntelligence = null;
+        const nextIdx = Math.min(stops.length - 1, Math.max(0, nearestStopIdx + (b.dirStep || 1)));
+        const targetStop = stops[nextIdx];
+        const distKm = Math.max(0.1, haversineKm(b.lat, b.lng, targetStop.lat, targetStop.lng));
+        const speedKmh = meta.avgSpeedKmh || 32;
+        const etaMins = Math.max(1, Math.round((distKm / speedKmh) * 60));
 
-    const lbSetText = (id, value, fallback = '—') => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.textContent = (value === null || value === undefined || value === '') ? fallback : String(value);
-    };
-
-    const lbFormatNumber = (value, suffix = '') => {
-        if (value === null || value === undefined || value === '' || Number.isNaN(Number(value))) return '—';
-        return `${Number(value).toLocaleString()}${suffix}`;
-    };
-
-    const lbNormalizeStatus = (value) => {
-        const raw = String(value || '').toLowerCase();
-        if (raw.includes('high') || raw.includes('deficit') || raw.includes('unserved') || raw.includes('critical') || raw.includes('over')) return 'high';
-        if (raw.includes('medium') || raw.includes('mod') || raw.includes('pending') || raw.includes('watch') || raw.includes('bunch')) return 'medium';
-        if (raw.includes('balanc') || raw.includes('good') || raw.includes('confirm') || raw.includes('verified') || raw.includes('low')) return 'good';
-        return 'neutral';
-    };
-
-    const lbBadgeHtml = (label, tone) => {
-        const safe = escapeHtml(label || 'No data');
-        const cls = tone || lbNormalizeStatus(label);
-        return `<span class="lb-status-tag ${cls === 'neutral' ? '' : cls}">${safe}</span>`;
-    };
-
-    function lbApplyStatusTag(id, label, tone = null) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const resolvedTone = tone || lbNormalizeStatus(label);
-        el.className = `lb-status-tag ${resolvedTone === 'neutral' ? '' : resolvedTone}`;
-        el.textContent = label || 'Not available';
+        return {
+            stopName: targetStop.name,
+            etaMins,
+            distKm: distKm.toFixed(1),
+        };
     }
 
-    function lbRenderQueueDebt(queueDebt) {
-        const qt = queueDebt?.qt ?? queueDebt?.current_queue ?? queueDebt?.Q_t ?? null;
-        const qNext = queueDebt?.q_next ?? queueDebt?.projected_queue ?? queueDebt?.Q_t_plus_1 ?? null;
-        const freeSeats = queueDebt?.free_seats ?? queueDebt?.available_free_seats ?? queueDebt?.next_bus_free_seats ?? null;
-        const gap = queueDebt?.capacity_gap ?? queueDebt?.deficit ?? null;
-        const severity = queueDebt?.severity ?? queueDebt?.status ?? null;
-        const recommendation = queueDebt?.recommendation ?? queueDebt?.advice ?? null;
+    function renderBusMarkersAndList() {
+        const listEl = document.getElementById('active-buses-list');
+        const buses = Object.values(busState);
+        document.getElementById('bus-count-badge').textContent = `${buses.length} Active`;
+        listEl.innerHTML = '';
 
-        lbSetText('cqd-qt', lbFormatNumber(qt));
-        lbSetText('cqd-qnext', lbFormatNumber(qNext));
-        lbSetText('cqd-free', lbFormatNumber(freeSeats));
-        lbSetText('cqd-gap', lbFormatNumber(gap));
+        const searchQ = (document.getElementById('fleetTableSearchInput')?.value || '').trim().toLowerCase();
 
-        if (severity) {
-            lbApplyStatusTag('cqd-severity', String(severity).replace(/_/g, ' '));
-        } else {
-            lbApplyStatusTag('cqd-severity', 'No baseline', 'neutral');
-        }
-
-        lbSetText('cqd-rec', recommendation, 'No queue recommendation available yet.');
-
-        const qtInput = document.getElementById('cqd-input-qt');
-        const arrInput = document.getElementById('cqd-input-arrivals');
-        const boardInput = document.getElementById('cqd-input-boarded');
-        const arrivals = queueDebt?.at ?? queueDebt?.new_arrivals ?? queueDebt?.A_t ?? null;
-        const boarded = queueDebt?.bt ?? queueDebt?.boarded ?? queueDebt?.B_t ?? null;
-
-        if (qt !== null && qt !== undefined && qtInput && qtInput.value === '') qtInput.value = String(qt);
-        if (arrivals !== null && arrivals !== undefined && arrInput && arrInput.value === '') arrInput.value = String(arrivals);
-        if (boarded !== null && boarded !== undefined && boardInput && boardInput.value === '') boardInput.value = String(boarded);
-    }
-
-    function lbRenderTrust(trust) {
-        const total = trust?.total_reports ?? null;
-        const independent = trust?.independent_reports ?? null;
-        const dups = trust?.grouped_duplicates ?? null;
-        const age = trust?.newest_age_minutes ?? trust?.newest_report_age_minutes ?? null;
-        const level = trust?.confidence_level ?? null;
-        const opVerified = trust?.operator_verified;
-        const note = trust?.validity_note ?? trust?.summary ?? null;
-
-        lbSetText(
-            'trust-counts',
-            (total !== null || independent !== null) ? `${total ?? '—'} / ${independent ?? '—'}` : '— / —'
-        );
-        lbSetText('trust-dups', lbFormatNumber(dups));
-        lbSetText('trust-age', age !== null && age !== undefined ? `${age} min` : '—');
-        lbSetText(
-            'trust-operator-verify',
-            opVerified === true ? 'Confirmed' : (opVerified === false ? 'Not confirmed' : 'Not confirmed')
-        );
-        lbSetText('trust-validity-meta', note, 'Waiting for independent reports and validity checks.');
-
-        if (level) {
-            const label = String(level).toUpperCase().includes('CONFIDENCE') ? String(level) : `${String(level)} confidence`;
-            lbApplyStatusTag('trust-conf-badge', label);
-        } else {
-            lbApplyStatusTag('trust-conf-badge', 'Not assessed', 'neutral');
-        }
-    }
-
-    function lbRenderCapacityTable(segments) {
-        const tbody = document.getElementById('lb-capacity-table-body');
-        if (!tbody) return;
-
-        if (!Array.isArray(segments) || segments.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-slate-500 font-medium">No segment capacity records returned by the capacity-exchange service yet.</td></tr>';
-            lbApplyStatusTag('lb-capacity-status', 'No segment data', 'neutral');
-            return;
-        }
-
-        tbody.innerHTML = segments.map(seg => {
-            const segmentName = seg.segment || seg.route_segment || `${seg.origin || seg.stop_name || 'Segment'} → ${seg.destination || seg.direction || ''}`.trim();
-            const demand = seg.estimated_demand ?? seg.demand ?? seg.waiting_passengers ?? null;
-            const capacity = seg.available_capacity ?? seg.capacity ?? seg.free_seats ?? null;
-            const gap = seg.capacity_gap ?? seg.deficit ?? ((demand !== null && capacity !== null) ? Number(demand) - Number(capacity) : null);
-            const status = seg.status || seg.pressure_level || 'Reported';
-            return `
+        if (buses.length === 0) {
+            listEl.innerHTML = `
                 <tr>
-                    <td class="font-bold text-[#1e293b]">${escapeHtml(segmentName)}</td>
-                    <td class="font-semibold text-slate-700">${lbFormatNumber(demand, ' pax')}</td>
-                    <td class="font-semibold text-slate-700">${lbFormatNumber(capacity, ' seats')}</td>
-                    <td class="font-bold ${Number(gap) > 0 ? 'text-rose-500' : 'text-emerald-500'}">${lbFormatNumber(gap)}</td>
-                    <td>${lbBadgeHtml(String(status).replace(/_/g, ' '))}</td>
+                    <td colspan="8" class="text-center py-8 text-slate-500 font-medium text-sm">
+                        No buses currently active. Submit a real-time Timekeeper Stand Log, submit a live commuter update, or click <b>Restore Baseline Fleet</b>.
+                    </td>
                 </tr>
             `;
-        }).join('');
-
-        lbApplyStatusTag('lb-capacity-status', `${segments.length} segment${segments.length === 1 ? '' : 's'} reported`, 'good');
-    }
-
-    function lbRenderDispatch(data) {
-        const segments = Array.isArray(data?.segments) ? data.segments : [];
-        const summary = data?.dispatch_summary || data?.summary || {};
-        const recommendations = Array.isArray(data?.dispatch_recommendations)
-            ? data.dispatch_recommendations
-            : (Array.isArray(data?.recommendations) ? data.recommendations : []);
-
-        const highPressure = summary.high_pressure_segments ?? (segments.length ? segments.filter(s => lbNormalizeStatus(s.status || s.pressure_level) === 'high').length : null);
-        const balanced = summary.balanced_segments ?? (segments.length ? segments.filter(s => lbNormalizeStatus(s.status || s.pressure_level) === 'good').length : null);
-        const bunching = summary.bus_bunching_zones ?? data?.bus_bunching_zones?.length ?? null;
-        const predicted = summary.predicted_demand_zones ?? data?.predicted_demand_zones?.length ?? null;
-
-        lbSetText('lb-high-pressure-count', lbFormatNumber(highPressure));
-        lbSetText('lb-balanced-count', lbFormatNumber(balanced));
-        lbSetText('lb-bunching-count', lbFormatNumber(bunching));
-        lbSetText('lb-predicted-count', lbFormatNumber(predicted));
-
-        const listEl = document.getElementById('lb-dispatch-recommendations');
-        if (!listEl) return;
-
-        if (!recommendations.length) {
-            listEl.innerHTML = '<div class="lb-empty-state">No dispatch recommendations returned by the capacity service yet.</div>';
-            return;
         }
 
-        listEl.innerHTML = recommendations.map(rec => {
-            const title = typeof rec === 'string' ? rec : (rec.title || rec.action || rec.segment || 'Recommended capacity review');
-            const detail = typeof rec === 'string' ? '' : (rec.reason || rec.detail || rec.description || '');
-            const status = typeof rec === 'string' ? 'Officer review' : (rec.status || 'Officer review');
-            return `
-                <div class="rounded-2xl border border-slate-200/80 bg-white/75 p-3.5 space-y-1">
-                    <div class="flex items-center justify-between gap-2">
-                        <strong class="text-[12.5px] font-bold text-[#1e293b]">${escapeHtml(title)}</strong>
-                        ${lbBadgeHtml(status, 'medium')}
+        buses.forEach(b => {
+            const color = crowdColors[b.crowd_level] || '#0284C7';
+            const nextStop = computeNextStopForBus(b);
+            const routeColor = routeMeta[b.route_number]?.colorHex || '#1E293B';
+
+            const popupHtml = `
+                <div style="min-width:190px">
+                    <div style="font-weight:800; font-size:13px;">Route ${b.route_number} • ${b.bus_code}</div>
+                    <div style="font-size:11px; color:#475569; margin-top:2px;">→ ${b.direction}</div>
+                    <div style="margin-top:6px; font-size:11px;">
+                        Next Halt: <strong>${nextStop.stopName}</strong><br>
+                        Road ETA: <strong>${nextStop.etaMins} min</strong>${nextStop.distKm ? ` (${nextStop.distKm} km)` : ''}<br>
+                        Crowd: <strong style="color:${color}; text-transform:uppercase;">${b.crowd_level}</strong>
                     </div>
-                    ${detail ? `<p class="text-[11.5px] text-slate-600">${escapeHtml(detail)}</p>` : ''}
                 </div>
             `;
-        }).join('');
-    }
 
-    function lbRenderImpact(impact) {
-        lbSetText('lb-impact-leftbehind', impact?.left_behind_passengers ?? null);
-        lbSetText('lb-impact-wait', impact?.passenger_wait_time ?? null);
-        lbSetText('lb-impact-overcapacity', impact?.overcapacity_passenger_minutes ?? null);
-        lbSetText('lb-impact-headway', impact?.headway_irregularity ?? null);
-        lbSetText('lb-impact-utilization', impact?.capacity_utilization ?? null);
-        lbSetText('lb-impact-dispatch', impact?.dispatch_efficiency ?? null);
+            if (busMarkers[b.bus_code]) {
+                busMarkers[b.bus_code].setLngLat(toLngLat([b.lat, b.lng]));
+                busMarkers[b.bus_code].getPopup()?.setHTML(popupHtml);
+                const el = busMarkers[b.bus_code].getElement();
+                el.style.background = color;
+            } else {
+                const el = document.createElement('div');
+                el.style.cssText = `background:${color}; color:#fff; font-weight:800; font-size:11px; padding:3px 7px; border-radius:9999px; border:2px solid #fff; box-shadow:0 3px 10px rgba(0,0,0,0.4); white-space:nowrap; cursor:pointer;`;
+                el.textContent = `🚌 ${b.route_number}`;
 
-        const hasAny = impact && Object.values(impact).some(v => v !== null && v !== undefined && v !== '');
-        lbSetText(
-            'lb-impact-status',
-            hasAny
-                ? (impact.note || 'Measured values returned by the operational impact service.')
-                : 'No measured impact comparison has been returned yet. Do not interpret missing values as zero.'
-        );
-    }
-
-    async function refreshCommuterFlowBalanceCard() {
-        const route = document.getElementById('lb-route')?.value || (selectedRoute === 'all' ? '138' : selectedRoute);
-        const stop = (document.getElementById('lb-stop')?.value || 'Pannipitiya').trim() || 'Pannipitiya';
-        const direction = (document.getElementById('lb-direction')?.value || 'Colombo').trim() || 'Colombo';
-
-        lbApplyStatusTag('lb-feed-status', 'Syncing intelligence…', 'medium');
-
-        try {
-            const qs = new URLSearchParams({ route_number: route, stop_name: stop, direction });
-            const [qdResp, ceResp] = await Promise.all([
-                fetch(`/api/flow-balance/queue-debt?${qs.toString()}`),
-                fetch(`/api/flow-balance/capacity-exchange?${qs.toString()}`),
-            ]);
-
-            if (!qdResp.ok && !ceResp.ok) {
-                throw new Error('Intelligence endpoints unavailable');
+                const marker = new maplibregl.Marker({ element: el })
+                    .setLngLat(toLngLat([b.lat, b.lng]))
+                    .setPopup(new maplibregl.Popup({ offset: 14 }).setHTML(popupHtml))
+                    .addTo(map);
+                busMarkers[b.bus_code] = marker;
             }
 
-            const qd = qdResp.ok ? await qdResp.json() : {};
-            const ce = ceResp.ok ? await ceResp.json() : {};
-            currentFbIntelligence = { queueDebt: qd, capacityExchange: ce };
-
-            const queueDebt = qd.queue_debt || qd;
-            const trust = qd.trust || ce.trust || {};
-            const unserved = qd.unserved_passengers ?? queueDebt.unserved_passengers ?? trust.estimated_unserved_passengers ?? null;
-            const qt = queueDebt.qt ?? queueDebt.current_queue ?? null;
-            const freeSeats = queueDebt.free_seats ?? queueDebt.available_free_seats ?? null;
-            const confidence = trust.confidence_level ?? null;
-
-            lbSetText('lb-kpi-unserved', lbFormatNumber(unserved));
-            lbSetText(
-                'lb-kpi-unserved-meta',
-                unserved !== null && unserved !== undefined ? `${stop} · Route ${route}` : 'Awaiting confirmed demand data'
-            );
-            lbSetText('lb-kpi-queue', lbFormatNumber(qt));
-            lbSetText(
-                'lb-kpi-queue-meta',
-                qt !== null && qt !== undefined ? `Waiting passengers at ${stop}` : 'No validated queue baseline yet'
-            );
-            lbSetText('lb-kpi-free', lbFormatNumber(freeSeats));
-            lbSetText(
-                'lb-kpi-free-meta',
-                freeSeats !== null && freeSeats !== undefined ? 'Estimated available seats on next bus' : 'Capacity feed not available'
-            );
-            lbSetText('lb-kpi-confidence', confidence ? String(confidence).toUpperCase() : '—');
-            lbSetText(
-                'lb-kpi-confidence-meta',
-                trust.validity_note || 'Waiting for report verification'
-            );
-
-            lbRenderQueueDebt(queueDebt);
-            lbRenderTrust(trust);
-            lbRenderCapacityTable(ce.segments || ce.capacity_segments || []);
-            lbRenderDispatch(ce);
-            lbRenderImpact(ce.operational_impact || ce.impact || null);
-
-            if (ce.geojson?.features) {
-                fbGeoJsonCache = ce.geojson;
-                applyFlowBalanceLayerFilters();
+            if (searchQ) {
+                const hay = `${b.route_number} ${b.direction} ${b.bus_code} ${b.nearest_landmark} ${nextStop.stopName} ${b.crowd_level} ${b.source}`.toLowerCase();
+                if (!hay.includes(searchQ)) return;
             }
 
-            lbApplyStatusTag('lb-feed-status', `Live · Route ${route} (${stop})`, 'good');
-        } catch (err) {
-            lbApplyStatusTag('lb-feed-status', 'Live feed unavailable', 'medium');
-            lbRenderCapacityTable([]);
-            lbRenderDispatch({});
-            lbRenderImpact(null);
-        }
+            const tr = document.createElement('tr');
+            tr.className = 'group';
+            tr.innerHTML = `
+                <td class="pt-4">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-white font-extrabold text-[11px] shadow-sm" style="background:${routeColor}">
+                        Route ${b.route_number}
+                    </span>
+                    <div class="text-[11px] text-slate-500 font-medium mt-1.5">→ ${b.direction}</div>
+                </td>
+                <td class="pt-4">
+                    <span class="font-mono font-bold text-[#1e293b] text-[13px]">${b.bus_code}</span>
+                </td>
+                <td class="pt-4">
+                    <div class="font-bold text-[13.5px] text-[#1e293b]">${b.nearest_landmark}</div>
+                    <div class="text-[11px] text-slate-500 font-medium mt-1">Next: <strong class="text-slate-700">${nextStop.stopName}</strong></div>
+                </td>
+                <td class="pt-4">
+                    <span class="text-[14px] font-black text-emerald-500">${nextStop.etaMins} min</span>
+                </td>
+                <td class="pt-4">
+                    <span class="text-[13px] font-bold text-slate-700">${nextStop.distKm ? nextStop.distKm + ' km' : '—'}</span>
+                </td>
+                <td class="pt-4">
+                    <span class="vrs-status-pill ${b.crowd_level}">
+                        ${b.crowd_level}
+                    </span>
+                </td>
+                <td class="pt-4 text-center">
+                    ${(() => {
+                        const srcRaw = String(b.source || b.data_source || 'LIVE_CROWD_VERIFIED');
+                        if (srcRaw === 'TIMEKEEPER_VERIFIED') {
+                            return '<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300/80 uppercase tracking-wider shadow-sm">TIMEKEEPER VERIFIED</span>';
+                        }
+                        if (srcRaw === 'LIVE_CROWD_VERIFIED') {
+                            return '<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200/80 uppercase tracking-wider shadow-sm">LIVE CROWD VERIFIED</span>';
+                        }
+                        return `<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100/80 text-slate-600 border border-slate-200/70 uppercase tracking-wider shadow-sm">${srcRaw}</span>`;
+                    })()}
+                </td>
+                <td class="pt-3.5 text-right pr-3">
+                    <button type="button" onclick="window.__vesFocusBusOnMap(${b.lat}, ${b.lng})"
+                        class="ves-sky-btn !py-1.5 !px-3.5 !text-xs">
+                        Locate ↗
+                    </button>
+                </td>
+            `;
+            listEl.appendChild(tr);
+        });
     }
 
-    document.getElementById('lb-refresh-btn')?.addEventListener('click', () => {
-        refreshCommuterFlowBalanceCard();
+    document.getElementById('fleetTableSearchInput')?.addEventListener('input', () => {
+        renderBusMarkersAndList();
     });
 
-    ['lb-route', 'lb-stop', 'lb-direction'].forEach(id => {
-        document.getElementById(id)?.addEventListener('change', () => {
-            refreshCommuterFlowBalanceCard();
-        });
-    });
+    setInterval(() => {
+        const buses = Object.values(busState);
+        if (!buses.length) return;
 
-    document.getElementById('cqd-demo-btn')?.addEventListener('click', () => {
-        const qtInput = document.getElementById('cqd-input-qt');
-        const arrInput = document.getElementById('cqd-input-arrivals');
-        const boardInput = document.getElementById('cqd-input-boarded');
-        if (qtInput) qtInput.value = '20';
-        if (arrInput) arrInput.value = '15';
-        if (boardInput) boardInput.value = '8';
-        lbSetText('cqd-input-source', 'Illustrative example values loaded (20 + 15 − 8).');
-        document.getElementById('cqd-calculate-btn')?.click();
-    });
+        buses.forEach(b => {
+            const meta = routeMeta[b.route_number];
+            const poly = meta?.polyline || [];
+            if (poly.length < 2) return;
 
-    document.getElementById('cqd-calculate-btn')?.addEventListener('click', () => {
-        const qtRaw = document.getElementById('cqd-input-qt')?.value ?? '';
-        const atRaw = document.getElementById('cqd-input-arrivals')?.value ?? '';
-        const btRaw = document.getElementById('cqd-input-boarded')?.value ?? '';
-
-        if (qtRaw === '' || atRaw === '' || btRaw === '') {
-            lbSetText('cqd-calc-status', 'Enter numeric values for Qₜ, Aₜ, and Bₜ before calculating.');
-            return;
-        }
-
-        const qt = Math.max(0, Math.round(Number(qtRaw)));
-        const at = Math.max(0, Math.round(Number(atRaw)));
-        const bt = Math.max(0, Math.round(Number(btRaw)));
-
-        if (Number.isNaN(qt) || Number.isNaN(at) || Number.isNaN(bt)) {
-            lbSetText('cqd-calc-status', 'All queue inputs must be valid non-negative numbers.');
-            return;
-        }
-
-        const qNext = Math.max(0, qt + at - bt);
-        const freeSeats = currentFbIntelligence?.queueDebt?.free_seats ?? null;
-        const gap = freeSeats !== null && freeSeats !== undefined ? Math.max(0, qNext - Number(freeSeats)) : null;
-
-        lbSetText('cqd-qt', lbFormatNumber(qt));
-        lbSetText('cqd-qnext', lbFormatNumber(qNext));
-        lbSetText('cqd-gap', lbFormatNumber(gap));
-
-        if (qNext >= 20) {
-            lbApplyStatusTag('cqd-severity', 'High queue buildup', 'high');
-            lbSetText('cqd-rec', `${qNext} passengers remain queued after boarding ${bt}. Officer review recommended if confirmed.`);
-        } else if (qNext > 0) {
-            lbApplyStatusTag('cqd-severity', 'Moderate queue', 'medium');
-            lbSetText('cqd-rec', `${qNext} passengers remain queued for the next bus.`);
-        } else {
-            lbApplyStatusTag('cqd-severity', 'Queue cleared', 'good');
-            lbSetText('cqd-rec', 'Projected queue clears with the current boarding volume.');
-        }
-
-        lbSetText('cqd-calc-status', `Calculated Qₜ₊₁ = max(0, ${qt} + ${at} − ${bt}) = ${qNext}.`);
-    });
-
-    document.getElementById('lb-scenario-demo-btn')?.addEventListener('click', () => {
-        const preview = document.getElementById('lb-scenario-preview');
-        const btn = document.getElementById('lb-scenario-demo-btn');
-        if (!preview || !btn) return;
-        const willShow = preview.classList.contains('hidden');
-        preview.classList.toggle('hidden', !willShow);
-        btn.textContent = willShow ? 'Hide proposal before / after scenario' : 'Show proposal before / after scenario';
-    });
-
-    document.querySelectorAll('#lb-event-group .lb-choice').forEach(btn => {
-        btn.addEventListener('click', () => {
-            selectedLbEvent = btn.dataset.event;
-            document.querySelectorAll('#lb-event-group .lb-choice').forEach(b => {
-                b.classList.toggle('active', b === btn);
-            });
-        });
-    });
-
-    document.querySelectorAll('#lb-range-group .lb-range-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-            selectedLbRange = btn.dataset.range;
-            document.querySelectorAll('#lb-range-group .lb-range-pill').forEach(b => {
-                b.classList.toggle('active', b === btn);
-            });
-        });
-    });
-
-    document.getElementById('lb-demo-si-btn')?.addEventListener('click', () => {
-        document.getElementById('lb-route').value = '138';
-        document.getElementById('lb-stop').value = 'Pannipitiya';
-        document.getElementById('lb-direction').value = 'Colombo';
-        document.getElementById('lb-lang').value = 'si';
-        document.getElementById('lb-text').value = 'මහරගමට යන 138 බස් එකක් දැන් ගියා. ඒක පිරිලා. අපි 8 දෙනෙක් තාම මෙතන ඉන්නවා.';
-    });
-
-    const lbVoiceBtn = document.getElementById('lb-voice-btn');
-    const lbVoiceStatus = document.getElementById('lb-voice-status');
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (lbVoiceBtn && SpeechRec) {
-        const lbRec = new SpeechRec();
-        lbRec.continuous = false;
-        lbRec.interimResults = true;
-        lbVoiceBtn.addEventListener('click', () => {
-            const langMap = { si: 'si-LK', ta: 'ta-LK', en: 'en-LK' };
-            lbRec.lang = langMap[document.getElementById('lb-lang').value] || 'si-LK';
-            lbVoiceBtn.classList.add('lb-voice-active');
-            lbVoiceStatus.textContent = 'Listening for voice transcript…';
-            try { lbRec.start(); } catch (_) {}
-        });
-        lbRec.onresult = (e) => {
-            const txt = Array.from(e.results).map(r => r[0].transcript).join('');
-            document.getElementById('lb-text').value = txt;
-        };
-        lbRec.onend = () => {
-            lbVoiceBtn.classList.remove('lb-voice-active');
-            lbVoiceStatus.textContent = 'Voice transcript captured. Review details and submit when ready.';
-        };
-        lbRec.onerror = () => {
-            lbVoiceBtn.classList.remove('lb-voice-active');
-            lbVoiceStatus.textContent = 'Microphone capture failed. Type the report manually instead.';
-        };
-    } else if (lbVoiceBtn) {
-        lbVoiceBtn.disabled = true;
-        if (lbVoiceStatus) {
-            lbVoiceStatus.textContent = 'Browser voice recognition is not supported here. Enter the report manually.';
-        }
-    }
-
-    document.getElementById('lb-submit-btn')?.addEventListener('click', async () => {
-        const btn = document.getElementById('lb-submit-btn');
-        const statusBox = document.getElementById('lb-submit-status');
-        const routeNumber = document.getElementById('lb-route').value;
-        const stopName = document.getElementById('lb-stop').value.trim();
-        const direction = document.getElementById('lb-direction').value.trim();
-
-        if (!stopName || !direction) {
-            statusBox?.classList.remove('hidden');
-            if (statusBox) statusBox.textContent = 'Enter both the bus stop and travel direction before submitting.';
-            return;
-        }
-
-        btn.disabled = true;
-        btn.textContent = 'Submitting report…';
-        statusBox?.classList.remove('hidden');
-        if (statusBox) statusBox.textContent = 'Sending unserved-demand report…';
-
-        try {
-            const resp = await fetch('/api/flow-balance/left-behind', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
-                body: JSON.stringify({
-                    route_number: routeNumber,
-                    stop_name: stopName,
-                    direction,
-                    event_type: selectedLbEvent,
-                    passengers_left_behind_range: selectedLbRange,
-                    language: document.getElementById('lb-lang').value,
-                    text: document.getElementById('lb-text').value.trim(),
-                    lat: userLat,
-                    lng: userLng,
-                }),
-            });
-            const data = await resp.json();
-            if (!resp.ok) {
-                throw new Error(data.message || `Submission failed (${resp.status})`);
+            let nextIdx = b.polyIdx + (b.dirStep || 1);
+            if (nextIdx >= poly.length) {
+                b.dirStep = -1;
+                nextIdx = poly.length - 2;
+            } else if (nextIdx < 0) {
+                b.dirStep = 1;
+                nextIdx = 1;
             }
 
-            const rep = data.report || {};
-            const card = document.getElementById('lb-result-card');
-            card?.classList.remove('hidden');
-            lbSetText('lb-result-id', rep.id ? `#${rep.id}` : 'Recorded');
-            lbSetText('lb-result-event', rep.event_type || selectedLbEvent);
-            lbSetText('lb-result-range', rep.passengers_left_behind_range || selectedLbRange);
-            lbSetText('lb-result-verification', rep.verification_status || 'pending');
-            lbSetText(
-                'lb-result-confidence',
-                rep.ai_confidence !== null && rep.ai_confidence !== undefined
-                    ? `${Math.round(Number(rep.ai_confidence) * 100)}%`
-                    : 'Pending'
-            );
-            lbApplyStatusTag('lb-res-verif', rep.verification_status || 'pending verification');
-            lbSetText(
-                'lb-result-summary',
-                data.message || `Report recorded for Route ${routeNumber} at ${stopName} (${direction}).`
-            );
-            const pre = document.getElementById('lb-res-json');
-            if (pre) pre.textContent = JSON.stringify(data, null, 2);
+            b.polyIdx = nextIdx;
+            b.lat = poly[nextIdx][0];
+            b.lng = poly[nextIdx][1];
 
-            if (statusBox) statusBox.textContent = 'Report saved. Refreshing queue and capacity intelligence…';
-            await refreshCommuterFlowBalanceCard();
-        } catch (err) {
-            if (statusBox) statusBox.textContent = err.message || 'Unable to submit report right now.';
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Submit unserved-demand report →';
-        }
-    });
-
-    window.__vesOpenLeftBehind = (routeNum, stopName, direction) => {
-        openFloatingDrawer('leftbehind');
-        if (routeNum) document.getElementById('lb-route').value = routeNum;
-        if (stopName) document.getElementById('lb-stop').value = stopName;
-        if (direction) document.getElementById('lb-direction').value = direction;
-        refreshCommuterFlowBalanceCard();
-    };
-
-    const corridorSequence = ['Pettah', 'Maradana', 'Borella', 'Thimbirigasyaya', 'Nugegoda', 'Delkanda', 'Maharagama', 'Pannipitiya', 'Kottawa', 'Homagama'];
-    function updateStopCountdownTracker() {
-        const board = document.getElementById('cd-board-stop')?.value || 'Pannipitiya';
-        const dest = document.getElementById('cd-dest-stop')?.value || 'Pettah';
-        const i1 = corridorSequence.findIndex(s => board.toLowerCase().includes(s.toLowerCase()));
-        const i2 = corridorSequence.findIndex(s => dest.toLowerCase().includes(s.toLowerCase()));
-        const stopsAway = (i1 >= 0 && i2 >= 0) ? Math.abs(i2 - i1) : 4;
-        const pct = Math.min(95, Math.max(15, Math.round((1 / Math.max(1, stopsAway)) * 100)));
-        document.getElementById('countdown-eta-badge').textContent = `${stopsAway} stops`;
-        document.getElementById('cd-progress-bar').style.width = `${pct}%`;
-        document.getElementById('cd-arrival-meta').textContent = `Route estimate: ${board} → ${dest} (${stopsAway} corridor stops; ~${stopsAway * 3} min illustrative)`;
-    }
-    document.getElementById('cd-board-stop')?.addEventListener('change', updateStopCountdownTracker);
-    document.getElementById('cd-dest-stop')?.addEventListener('change', updateStopCountdownTracker);
-    updateStopCountdownTracker();
-
-    document.getElementById('reset-empty-btn').addEventListener('click', async () => {
-        const btn = document.getElementById('reset-empty-btn');
-        btn.disabled = true;
-        btn.textContent = 'Clearing...';
-        try {
-            await fetch('/api/fleet/reset-empty', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
-            });
-            await refreshMapState();
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Reset to 100% Live Empty';
-        }
-    });
-
-    document.getElementById('restore-baseline-btn').addEventListener('click', async () => {
-        const btn = document.getElementById('restore-baseline-btn');
-        btn.disabled = true;
-        btn.textContent = 'Restoring...';
-        try {
-            await fetch('/api/fleet/restore-baseline', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
-            });
-            await refreshMapState();
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Restore Baseline Fleet';
-        }
-    });
-
-    function selectRoute(routeNum) {
-        selectedRoute = routeNum;
-        document.getElementById('route-filter-select').value = routeNum;
-        document.querySelectorAll('.route-pill').forEach(btn => {
-            const active = btn.dataset.route === routeNum;
-            btn.className = active
-                ? 'route-pill px-3 py-1.5 rounded-full text-xs font-bold bg-sky-500 text-white shadow-md border border-sky-400 transition cursor-pointer'
-                : 'route-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-white/95 hover:bg-sky-50 text-slate-700 shadow-md border border-slate-200/80 backdrop-blur-md transition cursor-pointer';
+            if (busMarkers[b.bus_code]) {
+                busMarkers[b.bus_code].setLngLat(toLngLat([b.lat, b.lng]));
+            }
         });
+    }, 1000);
+
+    setInterval(() => {
+        if (Object.keys(busState).length > 0 && activeTab === 'buses') {
+            renderBusMarkersAndList();
+        }
+    }, 4000);
+
+    document.getElementById('route-filter-select').addEventListener('change', async (e) => {
+        selectedRoute = e.target.value;
         renderCorridorGeoJson();
-        renderActiveBusCards();
-        fitMapToSelection(routeNum);
-    }
-
-    document.getElementById('route-filter-select').addEventListener('change', (e) => selectRoute(e.target.value));
-    document.querySelectorAll('.route-pill').forEach(btn => btn.addEventListener('click', () => selectRoute(btn.dataset.route)));
-    document.getElementById('refresh-map-btn').addEventListener('click', refreshMapState);
-
-    // =========================================================================
-    // ASK AI MULTILINGUAL CHAT (GEMINI-STYLE PROMPT + + CAPTURE + VOICE MIC)
-    // =========================================================================
-    const chatMessagesEl = document.getElementById('ves-chat-messages');
-    const chatQueryInput = document.getElementById('advice-query');
-    const chatLangSelect = document.getElementById('advice-language');
-    const chatLangNote = document.getElementById('ves-chat-language-note');
-    const chatHistory = [];
-    let chatAttachedPhotoDataUrl = null;
-    let chatCameraStream = null;
-    let chatSpeechRec = null;
-    let isChatRecording = false;
-
-    const chatLangMeta = {
-        'si-LK': { label: 'Sinhala', placeholder: 'Ask Ves AI in Sinhala...', note: 'Chat continues in Sinhala' },
-        'en-LK': { label: 'English', placeholder: 'Ask Ves AI in English...', note: 'Chat continues in English' },
-        'ta-LK': { label: 'Tamil', placeholder: 'Ask Ves AI in Tamil...', note: 'Chat continues in Tamil' },
-    };
-
-    function syncChatLanguageUi() {
-        if (!chatLangSelect) return;
-        const meta = chatLangMeta[chatLangSelect.value] || chatLangMeta['si-LK'];
-        if (chatQueryInput) chatQueryInput.placeholder = meta.placeholder;
-        if (chatLangNote) chatLangNote.textContent = meta.note;
-    }
-
-    chatLangSelect?.addEventListener('change', syncChatLanguageUi);
-    syncChatLanguageUi();
-
-    // Plus (+) Capture Photo Flow inside Ask AI Prompt Composer
-    const plusCaptureBtn = document.getElementById('ves-chat-plus-capture-btn');
-    const chatCameraBox = document.getElementById('ves-chat-camera-box');
-    const chatCloseCamBtn = document.getElementById('ves-chat-close-camera-btn');
-    const chatFileInput = document.getElementById('ves-chat-file-input');
-    const chatPhotoPreviewBar = document.getElementById('ves-chat-photo-preview-bar');
-    const chatPhotoThumb = document.getElementById('ves-chat-photo-thumb');
-    const chatRemovePhotoBtn = document.getElementById('ves-chat-remove-photo-btn');
-
-    function closeChatCamera() {
-        if (chatCameraStream) {
-            chatCameraStream.getTracks().forEach(t => t.stop());
-            chatCameraStream = null;
-        }
-        chatCameraBox?.classList.add('hidden');
-    }
-
-    function setChatAttachedPhoto(dataUrl) {
-        chatAttachedPhotoDataUrl = dataUrl;
-        if (dataUrl) {
-            chatPhotoThumb.src = dataUrl;
-            chatPhotoPreviewBar?.classList.remove('hidden');
-            closeChatCamera();
-        } else {
-            chatPhotoThumb.src = '';
-            chatPhotoPreviewBar?.classList.add('hidden');
-        }
-    }
-
-    plusCaptureBtn?.addEventListener('click', () => {
-        chatCameraBox?.classList.toggle('hidden');
+        await loadLiveBuses(true);
     });
 
-    chatCloseCamBtn?.addEventListener('click', closeChatCamera);
-    chatRemovePhotoBtn?.addEventListener('click', () => setChatAttachedPhoto(null));
+    document.querySelectorAll('.route-pill').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            selectedRoute = btn.dataset.route;
+            document.getElementById('route-filter-select').value = selectedRoute;
+            renderCorridorGeoJson();
+            await loadLiveBuses(true);
+        });
+    });
 
-    chatFileInput?.addEventListener('change', (e) => {
+    document.getElementById('refresh-map-btn').addEventListener('click', async () => {
+        await loadLiveBuses(false);
+        const c = map.getCenter();
+        await loadNearbyTransit(c.lat, c.lng, 2500);
+    });
+
+    // Severity / Urgency Pill Selection
+    document.querySelectorAll('.crowd-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+            selectedCrowdOverride = pill.dataset.crowd;
+            document.querySelectorAll('.crowd-pill').forEach(p => p.classList.remove('ring-2', 'ring-sky-500'));
+            pill.classList.add('ring-2', 'ring-sky-500');
+        });
+    });
+
+    document.querySelectorAll('.preset-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+            document.getElementById('report-text').value = chip.dataset.text || '';
+            const routeSelect = document.getElementById('report-route-hint');
+            if (routeSelect && chip.dataset.route) {
+                routeSelect.value = chip.dataset.route;
+            }
+            document.getElementById('report-bus-plate').value = chip.dataset.plate || '';
+            if (chip.dataset.category) {
+                document.querySelectorAll('.sltb-incident-checkbox').forEach(cb => {
+                    if (cb.value === chip.dataset.category) {
+                        cb.checked = true;
+                    }
+                });
+            }
+            if (chip.dataset.crowd) {
+                const targetPill = document.querySelector(`.crowd-pill[data-crowd="${chip.dataset.crowd}"]`);
+                if (targetPill) targetPill.click();
+            }
+        });
+    });
+
+    // =========================================================================
+    // ASK AI — GEMINI STYLE CHAT + PHOTO CAPTURE (+) + VOICE MIC
+    // =========================================================================
+    const askTextareaEl = document.getElementById('advice-query');
+    const askSubmitBtnEl = document.getElementById('submit-advice-btn');
+    const askLangSelectEl = document.getElementById('advice-language');
+    const askLangNoteEl = document.getElementById('ves-chat-language-note');
+    const askMessagesEl = document.getElementById('ves-chat-messages');
+    const askPlusCaptureBtn = document.getElementById('ves-chat-plus-capture-btn');
+    const askMicBtn = document.getElementById('ves-chat-mic-btn');
+    const askCameraBox = document.getElementById('ves-chat-camera-box');
+    const askFileInput = document.getElementById('ves-chat-file-input');
+    const askCloseCamBtn = document.getElementById('ves-chat-close-camera-btn');
+    const askPhotoPreviewBar = document.getElementById('ves-chat-photo-preview-bar');
+    const askPhotoThumb = document.getElementById('ves-chat-photo-thumb');
+    const askRemovePhotoBtn = document.getElementById('ves-chat-remove-photo-btn');
+
+    let askChatHistory = [];
+    let askChatBusy = false;
+    let askAttachedPhotoDataUrl = null;
+    let askMicRecognition = null;
+
+    function autoResizeAskTextarea() {
+        if (!askTextareaEl) return;
+        askTextareaEl.style.height = 'auto';
+        askTextareaEl.style.height = `${Math.min(askTextareaEl.scrollHeight, 130)}px`;
+    }
+
+    function syncAskLanguageUi() {
+        const lang = askLangSelectEl?.value || 'si-LK';
+        const labels = {
+            'si-LK': { note: 'Chat continues in Sinhala', placeholder: 'Ves AI වෙත ඕනෑම ගමන් විස්තරයක් අසන්න...' },
+            'en-LK': { note: 'Chat continues in English', placeholder: 'Ask Ves AI about any route, bus, or stop...' },
+            'ta-LK': { note: 'Chat continues in Tamil', placeholder: 'Ves AI-யிடம் எந்தப் பேருந்து அல்லது வழித்தடத்தையும் கேளுங்கள்...' },
+        };
+        const current = labels[lang] || labels['si-LK'];
+        if (askLangNoteEl) askLangNoteEl.textContent = current.note;
+        if (askTextareaEl) askTextareaEl.placeholder = current.placeholder;
+    }
+
+    function clearAskAttachedPhoto() {
+        askAttachedPhotoDataUrl = null;
+        if (askFileInput) askFileInput.value = '';
+        askPhotoPreviewBar?.classList.add('hidden');
+        if (askPhotoThumb) askPhotoThumb.src = '';
+    }
+
+    function attachPhotoToAskPrompt(dataUrl) {
+        askAttachedPhotoDataUrl = dataUrl;
+        if (askPhotoThumb) askPhotoThumb.src = dataUrl;
+        askPhotoPreviewBar?.classList.remove('hidden');
+        askCameraBox?.classList.add('hidden');
+        askTextareaEl?.focus();
+    }
+
+    askPlusCaptureBtn?.addEventListener('click', () => {
+        if (!askCameraBox) return;
+        const isOpening = askCameraBox.classList.contains('hidden');
+        if (isOpening) {
+            askCameraBox.classList.remove('hidden');
+        } else {
+            askCameraBox.classList.add('hidden');
+        }
+    });
+
+    askCloseCamBtn?.addEventListener('click', () => {
+        askCameraBox?.classList.add('hidden');
+    });
+
+    askFileInput?.addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => setChatAttachedPhoto(reader.result);
+        reader.onload = (ev) => {
+            attachPhotoToAskPrompt(ev.target.result);
+        };
         reader.readAsDataURL(file);
-        e.target.value = '';
     });
 
-    // Voice-to-Text Microphone Button inside Ask AI Composer
-    const chatMicBtn = document.getElementById('ves-chat-mic-btn');
-    const WebSpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    askRemovePhotoBtn?.addEventListener('click', clearAskAttachedPhoto);
 
-    function toggleChatVoiceInput() {
-        if (!WebSpeechRec) {
-            alert('Speech recognition is not supported in this browser.');
+    askMicBtn?.addEventListener('click', () => {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+            askTextareaEl?.focus();
             return;
         }
-        if (isChatRecording && chatSpeechRec) {
-            chatSpeechRec.stop();
+        if (askMicRecognition) {
+            try { askMicRecognition.stop(); } catch (_) {}
+            askMicRecognition = null;
+            askMicBtn.classList.remove('is-recording');
             return;
         }
-        chatSpeechRec = new WebSpeechRec();
-        chatSpeechRec.lang = chatLangSelect?.value || 'si-LK';
-        chatSpeechRec.interimResults = true;
-        chatSpeechRec.continuous = false;
 
-        const baseText = chatQueryInput.value.trim();
+        const rec = new SpeechRec();
+        askMicRecognition = rec;
+        rec.lang = askLangSelectEl?.value || 'si-LK';
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
 
-        chatSpeechRec.onstart = () => {
-            isChatRecording = true;
-            chatMicBtn?.classList.add('is-recording');
-            chatQueryInput.placeholder = 'Listening... Speak now';
+        const baseText = (askTextareaEl?.value || '').trim();
+        rec.onstart = () => askMicBtn.classList.add('is-recording');
+        rec.onresult = (event) => {
+            let transcript = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                transcript += event.results[i][0].transcript;
+            }
+            if (askTextareaEl) {
+                askTextareaEl.value = baseText ? `${baseText} ${transcript.trim()}` : transcript.trim();
+                autoResizeAskTextarea();
+            }
         };
-        chatSpeechRec.onresult = (event) => {
-            const spoken = Array.from(event.results).map(r => r[0].transcript).join('');
-            chatQueryInput.value = baseText ? `${baseText} ${spoken}` : spoken;
-            autoResizeChatInput();
+        rec.onerror = () => {
+            askMicRecognition = null;
+            askMicBtn.classList.remove('is-recording');
         };
-        chatSpeechRec.onend = () => {
-            isChatRecording = false;
-            chatMicBtn?.classList.remove('is-recording');
-            syncChatLanguageUi();
-            chatQueryInput.focus();
+        rec.onend = () => {
+            askMicRecognition = null;
+            askMicBtn.classList.remove('is-recording');
+            askTextareaEl?.focus();
         };
-        chatSpeechRec.onerror = () => {
-            isChatRecording = false;
-            chatMicBtn?.classList.remove('is-recording');
-            syncChatLanguageUi();
-        };
-        try {
-            chatSpeechRec.start();
-        } catch (_) {}
-    }
-
-    chatMicBtn?.addEventListener('click', toggleChatVoiceInput);
-
-    function autoResizeChatInput() {
-        if (!chatQueryInput) return;
-        chatQueryInput.style.height = 'auto';
-        chatQueryInput.style.height = `${Math.min(chatQueryInput.scrollHeight, 130)}px`;
-    }
-
-    chatQueryInput?.addEventListener('input', autoResizeChatInput);
-    chatQueryInput?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            askForm?.requestSubmit();
-        }
+        rec.start();
     });
 
-    function appendChatMessage(role, text, metaItems = [], photoUrl = null) {
-        if (!chatMessagesEl) return;
-        document.getElementById('ves-chat-empty-state')?.classList.add('hidden');
+    function appendAskChatBubble(role, text, metaChips = [], imageUrl = null) {
+        if (!askMessagesEl) return null;
+        document.getElementById('ves-chat-empty-state')?.remove();
 
         const row = document.createElement('div');
-        row.className = `ves-chat-message ${role === 'user' ? 'user' : 'assistant'}`;
+        row.className = `ves-chat-message ${role}`;
 
         const bubble = document.createElement('div');
         bubble.className = 'ves-chat-bubble';
 
-        if (photoUrl) {
+        if (imageUrl) {
             const img = document.createElement('img');
-            img.src = photoUrl;
-            img.alt = 'Attached bus photo';
-            img.className = 'w-44 max-h-36 object-cover rounded-xl mb-2 border border-white/40 block';
+            img.src = imageUrl;
+            img.alt = 'Attached journey photo';
+            img.style.cssText = 'max-width:220px; max-height:150px; border-radius:14px; margin-bottom:8px; display:block; border:1px solid rgba(255,255,255,0.4);';
             bubble.appendChild(img);
         }
 
-        if (text) {
-            const textNode = document.createElement('div');
-            textNode.textContent = text;
-            bubble.appendChild(textNode);
-        }
+        const body = document.createElement('div');
+        body.textContent = text;
+        bubble.appendChild(body);
 
-        if (Array.isArray(metaItems) && metaItems.length > 0) {
-            const metaWrap = document.createElement('div');
-            metaWrap.className = 'ves-chat-meta';
-            metaItems.filter(Boolean).forEach(item => {
-                const badge = document.createElement('span');
-                badge.textContent = item;
-                metaWrap.appendChild(badge);
+        if (Array.isArray(metaChips) && metaChips.length > 0) {
+            const metaRow = document.createElement('div');
+            metaRow.className = 'ves-chat-meta';
+            metaChips.filter(Boolean).forEach(label => {
+                const chip = document.createElement('span');
+                chip.textContent = label;
+                metaRow.appendChild(chip);
             });
-            bubble.appendChild(metaWrap);
+            bubble.appendChild(metaRow);
         }
 
         row.appendChild(bubble);
-        chatMessagesEl.appendChild(row);
-        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-        return bubble;
+        askMessagesEl.appendChild(row);
+        askMessagesEl.scrollTop = askMessagesEl.scrollHeight;
+        return body;
     }
 
+    function detectRouteNumberFromQuery(query) {
+        const matches = String(query || '').match(/\b\d{1,3}\b/g) || [];
+        const options = Array.from(document.querySelectorAll('#route-filter-select option'))
+            .map(opt => opt.value)
+            .filter(val => val && val !== 'all');
+        const matched = matches.find(num => options.includes(num));
+        if (matched) return matched;
+        if (selectedRoute && selectedRoute !== 'all') return selectedRoute;
+        return document.getElementById('advice-route')?.value || '138';
+    }
+
+    function selectAdvisorReplyByLanguage(data, lang) {
+        if (lang === 'en-LK') return data.advice_en || data.advice_si || data.advice_ta || '';
+        if (lang === 'ta-LK') return data.advice_ta || data.advice_en || data.advice_si || '';
+        return data.advice_si || data.advice_en || data.advice_ta || '';
+    }
+
+    async function sendAskAiChatMessage() {
+        if (!askTextareaEl || askChatBusy) return;
+        const promptText = askTextareaEl.value.trim();
+        const photoToSend = askAttachedPhotoDataUrl;
+        if (!promptText && !photoToSend) {
+            askTextareaEl.focus();
+            return;
+        }
+
+        const lang = askLangSelectEl?.value || 'si-LK';
+        const routeNumber = detectRouteNumberFromQuery(promptText);
+        const queryForApi = promptText || 'Analyze this bus board photo and tell me the route and crowd status.';
+        const historySnapshot = askChatHistory.slice(-10);
+
+        askChatBusy = true;
+        askSubmitBtnEl.disabled = true;
+        askTextareaEl.value = '';
+        autoResizeAskTextarea();
+        clearAskAttachedPhoto();
+
+        appendAskChatBubble('user', promptText || '📷 Sent a bus photo', [], photoToSend);
+        askChatHistory.push({ role: 'user', content: queryForApi });
+
+        const pendingBody = appendAskChatBubble('assistant', lang === 'si-LK' ? 'Ves AI පිළිතුර සකසමින්...' : (lang === 'ta-LK' ? 'Ves AI பதில் தயாராகிறது...' : 'Ves AI is thinking...'));
+
+        try {
+            if (photoToSend) {
+                const scanResp = await fetch('/api/spots/vision-scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        image_data: photoToSend,
+                        caption: queryForApi,
+                        masked_regions: 0,
+                        latitude: userLat,
+                        longitude: userLng,
+                    }),
+                });
+                const scanData = await scanResp.json();
+                if (!scanResp.ok) throw new Error(scanData.message || 'Vision scan failed');
+
+                const ext = scanData.extracted || {};
+                const replyText = lang === 'si-LK'
+                    ? `බස් මාර්ගය ${ext.route_number || routeNumber} (${ext.nearest_landmark || 'හඳුනාගත් ස්ථානය'}) • තදබදය: ${ext.crowd_level || 'medium'}. ${scanData.message || ''}`
+                    : `Detected Route ${ext.route_number || routeNumber} near ${ext.nearest_landmark || 'location'} • Crowd: ${ext.crowd_level || 'medium'}. ${scanData.message || ''}`;
+
+                if (pendingBody) pendingBody.textContent = replyText;
+                askChatHistory.push({ role: 'assistant', content: replyText });
+                await loadLiveBuses(false);
+            } else {
+                const anonHash = VesAnonymousIdentity.anonymousDeviceHash || await VesAnonymousIdentity.compute();
+                const isRescueSubmit = pendingForceRescue;
+                pendingForceRescue = false;
+
+                const resp = await fetch('/api/advisor/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        route_number: routeNumber,
+                        origin: document.getElementById('advice-origin')?.value || (loadedHalts[0]?.name || 'Pannipitiya'),
+                        destination: document.getElementById('advice-dest')?.value || 'Pettah',
+                        query: queryForApi,
+                        language: lang,
+                        history: historySnapshot,
+                        anonymous_device_hash: anonHash,
+                        force_rescue: isRescueSubmit,
+                    }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.message || 'Unable to reach Ves AI right now.');
+
+                const replyText = selectAdvisorReplyByLanguage(data, lang) || 'Ves AI could not generate a response.';
+                const chips = [];
+                if (data.is_rescue_alert) chips.push('SLTB Surge Alert Dispatched');
+                if (data.ai_engine) chips.push(data.ai_engine);
+                if (data.route_number) chips.push(`Route ${data.route_number}`);
+                if (Number.isFinite(Number(data.active_buses_count))) chips.push(`${data.active_buses_count} active buses`);
+                if (data.community_points?.awarded) {
+                    chips.push(`+${data.community_points.awarded} Community Points`);
+                    showWazeImpactToast(data.community_points);
+                }
+
+                if (pendingBody) {
+                    pendingBody.textContent = replyText;
+                    if (chips.length > 0) {
+                        const metaRow = document.createElement('div');
+                        metaRow.className = 'ves-chat-meta';
+                        chips.forEach(label => {
+                            const chip = document.createElement('span');
+                            chip.textContent = label;
+                            metaRow.appendChild(chip);
+                        });
+                        pendingBody.parentElement?.appendChild(metaRow);
+                    }
+                }
+                askChatHistory.push({ role: 'assistant', content: replyText });
+            }
+        } catch (err) {
+            if (pendingBody) {
+                pendingBody.textContent = err?.message || 'Unable to reach Ves AI right now. Please try again.';
+            }
+        } finally {
+            askChatBusy = false;
+            askSubmitBtnEl.disabled = false;
+            if (askMessagesEl) askMessagesEl.scrollTop = askMessagesEl.scrollHeight;
+            askTextareaEl.focus();
+        }
+    }
+
+    document.getElementById('ves-voice-rescue-btn')?.addEventListener('click', () => {
+        const currentText = askTextareaEl?.value?.trim() || '';
+        pendingForceRescue = true;
+        if (currentText) {
+            sendAskAiChatMessage();
+            return;
+        }
+        if (askTextareaEl) {
+            askTextareaEl.placeholder = 'Speak or type full-bus rescue (e.g. "Two 138 buses passed full at Pannipitiya, 10 of us waiting")...';
+        }
+        if (askMicBtn && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+            askMicBtn.click();
+        } else {
+            askTextareaEl?.focus();
+        }
+    });
+
+    askLangSelectEl?.addEventListener('change', syncAskLanguageUi);
+    askTextareaEl?.addEventListener('input', autoResizeAskTextarea);
+    askTextareaEl?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendAskAiChatMessage();
+        }
+    });
+    askForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendAskAiChatMessage();
+    });
+    syncAskLanguageUi();
+
     function showAiCard({ title, aiEngine, usedLiveGemini, confidence, fields, si, en, meta }) {
+        if (activeTab === 'ask') {
+            appendAskChatBubble('assistant', [si, en].filter(Boolean).join('\n\n'), meta || []);
+            return;
+        }
         const card = document.getElementById('ai-response-card');
         card.classList.remove('hidden');
         document.getElementById('ai-response-title').textContent = title;
-        document.getElementById('ai-engine-badge').textContent = usedLiveGemini
-            ? `⚡ ${aiEngine || 'Gemini 2.5 Flash'}`
-            : `🧠 ${aiEngine || 'Ves AI Engine'}`;
-        document.getElementById('ai-confidence-badge').textContent = `Conf: ${Math.round((confidence || 0.85) * 100)}%`;
+
+        const engineBadge = document.getElementById('ai-engine-badge');
+        engineBadge.textContent = usedLiveGemini ? `✨ ${aiEngine}` : `⚡ ${aiEngine || 'SLTB Direct Portal'}`;
+        engineBadge.className = usedLiveGemini
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-100/85 text-sky-700 border border-sky-200/60 shadow-sm'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100/85 text-amber-700 border border-amber-200/60 shadow-sm';
+
+        const confBadge = document.getElementById('ai-confidence-badge');
+        if (confidence !== undefined && confidence !== null) {
+            confBadge.textContent = `Conf: ${Math.round(confidence * 100)}%`;
+            confBadge.classList.remove('hidden');
+        } else {
+            confBadge.classList.add('hidden');
+        }
 
         const grid = document.getElementById('ai-structured-grid');
         if (fields) {
+            document.getElementById('ai-field-route').textContent = fields.route || '—';
+            document.getElementById('ai-field-landmark').textContent = fields.landmark || '—';
+            document.getElementById('ai-field-direction').textContent = fields.direction || '—';
+            document.getElementById('ai-field-crowd').textContent = fields.crowd || '—';
             grid.classList.remove('hidden');
-            document.getElementById('ai-field-route').textContent = fields.route || '-';
-            document.getElementById('ai-field-landmark').textContent = fields.landmark || '-';
-            document.getElementById('ai-field-direction').textContent = fields.direction || '-';
-            document.getElementById('ai-field-crowd').textContent = fields.crowd || '-';
         } else {
             grid.classList.add('hidden');
         }
 
         document.getElementById('ai-response-si').textContent = si || '';
         document.getElementById('ai-response-en').textContent = en || '';
-        document.getElementById('ai-response-meta').innerHTML = (meta || [])
-            .map(m => `<span class="px-2.5 py-1 rounded-lg bg-sky-100/80 text-sky-700 border border-sky-200/50">${m}</span>`)
-            .join('');
+
+        const metaEl = document.getElementById('ai-response-meta');
+        metaEl.innerHTML = (meta || []).map(m => `<span class="bg-white/80 text-slate-700 border border-slate-200/80 px-2.5 py-1 rounded-lg shadow-sm">${m}</span>`).join('');
 
         const speakBtn = document.getElementById('speak-advice-btn');
-        if (si) {
+        if (si && 'speechSynthesis' in window) {
             lastAdviceSinhala = si;
             speakBtn.classList.remove('hidden');
         } else {
             speakBtn.classList.add('hidden');
         }
     }
-
-    document.querySelectorAll('.crowd-pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-            selectedCrowdOverride = btn.dataset.crowd;
-            document.querySelectorAll('.crowd-pill').forEach(b => b.classList.remove('ring-2', 'ring-sky-500'));
-            btn.classList.add('ring-2', 'ring-sky-500');
-        });
-    });
-
-    document.querySelectorAll('.preset-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.getElementById('report-text').value = btn.dataset.text;
-            document.getElementById('report-route-hint').value = btn.dataset.route;
-            document.getElementById('report-bus-plate').value = btn.dataset.plate || '';
-            selectedCrowdOverride = btn.dataset.crowd || '';
-        });
-    });
-
-    // Tapping the Spinning Orb triggers Voice Input in Ask AI or Voice Report
-    const voiceBtn = document.getElementById('ves-ai-voice-orb');
-    const voiceStatus = document.getElementById('voice-status');
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    if (SpeechRecognition) {
-        const recognition = new SpeechRecognition();
-        recognition.continuous = false;
-        recognition.interimResults = true;
-
-        voiceBtn.addEventListener('click', () => {
-            if (activeTab === 'ask') {
-                toggleChatVoiceInput();
-                return;
-            }
-            recognition.lang = document.getElementById('speech-lang').value;
-            voiceBtn.classList.add('is-listening');
-            voiceStatus.textContent = 'Listening... Speak Sinhala / Singlish / Tamil now';
-            recognition.start();
-        });
-
-        recognition.onresult = (event) => {
-            const transcript = Array.from(event.results).map(r => r[0].transcript).join('');
-            document.getElementById('report-text').value = transcript;
-        };
-
-        recognition.onend = () => {
-            voiceBtn.classList.remove('is-listening');
-            voiceStatus.textContent = 'Speech captured • Tap orb to record again';
-        };
-    } else {
-        voiceBtn.addEventListener('click', () => {
-            if (activeTab === 'ask') {
-                chatQueryInput?.focus();
-            }
-        });
-        voiceStatus.textContent = 'Browser mic unavailable • Type report below';
-    }
-
-    reportForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const text = document.getElementById('report-text').value.trim();
-        if (!text) return;
-
-        const btn = document.getElementById('submit-report-btn');
-        btn.disabled = true;
-        btn.textContent = 'Analyzing with Gemini...';
-
-        try {
-            const resp = await fetch('/api/reports/voice', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
-                body: JSON.stringify({
-                    text,
-                    route_hint: document.getElementById('report-route-hint').value,
-                    bus_code: document.getElementById('report-bus-plate').value.trim() || null,
-                    crowd_override: selectedCrowdOverride || null,
-                    language: document.getElementById('speech-lang').value,
-                }),
-            });
-            const data = await resp.json();
-            const parsed = data.parsed || {};
-            const bus = data.bus || {};
-
-            showAiCard({
-                title: 'Live Crowd-Verified Sighting Saved',
-                aiEngine: parsed.ai_engine,
-                usedLiveGemini: parsed.used_live_gemini,
-                confidence: parsed.confidence,
-                fields: {
-                    route: `${parsed.route_number} (${bus.bus_code || 'Tracked'})`,
-                    landmark: parsed.nearest_landmark,
-                    direction: parsed.direction,
-                    crowd: parsed.crowd_level,
-                },
-                si: data.message,
-                en: `Bus ${bus.bus_code || ''} updated to ${bus.data_source || 'LIVE_CROWD_VERIFIED'} at ${parsed.nearest_landmark}.`,
-                meta: [`Next Stop ETA: ~${bus.eta_next_stop_minutes || 4} min`],
-            });
-
-            if (parsed.route_number) selectRoute(parsed.route_number);
-            await refreshMapState();
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Send Live Sighting →';
-        }
-    });
-
-    askForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const queryText = chatQueryInput.value.trim();
-        const attachedPhoto = chatAttachedPhotoDataUrl;
-        if (!queryText && !attachedPhoto) {
-            chatQueryInput.focus();
-            return;
-        }
-
-        const language = chatLangSelect?.value || 'si-LK';
-        const routeNumber = document.getElementById('advice-route').value;
-        const origin = document.getElementById('advice-origin').value;
-        const destination = document.getElementById('advice-dest').value;
-        const displayPrompt = queryText || 'Analyze attached bus board photo';
-        const submitBtn = document.getElementById('submit-advice-btn');
-
-        appendChatMessage('user', queryText, [], attachedPhoto);
-        chatQueryInput.value = '';
-        autoResizeChatInput();
-        setChatAttachedPhoto(null);
-        submitBtn.disabled = true;
-
-        const pendingBubble = appendChatMessage('assistant', 'Thinking...');
-
-        try {
-            if (attachedPhoto && !queryText) {
-                const scanResp = await fetch('/api/reports/camera', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
-                    body: JSON.stringify({
-                        image_base64: attachedPhoto,
-                        caption: queryText,
-                        masked_regions_count: 0,
-                        route_hint: routeNumber,
-                    }),
-                });
-                const scanData = await scanResp.json();
-                const parsed = scanData.parsed || {};
-                const bus = scanData.bus || {};
-                const replyText = scanData.message || `Route ${parsed.route_number || routeNumber} detected near ${parsed.nearest_landmark || 'corridor'} (${parsed.crowd_level || 'medium'} crowd).`;
-
-                pendingBubble.textContent = '';
-                const textNode = document.createElement('div');
-                textNode.textContent = replyText;
-                pendingBubble.appendChild(textNode);
-
-                const metaWrap = document.createElement('div');
-                metaWrap.className = 'ves-chat-meta';
-                [
-                    parsed.route_number ? `Route ${parsed.route_number}` : null,
-                    bus.bus_code ? `Bus ${bus.bus_code}` : null,
-                    parsed.crowd_level ? `Crowd: ${parsed.crowd_level}` : null,
-                    parsed.ai_engine || 'Gemini 2.5 Flash',
-                ].filter(Boolean).forEach(tag => {
-                    const span = document.createElement('span');
-                    span.textContent = tag;
-                    metaWrap.appendChild(span);
-                });
-                pendingBubble.appendChild(metaWrap);
-
-                chatHistory.push({ role: 'user', text: displayPrompt }, { role: 'assistant', text: replyText });
-                await refreshMapState();
-                return;
-            }
-
-            const resp = await fetch('/api/advice', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
-                body: JSON.stringify({
-                    query: displayPrompt,
-                    language,
-                    route_number: routeNumber,
-                    origin,
-                    destination,
-                    history: chatHistory.slice(-10),
-                    image_base64: attachedPhoto || null,
-                }),
-            });
-            const data = await resp.json();
-            const replyText = data.reply
-                || (language === 'en-LK' ? data.advice_en : data.advice_si)
-                || data.advice_si
-                || data.advice_en
-                || 'Unable to answer right now. Please try again.';
-
-            pendingBubble.textContent = '';
-            const textNode = document.createElement('div');
-            textNode.textContent = replyText;
-            pendingBubble.appendChild(textNode);
-
-            const metaItems = [
-                data.route_number ? `Route ${data.route_number}` : null,
-                data.nearest_landmark ? `Near ${data.nearest_landmark}` : null,
-                data.predicted_wait_minutes ? `Wait ~${data.predicted_wait_minutes} min` : null,
-                data.ai_engine || null,
-            ].filter(Boolean);
-
-            if (metaItems.length > 0) {
-                const metaWrap = document.createElement('div');
-                metaWrap.className = 'ves-chat-meta';
-                metaItems.forEach(item => {
-                    const span = document.createElement('span');
-                    span.textContent = item;
-                    metaWrap.appendChild(span);
-                });
-                pendingBubble.appendChild(metaWrap);
-            }
-
-            chatHistory.push(
-                { role: 'user', text: displayPrompt },
-                { role: 'assistant', text: replyText }
-            );
-            lastAdviceSinhala = replyText;
-        } catch (err) {
-            pendingBubble.textContent = 'Connection error while contacting Ves AI. Please try again.';
-        } finally {
-            submitBtn.disabled = false;
-            chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-            chatQueryInput.focus();
-        }
-    });
 
     document.getElementById('speak-advice-btn').addEventListener('click', () => {
         if (!lastAdviceSinhala || !('speechSynthesis' in window)) return;
@@ -5160,216 +4765,835 @@
         window.speechSynthesis.speak(utter);
     });
 
-    // 5. Privacy Shield (Pane 4)
-    const canvas = document.getElementById('privacy-shield-canvas');
-    const ctx = canvas.getContext('2d');
-    const canvasWrap = document.getElementById('privacy-canvas-wrap');
-    const beforePreviewImg = document.getElementById('privacy-before-preview');
-    const scannerStatus = document.getElementById('scanner-status');
-
-    function setScannerStatus(msg) {
-        scannerStatus.textContent = msg;
-        scannerStatus.classList.remove('hidden');
-    }
-
-    function applyGaussianBlurRegion(ctx, x, y, w, h) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x, y, w, h);
-        ctx.clip();
-        ctx.filter = 'blur(14px)';
-        ctx.drawImage(canvas, 0, 0);
-        ctx.filter = 'none';
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
-        ctx.fillRect(x, y, w, h);
-        ctx.strokeStyle = '#34D399';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, w, h);
-        ctx.restore();
-    }
-
-    async function processImageWithPrivacyShield(imageSource) {
-        const img = new Image();
-        img.src = imageSource;
-        await img.decode();
-
-        const maxW = 720;
-        const scale = Math.min(1, maxW / img.width);
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-        let regions = [];
-        if ('FaceDetector' in window) {
-            try {
-                const detector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 10 });
-                const faces = await detector.detect(canvas);
-                faces.forEach(f => regions.push({
-                    x: f.boundingBox.x,
-                    y: f.boundingBox.y,
-                    w: f.boundingBox.width,
-                    h: f.boundingBox.height,
-                }));
-            } catch (_) {}
-        }
-
-        if (regions.length === 0) {
-            regions = [
-                { x: canvas.width * 0.14, y: canvas.height * 0.30, w: canvas.width * 0.24, h: canvas.height * 0.22 },
-                { x: canvas.width * 0.34, y: canvas.height * 0.72, w: canvas.width * 0.32, h: canvas.height * 0.13 },
-            ];
-        }
-
-        regions.forEach(r => applyGaussianBlurRegion(ctx, r.x, r.y, r.w, r.h));
-
-        maskedCount = regions.length;
-        maskedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
-        beforePreviewImg.src = imageSource;
-        document.getElementById('privacy-shield-stats').textContent = `${maskedCount} regions masked locally`;
-        canvasWrap.classList.remove('hidden');
-        setScannerStatus(`Privacy Shield active: ${maskedCount} sensitive regions blurred locally before upload.`);
-    }
-
-    document.getElementById('bus-camera-input').addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => processImageWithPrivacyShield(reader.result);
-        reader.readAsDataURL(file);
-    });
-
-    const webcamPanel = document.getElementById('webcam-panel');
-    const webcamVideo = document.getElementById('webcam-video');
-
-    function stopWebcam() {
-        if (webcamStream) {
-            webcamStream.getTracks().forEach(t => t.stop());
-            webcamStream = null;
-        }
-        webcamVideo.srcObject = null;
-        webcamPanel.classList.add('hidden');
-    }
-
-    document.getElementById('open-webcam-btn').addEventListener('click', async () => {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            setScannerStatus('Live webcam API not supported in this browser. Use Upload Bus Photo or Load Demo Scan.');
+    function setReportAlertBanner(message, tone = 'error') {
+        const alertEl = document.getElementById('report-validation-alert');
+        if (!alertEl) return;
+        if (!message) {
+            alertEl.classList.add('hidden');
+            alertEl.textContent = '';
             return;
         }
-        try {
-            webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-            webcamVideo.srcObject = webcamStream;
-            webcamPanel.classList.remove('hidden');
-            setScannerStatus('Live camera active. Point at bus board and click Capture & Shield.');
-        } catch (err) {
-            setScannerStatus('Camera access blocked or unavailable. Use Upload Bus Photo or Load Demo Scan.');
+        alertEl.className = tone === 'success'
+            ? 'rounded-2xl px-4 py-3 text-[12.5px] font-semibold border border-emerald-200 bg-emerald-50/90 text-emerald-800'
+            : 'rounded-2xl px-4 py-3 text-[12.5px] font-semibold border border-rose-200 bg-rose-50/90 text-rose-800';
+        alertEl.textContent = message;
+        alertEl.classList.remove('hidden');
+        alertEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function processIncidentPhotoFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+            const img = new Image();
+            img.onload = async () => {
+                const canvas = document.getElementById('incident-evidence-canvas');
+                const previewWrap = document.getElementById('incident-photo-preview-wrap');
+                const privacyBadge = document.getElementById('incident-privacy-badge');
+                if (!canvas || !previewWrap) return;
+
+                const maxW = 960;
+                const scale = Math.min(1, maxW / (img.naturalWidth || img.width || maxW));
+                const w = Math.round((img.naturalWidth || img.width || 640) * scale);
+                const h = Math.round((img.naturalHeight || img.height || 360) * scale);
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+
+                let detectedFaces = 0;
+                if ('FaceDetector' in window) {
+                    try {
+                        const detector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 12 });
+                        const faces = await detector.detect(canvas);
+                        faces.forEach((face) => {
+                            const box = face.boundingBox;
+                            if (!box || box.width <= 0 || box.height <= 0) return;
+                            detectedFaces++;
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.rect(box.x, box.y, box.width, box.height);
+                            ctx.clip();
+                            ctx.filter = 'blur(14px)';
+                            ctx.drawImage(canvas, 0, 0);
+                            ctx.filter = 'none';
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+                            ctx.fillRect(box.x, box.y, box.width, box.height);
+                            ctx.strokeStyle = '#10B981';
+                            ctx.lineWidth = 2;
+                            ctx.strokeRect(box.x, box.y, box.width, box.height);
+                            ctx.restore();
+                        });
+                    } catch (_) {}
+                }
+
+                incidentMaskedFacesCount = detectedFaces;
+                incidentEvidenceDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                if (privacyBadge) {
+                    privacyBadge.textContent = detectedFaces > 0
+                        ? `Privacy Shield Active • ${detectedFaces} detected face${detectedFaces > 1 ? 's' : ''} blurred cleanly`
+                        : 'Privacy Shield Active • Bus & incident evidence preserved';
+                }
+                previewWrap.classList.remove('hidden');
+            };
+            img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    ['incident-camera-input', 'incident-upload-input'].forEach((inputId) => {
+        document.getElementById(inputId)?.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (file) {
+                processIncidentPhotoFile(file);
+            }
+        });
+    });
+
+    document.getElementById('incident-remove-photo-btn')?.addEventListener('click', () => {
+        incidentEvidenceDataUrl = null;
+        incidentMaskedFacesCount = 0;
+        const camIn = document.getElementById('incident-camera-input');
+        const upIn = document.getElementById('incident-upload-input');
+        if (camIn) camIn.value = '';
+        if (upIn) upIn.value = '';
+        document.getElementById('incident-photo-preview-wrap')?.classList.add('hidden');
+    });
+
+    // Submit Passenger Safety, Harassment & Misconduct Report to SLTB Control Room
+    document.getElementById('report-bus-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setReportAlertBanner('');
+
+        const plateInput = document.getElementById('report-bus-plate');
+        const busPlate = (plateInput?.value || '').trim().toUpperCase();
+        const checkedTypes = Array.from(document.querySelectorAll('.sltb-incident-checkbox:checked')).map(cb => cb.value);
+        const text = (document.getElementById('report-text')?.value || '').trim();
+        const incidentLocation = (document.getElementById('report-incident-location')?.value || '').trim();
+        const routeHint = (document.getElementById('report-route-hint')?.value || '').trim();
+
+        if (!busPlate) {
+            setReportAlertBanner('Bus Registration Plate is required before submitting to SLTB (for example: WP NB-1988 or SP ND-7402).');
+            plateInput?.focus();
+            return;
         }
-    });
+        if (checkedTypes.length === 0) {
+            setReportAlertBanner('Please select at least one Incident / Harassment Type before submitting.');
+            return;
+        }
 
-    document.getElementById('capture-webcam-btn').addEventListener('click', () => {
-        if (!webcamVideo.videoWidth) return;
-        const snap = document.createElement('canvas');
-        snap.width = webcamVideo.videoWidth;
-        snap.height = webcamVideo.videoHeight;
-        snap.getContext('2d').drawImage(webcamVideo, 0, 0);
-        const dataUrl = snap.toDataURL('image/jpeg', 0.9);
-        stopWebcam();
-        processImageWithPrivacyShield(dataUrl);
-    });
-
-    document.getElementById('close-webcam-btn').addEventListener('click', stopWebcam);
-
-    document.getElementById('demo-bus-board-btn').addEventListener('click', () => {
-        const demoCanvas = document.createElement('canvas');
-        demoCanvas.width = 640;
-        demoCanvas.height = 380;
-        const dctx = demoCanvas.getContext('2d');
-
-        dctx.fillStyle = '#E2E8F0';
-        dctx.fillRect(0, 0, 640, 380);
-        dctx.fillStyle = '#B91C1C';
-        dctx.fillRect(80, 40, 480, 300);
-
-        dctx.fillStyle = '#0F172A';
-        dctx.fillRect(140, 65, 360, 56);
-        dctx.fillStyle = '#FACC15';
-        dctx.font = 'bold 28px sans-serif';
-        dctx.fillText('138  PETTAH - HOMAGAMA', 155, 102);
-
-        dctx.fillStyle = '#1E293B';
-        dctx.fillRect(110, 140, 200, 110);
-        dctx.fillStyle = '#FDBA74';
-        dctx.beginPath();
-        dctx.arc(170, 195, 28, 0, Math.PI * 2);
-        dctx.fill();
-
-        dctx.fillStyle = '#FEF08A';
-        dctx.fillRect(235, 275, 170, 42);
-        dctx.fillStyle = '#0F172A';
-        dctx.font = 'bold 22px monospace';
-        dctx.fillText('WP NB-1988', 252, 303);
-
-        document.getElementById('scan-caption-text').value = '138 bus near Maharagama toward Pettah';
-        processImageWithPrivacyShield(demoCanvas.toDataURL('image/jpeg', 0.92));
-    });
-
-    document.getElementById('upload-shielded-btn').addEventListener('click', async () => {
-        if (!maskedDataUrl) return;
-        const btn = document.getElementById('upload-shielded-btn');
+        const btn = document.getElementById('submit-report-btn');
         btn.disabled = true;
-        btn.textContent = 'Analyzing Shielded Scan...';
+        btn.textContent = 'Encrypting Anonymous SHA-256 ID & Submitting to SLTB...';
 
         try {
-            const resp = await fetch('/api/reports/camera', {
+            const anonDeviceHash = VesAnonymousIdentity.anonymousDeviceHash || await VesAnonymousIdentity.compute();
+            const resp = await fetch('/api/transit/sltb-incident', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
                 body: JSON.stringify({
-                    image_base64: maskedDataUrl,
-                    caption: document.getElementById('scan-caption-text').value,
-                    masked_regions_count: maskedCount,
-                    route_hint: document.getElementById('report-route-hint').value,
+                    bus_plate: busPlate,
+                    route_number: routeHint || null,
+                    incident_types: checkedTypes,
+                    severity: selectedCrowdOverride || 'auto',
+                    incident_location: incidentLocation || null,
+                    description: text || null,
+                    photo_evidence: incidentEvidenceDataUrl || null,
+                    privacy_shield_applied: true,
+                    privacy_masked_faces: incidentMaskedFacesCount,
+                    anonymous_device_hash: anonDeviceHash,
+                    hardware_fingerprint_hash: VesAnonymousIdentity.hardwareFingerprintHash,
+                    latitude: userLat,
+                    longitude: userLng,
                 }),
             });
-            const data = await resp.json();
-            const parsed = data.parsed || {};
-            const bus = data.bus || {};
 
-            openFloatingDrawer('report');
+            const data = await resp.json();
+            if (!resp.ok) {
+                const firstErr = data?.errors ? Object.values(data.errors).flat()[0] : null;
+                setReportAlertBanner(firstErr || data?.message || 'Unable to submit incident report. Please check the form and try again.');
+                return;
+            }
+
+            const inc = data.incident || {};
+            const ticketCode = inc.ticket_code || `SLTB-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+
+            setReportAlertBanner(
+                `Incident ${ticketCode} submitted anonymously for Bus ${inc.bus_plate || busPlate} on ${inc.reported_date || 'today'} at ${inc.reported_time || 'now'}. Live updates are now visible on the SLTB Control Room Portal.`,
+                'success'
+            );
+            if (data.community_points) {
+                showWazeImpactToast(data.community_points);
+            }
+
             showAiCard({
-                title: 'Privacy-Shielded Camera Sighting Saved',
-                aiEngine: parsed.ai_engine,
-                usedLiveGemini: parsed.used_live_gemini,
-                confidence: parsed.confidence,
+                title: `SLTB Control Room Dispatch Verified • Ref ${ticketCode}`,
+                aiEngine: 'SLTB Anonymous Safety Sync',
+                usedLiveGemini: false,
                 fields: {
-                    route: `${parsed.route_number} (${bus.bus_code || 'Tracked'})`,
-                    landmark: parsed.nearest_landmark,
-                    direction: parsed.direction,
-                    crowd: parsed.crowd_level,
+                    route: `${inc.bus_plate || busPlate}${inc.route_number ? ' • Route ' + inc.route_number : ''}`,
+                    landmark: inc.incident_location || incidentLocation || 'Sri Lanka Bus Corridor',
+                    direction: 'SLTB / NTC Control Room Live Feed',
+                    crowd: `${checkedTypes.length} Incident Type${checkedTypes.length > 1 ? 's' : ''} (${String(inc.severity || 'HIGH').toUpperCase()})`,
                 },
-                si: data.message,
-                en: `Faces & plates masked locally (${data.privacy_shield?.masked_regions || maskedCount} regions).`,
-                meta: [`Shield: ${data.privacy_shield?.client_side_blur ? 'ON' : 'OFF'}`],
+                si: '',
+                en: `Your anonymous safety incident report (${ticketCode}) has been logged at ${inc.reported_date || ''} ${inc.reported_time || ''} with status ${inc.status || 'NEW_INCIDENT'} and synced immediately to the SLTB Control Room Portal.`,
+                meta: [
+                    `Status: ${inc.status || 'NEW_INCIDENT'}`,
+                    ...(inc.reported_date ? [`Timestamp: ${inc.reported_date} ${inc.reported_time}`] : []),
+                    `Anon Hash: ${anonDeviceHash.substring(0, 8)}...`,
+                    ...(inc.has_photo_evidence ? [`Photo Evidence Attached (Faces Masked: ${inc.privacy_masked_faces || 0})`] : []),
+                    ...checkedTypes,
+                ],
             });
 
-            if (parsed.route_number) selectRoute(parsed.route_number);
-            await refreshMapState();
+            document.getElementById('report-text').value = '';
+            document.querySelectorAll('.sltb-incident-checkbox').forEach(cb => { cb.checked = false; });
+            incidentEvidenceDataUrl = null;
+            incidentMaskedFacesCount = 0;
+            document.getElementById('incident-photo-preview-wrap')?.classList.add('hidden');
+            await loadLiveBuses(false);
+        } catch (_) {
+            setReportAlertBanner('Network error while contacting the SLTB Control Room service. Please try again.');
         } finally {
             btn.disabled = false;
-            btn.textContent = 'Analyze Shielded Scan →';
+            btn.textContent = 'Submit Incident Report to SLTB';
         }
     });
 
-    // Boot Sequence
-    map.on('load', async () => {
+    // Live Empty Mode & Restore Baseline Fleet Controls
+    document.getElementById('reset-empty-btn').addEventListener('click', async () => {
+        const resp = await fetch('/api/buses/reset-empty', {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+        });
+        const data = await resp.json();
+        await loadLiveBuses(false);
+        openFloatingDrawer('report');
+        showAiCard({
+            title: 'Live Empty Mode Activated',
+            aiEngine: 'Fleet State Manager',
+            usedLiveGemini: false,
+            si: 'සියලුම පෙර දත්ත ඉවත් කර ඇත. දැන් සජීවී පැමිණිලි මගින් පද්ධතිය පරීක්ෂා කළ හැක.',
+            en: data.message,
+            meta: ['0 Active Buses', 'Ready for Live Citizen Crowdsourcing'],
+        });
+    });
+
+    document.getElementById('restore-baseline-btn').addEventListener('click', async () => {
+        const resp = await fetch('/api/buses/restore-baseline', {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+        });
+        const data = await resp.json();
+        await loadLiveBuses(false);
+        openFloatingDrawer('report');
+        showAiCard({
+            title: 'Island-Wide Baseline Fleet Restored',
+            aiEngine: 'Fleet State Manager',
+            usedLiveGemini: false,
+            si: 'දිවයින පුරා බස් රථ 16ක් නැවත සක්‍රීය කර ඇත.',
+            en: data.message,
+            meta: ['16 Active Buses', 'All 9 Provinces Covered'],
+        });
+    });
+
+    // =========================================================================
+    // FLOW BALANCE — LEFT-BEHIND (ZERO PLATE), QUEUE DEBT & CAPACITY EXCHANGE
+    // =========================================================================
+    let lbEventType = 'BUS_FULL';
+    let lbLeftRange = '6-15';
+    let lbCrowdSituation = 'Bus Full / No Space';
+    let lbRecognition = null;
+    let lbLatestPayload = null;
+
+    function formatCount(value, suffix = '') {
+        if (value === null || value === undefined || Number.isNaN(Number(value))) return '—';
+        return `${Number(value)}${suffix}`;
+    }
+
+    function setTagTone(el, tone) {
+        if (!el) return;
+        el.className = `lb-status-tag ${tone || ''}`.trim();
+    }
+
+    function computeQueueDebtPreview(qt, arrivals, boarded) {
+        if (![qt, arrivals, boarded].every(v => Number.isFinite(v) && v >= 0)) return null;
+        return Math.max(0, Math.round(qt + arrivals - boarded));
+    }
+
+    function renderQueueDebtCalculator() {
+        const qtRaw = document.getElementById('cqd-input-qt')?.value;
+        const arrRaw = document.getElementById('cqd-input-arrivals')?.value;
+        const brdRaw = document.getElementById('cqd-input-boarded')?.value;
+        const hasValues = qtRaw !== '' && arrRaw !== '' && brdRaw !== '';
+
+        const qtEl = document.getElementById('cqd-qt');
+        const qnextEl = document.getElementById('cqd-qnext');
+        const statusEl = document.getElementById('cqd-calc-status');
+        const recEl = document.getElementById('cqd-rec');
+
+        if (!hasValues) {
+            if (qtEl) qtEl.textContent = '—';
+            if (qnextEl) qnextEl.textContent = '—';
+            if (statusEl) statusEl.textContent = 'Enter verified counts to calculate Qₜ₊₁ = max(0, Qₜ + Aₜ − Bₜ).';
+            return;
+        }
+
+        const qt = Math.max(0, Number(qtRaw));
+        const arrivals = Math.max(0, Number(arrRaw));
+        const boarded = Math.max(0, Number(brdRaw));
+        const qNext = computeQueueDebtPreview(qt, arrivals, boarded);
+
+        if (qtEl) qtEl.textContent = `${qt} pax`;
+        if (qnextEl) qnextEl.textContent = `${qNext} pax`;
+        if (statusEl) statusEl.textContent = `Calculated locally: max(0, ${qt} + ${arrivals} − ${boarded}) = ${qNext} waiting passengers.`;
+        if (recEl && qNext > 0) {
+            recEl.textContent = `Projected residual queue is ${qNext} passengers after ${boarded} board. Verify upcoming bus free seats before advising commuters.`;
+        } else if (recEl) {
+            recEl.textContent = 'Projected queue clears to 0 passengers with the entered boarding count.';
+        }
+    }
+
+    document.querySelectorAll('#lb-event-group [data-event]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            lbEventType = btn.dataset.event;
+            document.querySelectorAll('#lb-event-group [data-event]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
+
+    document.querySelectorAll('#lb-range-group [data-range]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            lbLeftRange = btn.dataset.range;
+            document.querySelectorAll('#lb-range-group [data-range]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
+
+    const lbVoiceBtn = document.getElementById('lb-voice-btn');
+    const lbVoiceStatus = document.getElementById('lb-voice-status');
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRec && lbVoiceBtn) {
+        lbVoiceBtn.disabled = true;
+        if (lbVoiceStatus) lbVoiceStatus.textContent = 'Browser speech recognition is unavailable here. Type the report in the box above.';
+    } else if (lbVoiceBtn) {
+        lbVoiceBtn.addEventListener('click', () => {
+            if (lbRecognition) {
+                try { lbRecognition.stop(); } catch (_) {}
+                lbRecognition = null;
+                lbVoiceBtn.textContent = '🎙 Start voice report';
+                lbVoiceBtn.classList.remove('lb-voice-active');
+                if (lbVoiceStatus) lbVoiceStatus.textContent = 'Voice capture stopped.';
+                return;
+            }
+            const langMap = { si: 'si-LK', ta: 'ta-LK', en: 'en-LK' };
+            const selectedLang = document.getElementById('lb-lang')?.value || 'si';
+            const rec = new SpeechRec();
+            lbRecognition = rec;
+            rec.lang = langMap[selectedLang] || 'si-LK';
+            rec.interimResults = true;
+            rec.maxAlternatives = 1;
+
+            rec.onstart = () => {
+                lbVoiceBtn.textContent = '⏹ Stop voice capture';
+                lbVoiceBtn.classList.add('lb-voice-active');
+                if (lbVoiceStatus) lbVoiceStatus.textContent = `Listening in ${rec.lang}…`;
+            };
+            rec.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                const box = document.getElementById('lb-text');
+                if (box) box.value = transcript.trim();
+            };
+            rec.onerror = (event) => {
+                if (lbVoiceStatus) lbVoiceStatus.textContent = `Voice capture did not complete (${event.error || 'browser error'}). You can type the report instead.`;
+                lbRecognition = null;
+                lbVoiceBtn.textContent = '🎙 Start voice report';
+                lbVoiceBtn.classList.remove('lb-voice-active');
+            };
+            rec.onend = () => {
+                lbRecognition = null;
+                lbVoiceBtn.textContent = '🎙 Start voice report';
+                lbVoiceBtn.classList.remove('lb-voice-active');
+                if (lbVoiceStatus && document.getElementById('lb-text')?.value) {
+                    lbVoiceStatus.textContent = 'Transcript captured. Review the fields and submit when ready.';
+                }
+            };
+            rec.start();
+        });
+    }
+
+    document.querySelectorAll('#lb-crowd-situation-group [data-situation]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            lbCrowdSituation = btn.dataset.situation;
+            document.querySelectorAll('#lb-crowd-situation-group [data-situation]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
+
+    document.getElementById('cqd-calculate-btn')?.addEventListener('click', renderQueueDebtCalculator);
+    ['cqd-input-qt', 'cqd-input-arrivals', 'cqd-input-boarded'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', renderQueueDebtCalculator);
+    });
+
+    function renderCapacityTable(segments) {
+        const body = document.getElementById('lb-capacity-table-body');
+        if (!body) return;
+        if (!Array.isArray(segments) || segments.length === 0) {
+            body.innerHTML = '<tr><td colspan="5" class="text-center text-slate-500 font-medium">No verified route-segment capacity rows returned yet.</td></tr>';
+            return;
+        }
+        body.innerHTML = segments.map(seg => {
+            const demand = seg.estimated_demand ?? seg.demand ?? null;
+            const cap = seg.available_capacity ?? seg.capacity ?? null;
+            const gap = seg.capacity_gap ?? (Number.isFinite(Number(demand)) && Number.isFinite(Number(cap)) ? Number(demand) - Number(cap) : null);
+            const rawStatus = seg.status || seg.pressure_level || 'Unverified';
+            const lower = String(rawStatus).toLowerCase();
+            const tone = lower.includes('deficit') || lower.includes('high') || lower.includes('severe')
+                ? 'high'
+                : (lower.includes('mod') || lower.includes('watch') ? 'medium' : (lower.includes('bal') || lower.includes('ok') ? 'good' : ''));
+            return `
+                <tr>
+                    <td><strong class="text-[#1e293b]">${escapeHtml(seg.segment_name || seg.segment || 'Unspecified segment')}</strong></td>
+                    <td>${formatCount(demand, ' pax')}</td>
+                    <td>${formatCount(cap, ' seats')}</td>
+                    <td>${gap === null ? '—' : `${gap > 0 ? '+' : ''}${gap} pax`}</td>
+                    <td><span class="lb-status-tag ${tone}">${escapeHtml(rawStatus)}</span></td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function renderDispatchRecommendations(items) {
+        const wrap = document.getElementById('lb-dispatch-recommendations');
+        if (!wrap) return;
+        if (!Array.isArray(items) || items.length === 0) {
+            wrap.innerHTML = '<div class="lb-empty-state">No dispatch recommendations have been generated for this stop yet.</div>';
+            return;
+        }
+        wrap.innerHTML = items.map(item => `
+            <div class="rounded-2xl border border-slate-200/80 bg-white/75 p-3.5 text-xs space-y-1 shadow-sm">
+                <div class="flex items-center justify-between gap-2">
+                    <strong class="text-[#1e293b] font-bold">${escapeHtml(item.title || item.action || 'Operational recommendation')}</strong>
+                    <span class="lb-status-tag medium">Requires officer approval</span>
+                </div>
+                <p class="text-slate-600 font-medium">${escapeHtml(item.detail || item.reason || '')}</p>
+            </div>
+        `).join('');
+    }
+
+    function renderOperationalImpact(impact) {
+        const mapFields = {
+            'lb-impact-leftbehind': impact?.left_behind_passengers,
+            'lb-impact-wait': impact?.passenger_wait_time,
+            'lb-impact-overcapacity': impact?.overcapacity_passenger_minutes,
+            'lb-impact-headway': impact?.headway_irregularity,
+            'lb-impact-utilization': impact?.capacity_utilization,
+            'lb-impact-dispatch': impact?.dispatch_efficiency,
+        };
+        let hasAny = false;
+        Object.entries(mapFields).forEach(([id, val]) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (val === null || val === undefined || val === '') {
+                el.textContent = '—';
+            } else {
+                hasAny = true;
+                el.textContent = String(val);
+            }
+        });
+        const statusEl = document.getElementById('lb-impact-status');
+        if (statusEl) {
+            statusEl.textContent = hasAny
+                ? 'Measured operational metrics returned by the Flow Balance service.'
+                : 'No measured impact comparison has been returned yet. Do not interpret missing values as zero.';
+        }
+    }
+
+    function applyFlowBalanceSnapshot(data) {
+        lbLatestPayload = data || {};
+        const feedTag = document.getElementById('lb-feed-status');
+        const qd = data?.queue_debt || {};
+        const tr = data?.trust || {};
+        const cap = data?.capacity_exchange || {};
+        const disp = data?.dispatch || {};
+
+        const unserved = qd.unserved_passengers ?? tr.estimated_unserved_passengers ?? null;
+        const qt = qd.current_queue ?? null;
+        const qnext = qd.projected_queue ?? null;
+        const freeSeats = qd.next_bus_free_seats ?? cap.next_bus_free_seats ?? null;
+        const gap = qd.capacity_deficit ?? cap.capacity_deficit ?? null;
+        const confPct = Number.isFinite(Number(tr.confidence_pct))
+            ? `${Math.round(Number(tr.confidence_pct))}%`
+            : (Number.isFinite(Number(tr.confidence)) ? `${Math.round(Number(tr.confidence) * 100)}%` : '—');
+
+        document.getElementById('lb-kpi-unserved').textContent = formatCount(unserved, ' pax');
+        document.getElementById('lb-kpi-unserved-meta').textContent = unserved === null
+            ? 'Awaiting confirmed demand data'
+            : 'Derived from grouped unserved-demand signals';
+
+        document.getElementById('lb-kpi-queue').textContent = formatCount(qt, ' pax');
+        document.getElementById('lb-kpi-queue-meta').textContent = qnext === null
+            ? 'No validated queue baseline yet'
+            : `Projected next stop queue Qₜ₊₁: ${qnext} pax`;
+
+        document.getElementById('lb-kpi-free').textContent = formatCount(freeSeats, ' seats');
+        document.getElementById('lb-kpi-free-meta').textContent = freeSeats === null
+            ? 'Capacity feed not available'
+            : 'Reported by active vehicle telemetry';
+
+        document.getElementById('lb-kpi-confidence').textContent = confPct;
+        document.getElementById('lb-kpi-confidence-meta').textContent = tr.status_label || 'Waiting for report verification';
+
+        document.getElementById('cqd-qt').textContent = formatCount(qt, ' pax');
+        document.getElementById('cqd-qnext').textContent = formatCount(qnext, ' pax');
+        document.getElementById('cqd-free').textContent = formatCount(freeSeats, ' seats');
+        document.getElementById('cqd-gap').textContent = gap === null ? '—' : `${gap > 0 ? '+' : ''}${gap} pax`;
+
+        if (qt !== null && document.getElementById('cqd-input-qt').value === '') {
+            document.getElementById('cqd-input-qt').value = String(qt);
+        }
+
+        const sevEl = document.getElementById('cqd-severity');
+        const sevLabel = qd.severity || 'No baseline';
+        sevEl.textContent = sevLabel;
+        const sevLower = String(sevLabel).toLowerCase();
+        setTagTone(sevEl, sevLower.includes('high') || sevLower.includes('severe') ? 'high' : (sevLower.includes('mod') ? 'medium' : (sevLower.includes('low') || sevLower.includes('bal') ? 'good' : '')));
+
+        document.getElementById('cqd-rec').textContent = qd.recommendation || 'No queue recommendation available yet.';
+
+        const totalReports = tr.total_reports ?? null;
+        const independentReports = tr.independent_reports ?? null;
+        document.getElementById('trust-counts').textContent = `${formatCount(totalReports)} / ${formatCount(independentReports)}`;
+        document.getElementById('trust-dups').textContent = formatCount(tr.grouped_duplicates);
+        document.getElementById('trust-age').textContent = tr.newest_report_age || '—';
+        document.getElementById('trust-operator-verify').textContent = tr.operator_confirmation || 'Not confirmed';
+        document.getElementById('trust-validity-meta').textContent = tr.validity_note || 'Waiting for independent reports and validity checks.';
+
+        const trustBadge = document.getElementById('trust-conf-badge');
+        trustBadge.textContent = tr.confidence_label || (confPct !== '—' ? `${confPct} confidence` : 'Not assessed');
+        setTagTone(trustBadge, confPct !== '—' ? 'good' : '');
+
+        const segments = cap.segments || data?.segments || [];
+        renderCapacityTable(segments);
+        const capStatus = document.getElementById('lb-capacity-status');
+        capStatus.textContent = segments.length > 0 ? `${segments.length} segments loaded` : 'Waiting for capacity feed';
+        setTagTone(capStatus, segments.length > 0 ? 'good' : '');
+
+        document.getElementById('lb-high-pressure-count').textContent = formatCount(disp.high_pressure_segments);
+        document.getElementById('lb-balanced-count').textContent = formatCount(disp.balanced_segments);
+        document.getElementById('lb-bunching-count').textContent = formatCount(disp.bus_bunching_zones);
+        document.getElementById('lb-predicted-count').textContent = formatCount(disp.predicted_demand_zones);
+        renderDispatchRecommendations(disp.recommendations || []);
+        renderOperationalImpact(data?.operational_impact || {});
+
+        if (feedTag) {
+            const hasLive = Boolean(data && (totalReports !== null || qt !== null || segments.length > 0));
+            feedTag.textContent = hasLive ? 'Live intelligence synced' : 'Awaiting live data';
+            setTagTone(feedTag, hasLive ? 'good' : '');
+        }
+    }
+
+    async function refreshCommuterFlowBalanceCard() {
+        const route = document.getElementById('lb-route')?.value || '138';
+        const stop = document.getElementById('lb-stop')?.value?.trim() || 'Pannipitiya';
+        const direction = document.getElementById('lb-direction')?.value?.trim() || 'Colombo';
+        const feedTag = document.getElementById('lb-feed-status');
+        if (feedTag) feedTag.textContent = 'Syncing…';
+
+        try {
+            const qs = new URLSearchParams({ route_number: route, stop_name: stop, direction });
+            const resp = await fetch(`/api/flow-balance/stop-intelligence?${qs.toString()}`, {
+                headers: { Accept: 'application/json' },
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const data = await resp.json();
+            applyFlowBalanceSnapshot(data);
+        } catch (_) {
+            if (feedTag) {
+                feedTag.textContent = 'Service feed unavailable';
+                setTagTone(feedTag, 'medium');
+            }
+        }
+    }
+
+    async function submitLeftBehindReport(isQuickTap = false) {
+        const route = document.getElementById('lb-route')?.value || '138';
+        const stop = (document.getElementById('lb-stop')?.value || '').trim() || (loadedHalts[0]?.name || 'Pannipitiya');
+        const direction = (document.getElementById('lb-direction')?.value || '').trim() || 'Colombo';
+        const language = document.getElementById('lb-lang')?.value || 'en';
+        const rawText = document.getElementById('lb-text')?.value?.trim() || '';
+        const statusBox = document.getElementById('lb-submit-status');
+        const submitBtn = document.getElementById('lb-submit-btn');
+        const quickBtn = document.getElementById('lb-quick-full-btn');
+
+        const stopField = document.getElementById('lb-stop');
+        if (stopField && !stopField.value.trim()) {
+            stopField.value = stop;
+        }
+
+        if (isQuickTap) {
+            lbEventType = 'BUS_FULL';
+            document.getElementById('lb-btn-full')?.classList.add('active');
+            document.getElementById('lb-btn-skipped')?.classList.remove('active');
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Syncing to SLTB Control Room...';
+        }
+        if (quickBtn) {
+            quickBtn.disabled = true;
+        }
+        if (statusBox) {
+            statusBox.textContent = 'Auto-locking real-time date/time and dispatching stranded alert to SLTB Control Room...';
+            statusBox.classList.remove('hidden');
+        }
+
+        try {
+            const anonDeviceHash = VesAnonymousIdentity.anonymousDeviceHash || await VesAnonymousIdentity.compute();
+            const resp = await fetch('/api/flow-balance/left-behind-reports', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                    Accept: 'application/json',
+                },
+                body: JSON.stringify({
+                    route_number: route,
+                    stop_name: stop,
+                    direction,
+                    event_type: lbEventType,
+                    crowd_situation: lbCrowdSituation,
+                    left_behind_range: lbLeftRange,
+                    language,
+                    raw_text: rawText || null,
+                    anonymous_device_hash: anonDeviceHash,
+                    reporter_source: isQuickTap ? 'one_tap_left_behind' : 'commuter_tap',
+                    latitude: userLat,
+                    longitude: userLng,
+                }),
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+                throw new Error(data.message || 'Unable to submit the left-behind report.');
+            }
+
+            const rep = data.report || data;
+            document.getElementById('lb-result-card')?.classList.remove('hidden');
+            document.getElementById('lb-result-summary').textContent = `Logged ${rep.crowd_situation || lbCrowdSituation} at ${stop} (Route ${route} → ${direction}). Bus Plate: Not Required / N/A.`;
+            document.getElementById('lb-result-id').textContent = rep.report_code || rep.id || 'Logged';
+            const dtEl = document.getElementById('lb-result-datetime');
+            if (dtEl) dtEl.textContent = `${rep.reported_date || data.reported_date || ''} • ${rep.reported_time || data.reported_time || ''}`;
+            document.getElementById('lb-result-event').textContent = rep.event_type || lbEventType;
+            document.getElementById('lb-result-range').textContent = rep.left_behind_range || lbLeftRange;
+            document.getElementById('lb-result-verification').textContent = rep.verification_status || 'pending';
+            document.getElementById('lb-result-confidence').textContent = Number.isFinite(Number(rep.ai_confidence))
+                ? `${Math.round(Number(rep.ai_confidence) * 100)}%`
+                : '82%';
+
+            const verifBadge = document.getElementById('lb-res-verif');
+            if (verifBadge) {
+                verifBadge.textContent = rep.verification_status || 'pending';
+                setTagTone(verifBadge, String(rep.verification_status || '').toLowerCase().includes('verif') ? 'good' : 'medium');
+            }
+            const jsonEl = document.getElementById('lb-res-json');
+            if (jsonEl) jsonEl.textContent = JSON.stringify(data, null, 2);
+            if (statusBox) statusBox.textContent = 'Real-time alert synced to SLTB Control Room. Updating live stop Queue Debt...';
+
+            if (data.community_points) {
+                showWazeImpactToast(data.community_points);
+            }
+            await refreshCommuterFlowBalanceCard();
+        } catch (err) {
+            if (statusBox) {
+                statusBox.textContent = err?.message || 'Submission failed. Check your connection and try again.';
+                statusBox.classList.remove('hidden');
+            }
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Left-Behind Report →';
+            }
+            if (quickBtn) {
+                quickBtn.disabled = false;
+            }
+        }
+    }
+
+    document.getElementById('lb-quick-full-btn')?.addEventListener('click', () => submitLeftBehindReport(true));
+    document.getElementById('lb-submit-btn')?.addEventListener('click', () => submitLeftBehindReport(false));
+    document.getElementById('lb-refresh-btn')?.addEventListener('click', refreshCommuterFlowBalanceCard);
+    ['lb-route', 'lb-stop', 'lb-direction'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', refreshCommuterFlowBalanceCard);
+    });
+
+    function updateStopCountdownTracker() {
+        const board = document.getElementById('cd-board-stop')?.value || '';
+        const drop = document.getElementById('cd-dest-stop')?.value || '';
+        const badge = document.getElementById('countdown-eta-badge');
+        const bar = document.getElementById('cd-progress-bar');
+        const meta = document.getElementById('cd-arrival-meta');
+        if (!board || !drop || board === drop) {
+            if (badge) badge.textContent = '0 stops';
+            if (bar) bar.style.width = '0%';
+            if (meta) meta.textContent = 'Choose two different stops on the active route to estimate stops.';
+            return;
+        }
+
+        let matchedStops = null;
+        Object.values(routeMeta).forEach(r => {
+            const names = (r.stops || []).map(s => s.name);
+            const i1 = names.indexOf(board);
+            const i2 = names.indexOf(drop);
+            if (i1 !== -1 && i2 !== -1 && matchedStops === null) {
+                matchedStops = Math.abs(i2 - i1);
+            }
+        });
+
+        if (matchedStops === null) {
+            if (badge) badge.textContent = 'Different routes';
+            if (bar) bar.style.width = '15%';
+            if (meta) meta.textContent = `${board} and ${drop} do not lie on the same loaded corridor.`;
+            return;
+        }
+
+        if (badge) badge.textContent = `${matchedStops} stops`;
+        if (bar) bar.style.width = `${Math.min(100, Math.max(12, matchedStops * 12))}%`;
+        if (meta) meta.textContent = `Estimated ${matchedStops} intermediate corridor stops from ${board} to ${drop}.`;
+    }
+
+    document.getElementById('cd-board-stop')?.addEventListener('change', updateStopCountdownTracker);
+    document.getElementById('cd-dest-stop')?.addEventListener('change', updateStopCountdownTracker);
+
+    // Flow Layers Popover & GeoJSON Overlays
+    const flowLayersBtn = document.getElementById('flow-layers-toggle-btn');
+    const flowLayersPopover = document.getElementById('flow-layers-popover');
+    flowLayersBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        flowLayersPopover?.classList.toggle('hidden');
+    });
+    document.getElementById('flow-layers-close-btn')?.addEventListener('click', () => {
+        flowLayersPopover?.classList.add('hidden');
+    });
+    document.addEventListener('click', (e) => {
+        if (flowLayersPopover && !flowLayersPopover.contains(e.target) && e.target !== flowLayersBtn) {
+            flowLayersPopover.classList.add('hidden');
+        }
+    });
+
+    async function syncFlowBalanceMapLayers() {
+        const checkedLayers = Array.from(document.querySelectorAll('.fb-overlay-toggle:checked')).map(cb => cb.value);
+        document.querySelectorAll('.fb-overlay-toggle').forEach(cb => {
+            document.querySelectorAll(`.fb-overlay-toggle[value="${cb.value}"]`).forEach(other => {
+                other.checked = checkedLayers.includes(cb.value);
+            });
+        });
+
+        if (!styleReady || !map.getSource('ves-fb-zones')) return;
+        if (checkedLayers.length === 0) {
+            map.getSource('ves-fb-zones').setData({ type: 'FeatureCollection', features: [] });
+            return;
+        }
+
+        try {
+            const qs = new URLSearchParams({
+                route_number: selectedRoute,
+                layers: checkedLayers.join(','),
+            });
+            const resp = await fetch(`/api/flow-balance/map-overlays?${qs.toString()}`, {
+                headers: { Accept: 'application/json' },
+            });
+            if (!resp.ok) return;
+            const geojson = await resp.json();
+            const features = Array.isArray(geojson?.features)
+                ? geojson.features.filter(f => checkedLayers.includes(f?.properties?.layer))
+                : [];
+            map.getSource('ves-fb-zones').setData({ type: 'FeatureCollection', features });
+        } catch (_) {}
+    }
+
+    document.querySelectorAll('.fb-overlay-toggle').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+            const val = e.target.value;
+            const state = e.target.checked;
+            document.querySelectorAll(`.fb-overlay-toggle[value="${val}"]`).forEach(el => {
+                el.checked = state;
+            });
+            syncFlowBalanceMapLayers();
+        });
+    });
+
+    // Browser Web Speech API Voice Recognition for Safety & Incident Report
+    const speechBtn = document.getElementById('ves-ai-voice-orb');
+    const speechStatus = document.getElementById('voice-status');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        speechBtn.disabled = true;
+        speechBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        speechStatus.textContent = 'Web Speech API unsupported in this browser — type report below';
+    } else {
+        let recognition = null;
+        speechBtn.addEventListener('click', () => {
+            if (activeTab === 'ask') {
+                askMicBtn?.click();
+                return;
+            }
+            if (recognition) {
+                recognition.stop();
+                return;
+            }
+            recognition = new SpeechRecognition();
+            recognition.lang = document.getElementById('speech-lang').value;
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                speechBtn.classList.add('is-listening');
+                speechStatus.textContent = `Listening (${recognition.lang}) — speak safety incident...`;
+            };
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                if (activeTab === 'ask') {
+                    document.getElementById('advice-query').value = transcript;
+                } else {
+                    document.getElementById('report-text').value = transcript;
+                }
+            };
+            recognition.onerror = (event) => {
+                speechStatus.textContent = `Mic note: ${event.error} (you can type directly below)`;
+                speechBtn.classList.remove('is-listening');
+                recognition = null;
+            };
+            recognition.onend = () => {
+                speechBtn.classList.remove('is-listening');
+                speechStatus.textContent = 'Safety voice captured • Review or Submit to SLTB Portal';
+                recognition = null;
+            };
+            recognition.start();
+        });
+    }
+
+    // Initial Island-Wide Boot
+    map.once('load', async () => {
         ensureVectorLayers();
         startSilentUserTracking();
         await Promise.all([
             loadAllRouteGeometries(),
-            refreshMapState(),
+            loadLiveBuses(true),
         ]);
-        fitMapToSelection('all');
-        loadNearbyTransit(6.9271, 79.8612, 3000);
+        const c = map.getCenter();
+        await loadNearbyTransit(c.lat, c.lng, 2500);
+        setInterval(() => loadLiveBuses(false), 12000);
     });
-    setInterval(refreshMapState, 30000);
 })();
 </script>
 @endpush

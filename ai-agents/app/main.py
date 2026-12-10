@@ -33,6 +33,8 @@ from app.tools.flow_balance_engine import (
     compute_crowd_predictions,
     compute_queue_debt,
     compute_trust_metrics,
+    detect_stranded_rescue_intent,
+    extract_left_behind_report,
     generate_dispatch_recommendations,
     record_left_behind_report,
     simulate_dispatch_impact,
@@ -261,6 +263,44 @@ async def report_bus(request: Request) -> ReportBusResponse:
 async def commute_advice(payload: CommuteAdviceRequest) -> CommuteAdviceResponse:
     """Evaluate active crowd-reported buses and return Sinhala & English commute advice."""
     return await orchestrator.generate_commute_advice(payload)
+
+
+@app.post("/api/v1/voice-rescue")
+async def voice_rescue(payload: CommuteAdviceRequest) -> dict:
+    """Voice Co-Pilot commuter rescue endpoint: extracts stranded bus-full alert + returns actionable options."""
+    query_text = (payload.query_text or "").strip()
+    is_rescue = detect_stranded_rescue_intent(query_text)
+    extracted_rescue = None
+    if is_rescue and query_text:
+        extracted_rescue = extract_left_behind_report(
+            text=query_text,
+            route_hint=payload.route_number,
+            stop_hint=payload.origin_stop,
+            direction_hint=payload.destination_stop,
+            left_behind_range_hint="6-15",
+        )
+        effective_route = extracted_rescue["route"]
+        effective_origin = extracted_rescue["stop"]
+        effective_dest = payload.destination_stop or extracted_rescue["direction"]
+    else:
+        effective_route = payload.route_number
+        effective_origin = payload.origin_stop
+        effective_dest = payload.destination_stop
+
+    advice_req = CommuteAdviceRequest(
+        route_number=effective_route,
+        origin_stop=effective_origin,
+        destination_stop=effective_dest,
+        query_text=payload.query_text,
+        active_buses=payload.active_buses,
+    )
+    advice = await orchestrator.generate_commute_advice(advice_req)
+    return {
+        "status": "ok",
+        "is_stranded_help": is_rescue,
+        "rescue_extraction": extracted_rescue,
+        "advice": advice.model_dump(),
+    }
 
 
 @app.post("/api/v1/left-behind-report", response_model=LeftBehindReportResponse)
