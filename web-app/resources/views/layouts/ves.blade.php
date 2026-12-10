@@ -139,11 +139,16 @@
 <body class="bg-ves-ivory text-slate-900 min-h-screen flex flex-col">
     <header class="bg-ves-ivory/95 backdrop-blur-sm text-slate-900 {{ request()->routeIs('control-room.login') ? 'border-b-0' : 'border-b border-slate-200/80' }} sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-3">
-            <a href="{{ url('/commuter') }}" class="flex items-center gap-3 group justify-self-start min-w-0">
-                <img src="{{ asset('images/Glossy Blue Paper Plane Orbit Logo.png') }}" alt="Ves ai Logo" class="w-12 h-12 shrink-0 object-contain mix-blend-multiply">
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <span class="notranslate font-display font-bold text-lg tracking-tight text-slate-900">Ves ai</span>
+            <a href="{{ url('/commuter') }}" class="flex items-center gap-2.5 group cursor-pointer justify-self-start min-w-0">
+                <img src="{{ asset('images/Glossy Blue Paper Plane Orbit Logo.png') }}" alt="Ves AI Logo" class="h-10 w-auto shrink-0 object-contain drop-shadow-md">
+                <div class="min-w-0 flex flex-col">
+                    <div class="notranslate flex items-baseline gap-1">
+                        <span class="text-[18px] font-bold tracking-tight transition-colors text-slate-900 group-hover:text-blue-600">
+                            Ves
+                        </span>
+                        <span class="text-[18px] font-bold tracking-tight bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
+                            ai
+                        </span>
                     </div>
                     <p class="text-[11px] text-slate-500 leading-tight truncate">Privacy-First Crowd Transit • Sri Lanka</p>
                 </div>
