@@ -8,22 +8,133 @@ use App\Models\CommuterReport;
 use App\Services\FlowBalanceService;
 use App\Services\VesAiAgentClient;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ControlRoomController extends Controller
 {
+    private const CONTROL_ROOM_ACCOUNTS = [
+        'sltb_portal' => [
+            'password' => 'sltb@2026',
+            'role' => 'SLTB Portal',
+            'redirect_route' => 'control-room.index',
+        ],
+        'stand_officer' => [
+            'password' => 'crew@2026',
+            'role' => 'Timekeeper / Bus Crew / Stand Officers (SLTB & Private)',
+            'redirect_route' => 'stand-portal.index',
+        ],
+        'ntc_admin' => [
+            'password' => 'ves2026',
+            'role' => 'NTC / SLTB Control Room Admin',
+            'redirect_route' => 'control-room.index',
+        ],
+    ];
+
     public function __construct(
         private readonly VesAiAgentClient $agents,
         private readonly FlowBalanceService $flowBalance,
     ) {
     }
 
-    public function index(): View
+    public function showLogin(Request $request): View|RedirectResponse
     {
+        if ($request->session()->get('control_room_authenticated') === true) {
+            $targetRoute = $request->session()->get('control_room_home_route', 'control-room.index');
+            return redirect()->route($targetRoute);
+        }
+
+        return view('control-room.login');
+    }
+
+    public function login(Request $request): RedirectResponse
+    {
+        $credentials = $request->validate([
+            'username' => ['required', 'string', 'max:100'],
+            'password' => ['required', 'string', 'max:100'],
+        ]);
+
+        $username = strtolower(trim($credentials['username']));
+        $account = self::CONTROL_ROOM_ACCOUNTS[$username] ?? null;
+
+        if ($account !== null && hash_equals($account['password'], $credentials['password'])) {
+            $request->session()->regenerate();
+            $request->session()->put('control_room_authenticated', true);
+            $request->session()->put('control_room_user', $username);
+            $request->session()->put('control_room_role', $account['role']);
+            $request->session()->put('control_room_home_route', $account['redirect_route']);
+
+            return redirect()->route($account['redirect_route']);
+        }
+
+        return back()
+            ->withInput($request->only('username'))
+            ->withErrors(['username' => 'Invalid staff username or password.']);
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        $request->session()->forget([
+            'control_room_authenticated',
+            'control_room_user',
+            'control_room_role',
+            'control_room_home_route',
+        ]);
+
+        return redirect()->route('control-room.login');
+    }
+
+    public function index(Request $request): View|RedirectResponse
+    {
+        return $this->renderControlRoomSection($request, 'overview');
+    }
+
+    public function fleet(Request $request): View|RedirectResponse
+    {
+        return $this->renderControlRoomSection($request, 'fleet');
+    }
+
+    public function reports(Request $request): View|RedirectResponse
+    {
+        return $this->renderControlRoomSection($request, 'reports');
+    }
+
+    public function flowBalancePage(Request $request): View|RedirectResponse
+    {
+        return $this->renderControlRoomSection($request, 'flow-balance');
+    }
+
+    public function dispatchPage(Request $request): View|RedirectResponse
+    {
+        return $this->renderControlRoomSection($request, 'dispatch');
+    }
+
+    private function renderControlRoomSection(Request $request, string $activeSection): View|RedirectResponse
+    {
+        if ($request->session()->get('control_room_authenticated') !== true) {
+            return redirect()->route('control-room.login');
+        }
+
+        if ($request->session()->get('control_room_home_route') === 'stand-portal.index') {
+            return redirect()->route('stand-portal.index');
+        }
+
         return view('control-room.index', [
+            'activeSection' => $activeSection,
             'summary' => $this->buildSummary(),
             'flowBalance' => $this->buildFlowBalanceSnapshot(),
+        ]);
+    }
+
+    public function standPortal(Request $request): View|RedirectResponse
+    {
+        if ($request->session()->get('control_room_authenticated') !== true) {
+            return redirect()->route('control-room.login');
+        }
+
+        return view('control-room.stand-portal', [
+            'summary' => $this->buildSummary(),
         ]);
     }
 
