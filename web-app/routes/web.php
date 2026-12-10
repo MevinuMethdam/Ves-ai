@@ -7,7 +7,15 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn () => redirect('/commuter'));
 
 Route::get('/commuter', [CommuterController::class, 'index'])->name('commuter.index');
+Route::get('/control-room/login', [ControlRoomController::class, 'showLogin'])->name('control-room.login');
+Route::post('/control-room/login', [ControlRoomController::class, 'login'])->name('control-room.login.submit');
+Route::post('/control-room/logout', [ControlRoomController::class, 'logout'])->name('control-room.logout');
 Route::get('/control-room', [ControlRoomController::class, 'index'])->name('control-room.index');
+Route::get('/control-room/fleet', [ControlRoomController::class, 'fleet'])->name('control-room.fleet');
+Route::get('/control-room/reports', [ControlRoomController::class, 'reports'])->name('control-room.reports');
+Route::get('/control-room/flow-balance', [ControlRoomController::class, 'flowBalancePage'])->name('control-room.flow-balance');
+Route::get('/control-room/dispatch', [ControlRoomController::class, 'dispatchPage'])->name('control-room.dispatch');
+Route::get('/stand-portal', [ControlRoomController::class, 'standPortal'])->name('stand-portal.index');
 
 Route::prefix('api/transit')->group(function () {
     Route::get('/telemetry', [CommuterController::class, 'telemetry']);
